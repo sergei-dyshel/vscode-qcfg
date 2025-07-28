@@ -43,6 +43,10 @@ export async function saveAndPeekSearch(
     return;
   }
   await resolveLocations(locations);
+
+  // sometimes ccls inserts / to list of paths
+  locations = locations.filter((loc) => loc.uri.path !== "/");
+
   locations = dedupeLocations(locations);
   if (locations.length > 1) {
     lastName = name;
