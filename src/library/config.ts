@@ -410,6 +410,14 @@ export namespace Config {
       .describe(
         "Command to run just.\n\nCan be either excutable or array of executable and arguments.",
       ),
+    "qcfg.just.runWithNpx": zod
+      .boolean()
+      .default(false)
+      .describe("Run Just commands inside npx environment"),
+    "qcfg.just.cache": zod
+      .boolean()
+      .default(false)
+      .describe("Cache scanned tasks until any Just file changes"),
   });
 
   export type All = zod.infer<typeof allSchema>;

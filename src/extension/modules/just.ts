@@ -7,24 +7,36 @@
 import { AsyncCache } from "@sergei-dyshel/typescript";
 import { filterNonNull, mapAsync } from "@sergei-dyshel/typescript/array";
 import { zod } from "@sergei-dyshel/typescript/zod";
-import path from "node:path";
+import path, { basename, extname } from "node:path";
 import {
   CancellationToken,
   ExtensionContext,
+  FileCreateEvent,
+  FileDeleteEvent,
+  FileRenameEvent,
   ProcessExecution,
   ProviderResult,
   Task,
   TaskProvider,
   tasks,
+  TextDocument,
+  TextDocumentChangeEvent,
+  Uri,
   window,
   workspace,
   WorkspaceFolder,
 } from "vscode";
 import { fileExists } from "../../library/fileUtils";
+import { Logger } from "../../library/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
+import { handleAsyncStd, listenWrapped } from "./exception";
 import { Modules } from "./module";
 import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
+
+const justfileNames = ["Justfile", "justfile", "JUSTFILE", ".justfile"];
+
+const logger = new Logger({ name: "just" });
 
 const parameterSchema = zod.object({
   kind: zod.enum(["singular", "star", "plus"]),
@@ -47,13 +59,18 @@ class JustTaskProvider implements TaskProvider {
   private jsonCache: AsyncCache<string, JustFile>;
 
   constructor() {
+    const cacheEnabled = getConfiguration().get("qcfg.just.cache");
     this.jsonCache = new AsyncCache(async (cwd) => this.parseJustJson(cwd), {
-      timeoutMs: 5000,
+      timeoutMs: cacheEnabled ? undefined : 5000,
     });
   }
 
+  clearCache() {
+    this.jsonCache.clear();
+  }
+
   @perfTimerifyMethod
-  async provideTasks(_token: CancellationToken) {
+  async provideTasks(_token?: CancellationToken) {
     if (!workspace.workspaceFolders) return;
     const tasksByFolder = await mapAsync(
       workspace.workspaceFolders,
@@ -70,6 +87,7 @@ class JustTaskProvider implements TaskProvider {
 
   @perfTimerifyMethod
   async parseJustJson(cwd: string) {
+    logger.debug(`Scanning for tasks in ${cwd}`);
     const result = await this.dumpJustJson(cwd);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const json = JSON.parse(result.stdout);
@@ -80,9 +98,8 @@ class JustTaskProvider implements TaskProvider {
   @perfTimerifyMethod
   async getFolderTasks(folder: WorkspaceFolder): Promise<Task[]> {
     const folderHasJustfile = (
-      await mapAsync(
-        ["Justfile", "justfile", "JUSTFILE", ".justfile"],
-        async (file) => fileExists(path.join(folder.uri.fsPath, file)),
+      await mapAsync(justfileNames, async (file) =>
+        fileExists(path.join(folder.uri.fsPath, file)),
       )
     )
       // eslint-disable-next-line unicorn/no-await-expression-member
@@ -115,7 +132,11 @@ class JustTaskProvider implements TaskProvider {
 
     if (recipe.name.startsWith("_")) return;
 
-    const cmd = [...getJustCmd(), recipe.name];
+    let cmd = [...getJustCmd(), recipe.name];
+
+    if (getConfiguration().get("qcfg.just.runWithNpx")) {
+      cmd = ["npx", ...cmd];
+    }
 
     const task = new Task(
       { type: "just", recipe: recipe.name },
@@ -147,9 +168,51 @@ function runJust(args: string[], options?: SubprocessOptions) {
   return runSubprocessAndWait(fullCmd, options);
 }
 
+let justTaskProvider!: JustTaskProvider;
+
+function clearCacheIfNeeded(paths: ReadonlyArray<string | Uri>) {
+  for (const path of paths) {
+    const fsPath = typeof path === "string" ? path : path.fsPath;
+    const base = basename(fsPath);
+    if (justfileNames.includes(base) || extname(base) === ".just") {
+      logger.info(
+        `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
+      );
+      justTaskProvider.clearCache();
+      handleAsyncStd(justTaskProvider.provideTasks());
+    }
+  }
+}
+
 function activate(context: ExtensionContext) {
+  justTaskProvider = new JustTaskProvider();
   context.subscriptions.push(
-    tasks.registerTaskProvider("just", new JustTaskProvider()),
+    tasks.registerTaskProvider("just", justTaskProvider),
+    listenWrapped(
+      workspace.onDidChangeTextDocument,
+      (event: TextDocumentChangeEvent) => {
+        if (!event.document.isDirty)
+          clearCacheIfNeeded([event.document.fileName]);
+      },
+    ),
+    listenWrapped(workspace.onDidRenameFiles, (event: FileRenameEvent) =>
+      clearCacheIfNeeded(
+        event.files.flatMap((file) => [file.oldUri, file.newUri] as const),
+      ),
+    ),
+    listenWrapped(workspace.onDidDeleteFiles, (event: FileDeleteEvent) =>
+      clearCacheIfNeeded(event.files),
+    ),
+    listenWrapped(workspace.onDidCreateFiles, (event: FileCreateEvent) =>
+      clearCacheIfNeeded(event.files),
+    ),
+    listenWrapped(workspace.onDidSaveTextDocument, (document: TextDocument) =>
+      clearCacheIfNeeded([document.fileName]),
+    ),
+    listenWrapped(workspace.onDidChangeWorkspaceFolders, () => {
+      justTaskProvider.clearCache();
+      handleAsyncStd(justTaskProvider.provideTasks());
+    }),
   );
 }
 

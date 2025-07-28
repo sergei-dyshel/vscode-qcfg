@@ -2601,6 +2601,11 @@
           "default": false,
           "description": "Use gtags as workspace symbols provider"
         },
+        "qcfg.just.cache": {
+          "type": "boolean",
+          "default": false,
+          "description": "Cache scanned tasks until any Just file changes"
+        },
         "qcfg.just.command": {
           "anyOf": [
             {
@@ -2615,6 +2620,11 @@
           ],
           "default": "just",
           "description": "Command to run just.\n\nCan be either excutable or array of executable and arguments."
+        },
+        "qcfg.just.runWithNpx": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run Just commands inside npx environment"
         },
         "qcfg.langClient.remote": {
           "type": "boolean",

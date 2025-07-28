@@ -11,4 +11,4 @@ for file in $dir/*.ts; do
     echo "import \"./${relpath%.*}\";" >> $out
 done
 
-npx prettier --write $out
+prettier --write $out
