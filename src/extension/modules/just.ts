@@ -64,8 +64,13 @@ class JustTaskProvider implements TaskProvider {
   }
 
   @perfTimerifyMethod
+  async dumpJustJson(cwd: string) {
+    return await runJust(["--dump-format", "json", "--dump"], { cwd });
+  }
+
+  @perfTimerifyMethod
   async parseJustJson(cwd: string) {
-    const result = await runJust(["--dump-format", "json", "--dump"], { cwd });
+    const result = await this.dumpJustJson(cwd);
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const json = JSON.parse(result.stdout);
     const justFile = await justSchema.parseAsync(json);
