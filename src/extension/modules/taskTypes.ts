@@ -192,7 +192,9 @@ export abstract class BaseTask {
       label: this.prefixTags() + this.title(),
     };
     if (this.folderText) {
-      item.description = this.folderText;
+      // would like to use "description" property here but then fuzzy search doesn't work when searching
+      // text inside both label and description
+      item.label += `    [${this.folderText}]`;
     }
     const tags = this.suffixTags();
     if (!tags.isEmpty) item.label += "      " + tags.join("  ");
