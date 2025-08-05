@@ -5,7 +5,6 @@ import "./utils/locationPrototype";
 import "./utils/positionPrototype";
 import "./utils/rangePrototype";
 import "./utils/selectionPrototype";
-import "./utils/uriPrototype";
 
 // must be imported first
 import "./modules/logging";

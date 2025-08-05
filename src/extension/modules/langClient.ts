@@ -1,6 +1,7 @@
 import {
   getActiveTextEditor,
   PersistentStringQuickPick,
+  URI,
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { commands, extensions, languages, Location, Uri, window } from "vscode";
@@ -317,7 +318,7 @@ async function compareOnType(
       locs.filter(
         (loc) =>
           !(
-            loc.uri.equals(uri) &&
+            URI.equals(loc.uri, uri) &&
             loc.range.start.line === loc.range.end.line &&
             loc.range.start.line === pos.line
           ),

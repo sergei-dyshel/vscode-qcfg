@@ -1,4 +1,4 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { getActiveTextEditor, URI } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
 import { assert, assertNotNull, check } from "../../library/exception";
@@ -60,7 +60,7 @@ async function selectReferences() {
     editor.selection.active,
   );
   const ranges = mapNonNull(locations, (loc) =>
-    loc.uri.equals(uri) ? loc.range : undefined,
+    URI.equals(loc.uri, uri) ? loc.range : undefined,
   );
   assert(ranges.length > 0, "No references found");
   check(ranges.length > 1, "Only one occurence");

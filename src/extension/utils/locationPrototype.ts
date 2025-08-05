@@ -1,3 +1,4 @@
+import { URI } from "@sergei-dyshel/vscode";
 import type { TextEditor, ViewColumn } from "vscode";
 import { Location, Range, window } from "vscode";
 import { defaultCompare } from "../../library/compare";
@@ -46,7 +47,7 @@ Location.prototype.show = async function (
 };
 
 Location.prototype.equals = function (this: Location, other: Location) {
-  return this.uri.equals(other.uri) && this.range.isEqual(other.range);
+  return URI.equals(this.uri, other.uri) && this.range.isEqual(other.range);
 };
 
 Location.prototype.toString = function (this: Location) {

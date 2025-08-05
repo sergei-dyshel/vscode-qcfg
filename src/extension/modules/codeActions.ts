@@ -1,4 +1,8 @@
-import { GenericQuickPick, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  GenericQuickPick,
+  getActiveTextEditor,
+  URI,
+} from "@sergei-dyshel/vscode";
 import type {
   CodeAction,
   Diagnostic,
@@ -98,7 +102,7 @@ function filterByConfig(
 function workspaceEditConflicts(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
   for (const entry1 of wse1.entries())
     for (const entry2 of wse2.entries()) {
-      if (!entry1[0].equals(entry2[0])) continue;
+      if (!URI.equals(entry1[0], entry2[0])) continue;
       for (const edit1 of entry1[1])
         for (const edit2 of entry2[1]) {
           const intersection = edit1.range.intersection(edit2.range);
@@ -111,12 +115,12 @@ function workspaceEditConflicts(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
 
 /** Workspace edits are equal if they apply same edits to same documents */
 function workspaceEditsEqual(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
-  const entries1 = wse1.entries().sort((e1, e2) => e1[0].compare(e2[0]));
-  const entries2 = wse2.entries().sort((e1, e2) => e1[0].compare(e2[0]));
+  const entries1 = wse1.entries().sort((e1, e2) => URI.compare(e1[0], e2[0]));
+  const entries2 = wse2.entries().sort((e1, e2) => URI.compare(e1[0], e2[0]));
   return entries1.equals(
     entries2,
     (e1, e2) =>
-      e1[0].equals(e2[0]) &&
+      URI.equals(e1[0], e2[0]) &&
       e1[1].equals(
         e2[1],
         (te1, te2) =>

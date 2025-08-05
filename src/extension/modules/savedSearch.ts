@@ -2,6 +2,7 @@ import {
   DisposableHolder,
   getActiveTextEditor,
   QuickPickLocations,
+  URI,
 } from "@sergei-dyshel/vscode";
 import { type ExtensionContext, type Location, type Uri } from "vscode";
 import { check, checkNotNull } from "../../library/exception";
@@ -123,7 +124,7 @@ function selectLastLocationsInCurrentEditor() {
   checkNotNull(lastLoc, "No last locations");
   const selections = lastLoc
     .locations()
-    .filter((loc) => loc.uri.equals(editor.document.uri))
+    .filter((loc) => URI.equals(loc.uri, editor.document.uri))
     .map((loc) => loc.range.asSelection());
   check(!selections.isEmpty, "No results in current file");
   editor.selections = selections;
