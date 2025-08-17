@@ -1,5 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { getWindowTitle, getWorkspaceRoot } from "@sergei-dyshel/vscode";
+import {
+  getWindowTitle,
+  getWorkspaceRoot,
+  positionAsRange,
+  rangeAsSelection,
+} from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
 import * as jayson from "jayson/promise";
 import type { ExtensionContext } from "vscode";
@@ -49,10 +54,9 @@ const protocol = {
     const selection =
       arg.line === undefined
         ? undefined
-        : new Position(
-            arg.line - 1,
-            (arg.column ?? 1) - 1,
-          ).asRange.asSelection();
+        : rangeAsSelection(
+            positionAsRange(new Position(arg.line - 1, (arg.column ?? 1) - 1)),
+          );
     await focusWindow();
     await window
       .showTextDocument(Uri.file(arg.path), { selection })

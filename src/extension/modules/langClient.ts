@@ -1,5 +1,7 @@
 import {
   getActiveTextEditor,
+  locationCompare,
+  locationEquals,
   PersistentStringQuickPick,
   URI,
 } from "@sergei-dyshel/vscode";
@@ -312,8 +314,8 @@ async function compareOnType(
     // some lang servers don't automatically resolve symlinks
     for (const loc of locs)
       loc.uri = Uri.file(nodejs.fs.realpathSync.native(loc.uri.fsPath));
-    locs.sort(Location.compare);
-    locs.uniq(Location.equal);
+    locs.sort(locationCompare);
+    locs.uniq(locationEquals);
     wrlocs.push(
       locs.filter(
         (loc) =>
@@ -331,7 +333,7 @@ async function compareOnType(
   const [only0, only1, common] = diffArrays(
     wrlocs[0],
     wrlocs[1],
-    Location.equal,
+    locationEquals,
   );
 
   if (!only0.isEmpty) {

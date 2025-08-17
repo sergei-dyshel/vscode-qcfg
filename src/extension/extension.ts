@@ -1,10 +1,6 @@
 // these modify prototypes of bultin classes, must be imported first
 import "../library/arrayPrototype";
 import "../library/stringPrototype";
-import "./utils/locationPrototype";
-import "./utils/positionPrototype";
-import "./utils/rangePrototype";
-import "./utils/selectionPrototype";
 
 // must be imported first
 import "./modules/logging";

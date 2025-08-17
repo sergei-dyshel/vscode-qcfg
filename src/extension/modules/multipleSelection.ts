@@ -1,4 +1,4 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { getActiveTextEditor, rangeToString } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   TextEditor,
@@ -42,7 +42,7 @@ function updateMark(editor: TextEditor, index: number) {
   editor.revealRange(range);
   handleAsyncStd(WhenContext.set(CONTEXT));
   log.debug(
-    `${stringify(editor)}: marking selection #${index} out of ${selections.length}, range ${range}`,
+    `${stringify(editor)}: marking selection #${index} out of ${selections.length}, range ${rangeToString(range)}`,
   );
 }
 

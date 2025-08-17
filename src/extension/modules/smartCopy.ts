@@ -1,4 +1,11 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  getActiveTextEditor,
+  positionAsRange,
+  rangeAsSelection,
+  rangeExpandLinewise,
+  rangeFromPosition,
+  rangeIsLinewise,
+} from "@sergei-dyshel/vscode";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, env, Range, ThemeColor, workspace } from "vscode";
 import { check } from "../../library/exception";
@@ -87,19 +94,20 @@ async function smartCopy() {
     if (document.lineAt(selection.active.line).isEmptyOrWhitespace) {
       return;
     }
-    if (await isMarked(editor, selection.expandLinewise())) {
+    if (await isMarked(editor, rangeExpandLinewise(selection))) {
       await commands.executeCommand("editor.action.smartSelect.expand");
       return markAndCopySelection();
     }
-    return markAndCopy(editor, selection.expandLinewise());
+    return markAndCopy(editor, rangeExpandLinewise(selection));
   }
 
   if (!(await isMarked(editor, selection))) {
     return markAndCopySelection();
   }
 
-  if (selection.isLinewise) {
-    editor.selection = trimWhitespace(document, selection).asSelection(
+  if (rangeIsLinewise(selection)) {
+    editor.selection = rangeAsSelection(
+      trimWhitespace(document, selection),
       selection.isReversed,
     );
     return markAndCopySelection();
@@ -109,9 +117,10 @@ async function smartCopy() {
     await commands.executeCommand("editor.action.smartSelect.expand");
     return markAndCopySelection();
   }
-  editor.selection = selection
-    .expandLinewise()
-    .asSelection(selection.isReversed);
+  editor.selection = rangeAsSelection(
+    rangeExpandLinewise(selection),
+    selection.isReversed,
+  );
   return markAndCopySelection();
 }
 
@@ -123,7 +132,7 @@ async function pasteAndMark(editor: TextEditor, text: string) {
   await replaceText(editor, editor.selection, text, { select: true });
   const range = editor.selection;
   await markAndCopy(editor, range);
-  editor.selection = range.end.asRange.asSelection();
+  editor.selection = rangeAsSelection(positionAsRange(range.end));
 }
 
 async function smartPaste() {
@@ -139,10 +148,10 @@ async function smartPaste() {
   // selection is linewise
   const selection = editor.selection;
   if (selection.isEmpty) {
-    editor.selection = Range.fromPosition(
-      selection.active.withCharacter(0),
-    ).asSelection();
-  } else if (!selection.isLinewise) {
+    editor.selection = rangeAsSelection(
+      rangeFromPosition(selection.active.with(0 /* line */, 0 /* character */)),
+    );
+  } else if (!rangeIsLinewise(selection)) {
     expandSelectionLinewise();
   }
   return pasteAndMark(editor, text);

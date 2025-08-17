@@ -1,6 +1,12 @@
 // noinspection JSUnusedAssignment
 
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  getActiveTextEditor,
+  rangeAsSelection,
+  rangeExpandLinewise,
+  rangeIsLinewise,
+  reverseSelection,
+} from "@sergei-dyshel/vscode";
 import type {
   CompletionList,
   ExtensionContext,
@@ -46,9 +52,9 @@ export function expandSelectionLinewise() {
   const document = editor.document;
 
   if (editor.selections.length > 1) return;
-  if (selection.isLinewise)
+  if (rangeIsLinewise(selection))
     selectRange(editor, trimWhitespace(document, selection));
-  else selectRange(editor, selection.expandLinewise());
+  else selectRange(editor, rangeExpandLinewise(selection));
 }
 
 async function surroundWith(args: unknown[]) {
@@ -93,7 +99,7 @@ export async function touchDocument(editor: TextEditor) {
 }
 
 function swapCursorAndAnchor(editor: TextEditor) {
-  editor.selections = editor.selections.map((sel) => sel.reverse());
+  editor.selections = editor.selections.map((sel) => reverseSelection(sel));
 }
 
 async function navigateBackToPreviousFile() {
@@ -161,7 +167,7 @@ export async function replaceText(
     offsetPosition(editor.document, range.start, text.length),
   );
   if (options) {
-    if (options.select) editor.selection = newRange.asSelection();
+    if (options.select) editor.selection = rangeAsSelection(newRange);
     if (options.reveal) editor.revealRange(range);
   }
   return newRange;
@@ -187,7 +193,7 @@ async function stripBrackets() {
 function selectWordUnderCursor() {
   const word = getCursorWordContext();
   if (!word) throw new Error("No word under cursor");
-  word.editor.selection = word.range.asSelection();
+  word.editor.selection = rangeAsSelection(word.range);
 }
 
 type LineNumberConf = "on" | "off" | "interval" | "relative";

@@ -40,7 +40,7 @@ export function documentRangePreview(
   let start = range.start;
   let end = range.end;
   if (suffixLen === undefined) suffixLen = 1000; // some big value
-  start = start.withCharacter(Math.max(start.character - prefixLen, 0));
+  start = start.with(0 /* line */, Math.max(start.character - prefixLen, 0));
   end = end.translate(undefined /* lineDelta */, suffixLen);
   end = document.validatePosition(end); // adjust line end
 

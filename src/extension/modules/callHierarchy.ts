@@ -1,6 +1,7 @@
 import { normalizeArray } from "@sergei-dyshel/typescript/array";
 import {
   getActiveTextEditor,
+  locationCompare,
   PersistentRecordQuickPick,
 } from "@sergei-dyshel/vscode";
 import type {
@@ -87,7 +88,7 @@ class AdhocCallHierarchyProvider implements CallHierarchyProvider {
       item.uri,
       item.selectionRange.start,
     );
-    refs.sort(Location.compare);
+    refs.sort(locationCompare);
     // array of incoming calls, each may be undefined
     const callsOrNulls = await mapAsync(refs, async (ref) => {
       const document = await workspace.openTextDocument(ref.uri);

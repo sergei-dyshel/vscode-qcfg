@@ -1,4 +1,8 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  getActiveTextEditor,
+  rangeAsSelection,
+  reverseSelection,
+} from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   Selection,
@@ -85,7 +89,7 @@ class SelectedNodes {
   }
 
   get selection(): Selection {
-    return this.range.asSelection(this.isReversed);
+    return rangeAsSelection(this.range, this.isReversed);
   }
 
   get isSingle() {
@@ -393,11 +397,11 @@ function shrink() {
   selectNodeAndDecorate(firstChild);
 }
 
-function reverseSelection() {
+function reverseSelected() {
   validateContext(context);
   const { editor, selectedNodes: selection } = context;
   selection.reverse();
-  editor.selection = editor.selection.reverse();
+  editor.selection = reverseSelection(editor.selection);
   revealSelection(editor);
 }
 
@@ -421,7 +425,7 @@ function activate(extContext: ExtensionContext) {
     registerAsyncCommandWrapped("qcfg.treeMode.enter", enterMode),
     registerSyncCommandWrapped(
       "qcfg.treeMode.reverseSelection",
-      reverseSelection,
+      reverseSelected,
     ),
     registerAsyncCommandWrapped("qcfg.treeMode.exit", exitMode),
     registerSyncCommandWrapped("qcfg.treeMode.selectParent", selectParent),

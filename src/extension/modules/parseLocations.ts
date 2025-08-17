@@ -1,5 +1,6 @@
 import "../../library/stringPrototype";
 
+import { positionAsRange } from "@sergei-dyshel/vscode";
 import type { TextDocument, WorkspaceFolder } from "vscode";
 import { Location, Position, Range, Uri, workspace } from "vscode";
 import * as nodejs from "../../library/nodejs";
@@ -88,15 +89,16 @@ export function adjustRangeInParsedPosition(
   const range = findInRange(document, line.range, pattern);
   if (range) return range;
 
-  if (line.isEmptyOrWhitespace) return line.range.start.asRange;
+  if (line.isEmptyOrWhitespace) return positionAsRange(line.range.start);
 
   if (!document.getWordRangeAtPosition(position)) {
-    const firstNonWS = line.range.start.withCharacter(
+    const firstNonWS = line.range.start.with(
+      0 /* line */,
       line.firstNonWhitespaceCharacterIndex,
     );
-    return firstNonWS.asRange;
+    return positionAsRange(firstNonWS);
   }
-  return position.asRange;
+  return positionAsRange(position);
 }
 
 export async function findPatternInParsedLocations(

@@ -1,5 +1,5 @@
 import type { DisposableLike } from "@sergei-dyshel/vscode";
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { getActiveTextEditor, positionAsRange } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   Position,
@@ -103,7 +103,7 @@ export class LivePosition extends LiveLocation {
   private offset: number;
 
   constructor(document: TextDocument, position: Position) {
-    super(document, position.asRange);
+    super(document, positionAsRange(position));
     this.offset = document.offsetAt(position);
   }
 
@@ -128,7 +128,7 @@ export class LivePosition extends LiveLocation {
     const newOffset = adjustOffsetAfterChange(this.offset, change);
     if (newOffset) {
       this.offset = newOffset;
-      this.range = document.positionAt(this.offset).asRange;
+      this.range = positionAsRange(document.positionAt(this.offset));
       return true;
     }
     this.invalidate();

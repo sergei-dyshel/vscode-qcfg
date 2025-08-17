@@ -1,6 +1,7 @@
 import {
   GenericQuickPick,
   getActiveTextEditor,
+  rangeCompare,
   URI,
 } from "@sergei-dyshel/vscode";
 import type {
@@ -93,7 +94,7 @@ function filterByConfig(
   return filteredActions
     .sorted(
       (x, y) =>
-        x.action.range.compareTo(y.action.range) || x.priority - y.priority,
+        rangeCompare(x.action.range, y.action.range) || x.priority - y.priority,
     )
     .map((x) => x.action);
 }

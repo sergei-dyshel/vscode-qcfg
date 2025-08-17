@@ -3,6 +3,8 @@ import {
   getStoragePath,
   PersistentScope,
   PersistentStringQuickPick,
+  positionAsRange,
+  rangeAsSelection,
   StringQuickPick,
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
@@ -40,7 +42,9 @@ async function browsePersistentState(scope: PersistentScope) {
     await editor.edit((edit) => {
       edit.replace(documentRange(document), data);
     });
-    editor.selection = document.positionAt(0).asRange.asSelection();
+    editor.selection = rangeAsSelection(
+      positionAsRange(document.positionAt(0)),
+    );
   });
 }
 

@@ -1,4 +1,9 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  getActiveTextEditor,
+  locationEquals,
+  locationToString,
+  showLocation,
+} from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   TextDocumentChangeEvent,
@@ -48,7 +53,7 @@ export async function updateHistory<T>(
     );
     if (
       !options?.onlyWhenChanged ||
-      (after && before && !before.equals(after))
+      (after && before && !locationEquals(before, after))
     ) {
       if (before) histories.get(column).push(before);
       if (after) histories.get(column).push(after);
@@ -102,17 +107,17 @@ class History {
     const cur = LivePosition.fromEditor(editor);
     let prev = this.backward.pop();
     check(prev !== undefined, "No backward history");
-    if (prev.equals(cur)) {
+    if (locationEquals(prev, cur)) {
       prev = this.backward.pop();
       check(prev !== undefined, "No backward history");
     }
     this.forward.push(cur);
-    this.log.debug(`Going backward to ${prev}`);
+    this.log.debug(`Going backward to ${locationToString(prev)}`);
     await this.show(prev.asPosition);
   }
 
   private async show(pos: LivePosition) {
-    await pos.show({ viewColumn: this.viewColumn });
+    await showLocation(pos, { viewColumn: this.viewColumn });
   }
 
   async goForward(editor: TextEditor) {
@@ -121,7 +126,7 @@ class History {
     const next = this.forward.pop();
     check(next !== undefined, "No forward history");
     this.backward.push(cur);
-    this.log.debug(`Going forward to ${next}`);
+    this.log.debug(`Going forward to ${locationToString(next)}`);
     await this.show(next.asPosition);
   }
 
@@ -130,10 +135,10 @@ class History {
   }
 
   push(pos: LivePosition) {
-    if (this.backward.top?.equals(pos)) return;
+    if (this.backward.top && locationEquals(this.backward.top, pos)) return;
     this.backward.push(pos);
     this.forward.clear();
-    this.log.debug(`Pushed ${pos}`);
+    this.log.debug(`Pushed ${locationToString(pos)}`);
     while (this.backward.length > MAX_HISTORY_SIZE) this.backward.shift();
   }
 
@@ -146,7 +151,7 @@ class History {
         backward.pop();
         forward.clear();
         backward.push(pos);
-        this.log.trace(`Replaced top with ${pos}`);
+        this.log.trace(`Replaced top with ${locationToString(pos)}`);
       }
     } else {
       this.push(pos);

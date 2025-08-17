@@ -1,3 +1,4 @@
+import { positionAsRange, rangeAsSelection } from "@sergei-dyshel/vscode";
 import type { Position, TextDocument, TextEditor } from "vscode";
 import { Range } from "vscode";
 
@@ -32,7 +33,7 @@ export function selectRange(
   range: Range,
   reversed?: boolean,
 ) {
-  editor.selection = range.asSelection(reversed);
+  editor.selection = rangeAsSelection(range, reversed);
   revealSelection(editor);
 }
 
@@ -47,7 +48,7 @@ export function revealSelection(editor: TextEditor) {
   }
   const selection = editor.selection;
   editor.revealRange(selection);
-  editor.revealRange(selection.active.asRange);
+  editor.revealRange(positionAsRange(selection.active));
 }
 
 export function trimWhitespace(document: TextDocument, range: Range) {

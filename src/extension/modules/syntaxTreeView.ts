@@ -1,3 +1,4 @@
+import { rangeAsSelection } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   Range,
@@ -58,7 +59,7 @@ const treeProvider: TreeProvider = {
     const editor = window.activeTextEditor;
     if (!editor) return;
     editor.selections = nodes.map((node) =>
-      node.syntaxNode.range.asSelection(),
+      rangeAsSelection(node.syntaxNode.range),
     );
     editor.revealRange(editor.selection);
   },

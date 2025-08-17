@@ -1,4 +1,7 @@
-import { PersistentStringQuickPick } from "@sergei-dyshel/vscode";
+import {
+  locationEquals,
+  PersistentStringQuickPick,
+} from "@sergei-dyshel/vscode";
 import type {
   CancellationToken,
   CompletionContext,
@@ -96,7 +99,8 @@ export async function findProperReferences(
   ]);
   const removeRefs = [...defs, ...decls, ...impls];
   return refs.filter(
-    (loc) => undefined === removeRefs.firstOf((loc1) => loc.equals(loc1)),
+    (loc) =>
+      undefined === removeRefs.firstOf((loc1) => locationEquals(loc, loc1)),
   );
 }
 

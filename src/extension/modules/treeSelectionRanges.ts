@@ -1,3 +1,8 @@
+import {
+  positionAsRange,
+  positionToString,
+  rangeStrictlyContains,
+} from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { languages, SelectionRange } from "vscode";
 import { assertNotNull } from "../../library/exception";
@@ -17,25 +22,27 @@ function computeSelectionRange(
 ): SelectionRange {
   let node: SyntaxNode | undefined | null = findContainingNode(
     tree.rootNode,
-    position.asRange,
+    positionAsRange(position),
   );
   assertNotNull(node);
   const ranges: Range[] = [];
-  ranges.push(position.asRange);
+  ranges.push(positionAsRange(position));
   while (node) {
     const inner = trimInner(document, node.range);
     if (
-      node.range.strictlyContains(inner) &&
-      inner.strictlyContains(ranges.top!)
+      rangeStrictlyContains(node.range, inner) &&
+      rangeStrictlyContains(inner, ranges.top!)
     )
       ranges.push(inner);
     ranges.push(node.range);
     node = node.parent;
   }
 
-  log.trace(`Syntax-based selection range for ${position}: ${ranges}`);
+  log.trace(
+    `Syntax-based selection range for ${positionToString(position)}: ${ranges}`,
+  );
 
-  const topSelRange = new SelectionRange(position.asRange);
+  const topSelRange = new SelectionRange(positionAsRange(position));
   let selRange = topSelRange;
   while (!ranges.isEmpty) {
     selRange.parent = new SelectionRange(ranges.shift()!);

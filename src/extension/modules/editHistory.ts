@@ -1,4 +1,4 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { getActiveTextEditor, rangeAsSelection } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   StatusBarItem,
@@ -81,7 +81,7 @@ class DocumentHistory {
 
   currentSelection(): Selection | undefined {
     if (this.index >= this.ranges.length) return undefined;
-    return this.ranges[this.index].range.asSelection();
+    return rangeAsSelection(this.ranges[this.index].range);
   }
 
   resetIndex() {

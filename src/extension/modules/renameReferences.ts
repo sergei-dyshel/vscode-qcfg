@@ -1,4 +1,8 @@
-import { getActiveTextEditor, URI } from "@sergei-dyshel/vscode";
+import {
+  getActiveTextEditor,
+  rangeAsSelection,
+  URI,
+} from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
 import { assert, assertNotNull, check } from "../../library/exception";
@@ -64,7 +68,7 @@ async function selectReferences() {
   );
   assert(ranges.length > 0, "No references found");
   check(ranges.length > 1, "Only one occurence");
-  editor.selections = ranges.map((range) => range.asSelection());
+  editor.selections = ranges.map((range) => rangeAsSelection(range));
   revealSelection(editor);
 }
 

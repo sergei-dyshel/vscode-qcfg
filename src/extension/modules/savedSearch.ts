@@ -2,6 +2,7 @@ import {
   DisposableHolder,
   getActiveTextEditor,
   QuickPickLocations,
+  rangeAsSelection,
   URI,
 } from "@sergei-dyshel/vscode";
 import { type ExtensionContext, type Location, type Uri } from "vscode";
@@ -125,7 +126,7 @@ function selectLastLocationsInCurrentEditor() {
   const selections = lastLoc
     .locations()
     .filter((loc) => URI.equals(loc.uri, editor.document.uri))
-    .map((loc) => loc.range.asSelection());
+    .map((loc) => rangeAsSelection(loc.range));
   check(!selections.isEmpty, "No results in current file");
   editor.selections = selections;
   editor.revealRange(selections[0]);
