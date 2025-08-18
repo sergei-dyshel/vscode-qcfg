@@ -1,5 +1,4 @@
-import "../../library/stringPrototype";
-
+import { searchFirst } from "@sergei-dyshel/typescript/string";
 import { positionAsRange } from "@sergei-dyshel/vscode";
 import type { TextDocument, WorkspaceFolder } from "vscode";
 import { Location, Position, Range, Uri, workspace } from "vscode";
@@ -66,7 +65,7 @@ export function findInRange(
   pattern: RegExp | string,
 ): Range | undefined {
   const text = document.getText(range);
-  const match = text.searchFirst(pattern);
+  const match = searchFirst(text, pattern);
   if (!match) return;
 
   const [start, length] = match;
