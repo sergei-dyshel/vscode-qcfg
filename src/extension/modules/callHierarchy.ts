@@ -236,7 +236,7 @@ class CallTreeProvider implements TreeProvider {
   getTitle = () => "call tree";
 
   onDidChangeSelection = (nodes: readonly TreeNode[]) => {
-    if (!nodes.isEmpty)
+    if (nodes.length > 0)
       handleAsyncStd((nodes[0] as unknown as CallTreeNode).show());
   };
 }

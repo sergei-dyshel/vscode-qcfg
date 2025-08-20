@@ -1,3 +1,4 @@
+import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import { PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
 import { dirname } from "node:path";
 import type { ExtensionContext, Task, WorkspaceFolder } from "vscode";
@@ -94,7 +95,7 @@ async function checkCondition(
       cwd: context.workspaceFolder.uri.path,
     });
     assertCondition(
-      !matches.isEmpty,
+      matches.length > 0,
       `Globbing for ${when.fileExists} returned no matches`,
     );
   }
@@ -111,7 +112,7 @@ async function checkCondition(
         // it does not make sense to glob for patterns with ** in parent directories
         noglobstar: true,
       });
-      if (!matches.isEmpty) {
+      if (matches.length > 0) {
         break;
       }
       assertCondition(
@@ -205,7 +206,7 @@ class TaskGenerator<P extends Cfg.BaseTaskParams> {
 
   async genMultiTask(folderContexts: TaskContext[]) {
     const validContexts = await this.filterValidContexts(folderContexts);
-    if (validContexts.isEmpty)
+    if (validContexts.length === 0)
       throw new Error(`Task "${this.info.label}" is not valid for any folder`);
     // eslint-disable-next-line new-cap
     return new this.multi(this.params, this.info, validContexts);
@@ -214,7 +215,7 @@ class TaskGenerator<P extends Cfg.BaseTaskParams> {
   private async genFolderTasks(folderContexts: TaskContext[]) {
     const validContexts = await this.filterValidContexts(folderContexts);
     const tasks: BaseQcfgTask[] = [];
-    if (validContexts.isEmpty) return tasks;
+    if (validContexts.length === 0) return tasks;
     if (validContexts.length === 1)
       tasks.push(await this.createTask(validContexts[0]));
     else {
@@ -388,7 +389,7 @@ async function createTask(
     if (options.folder === "all") {
       if (isFolderTask(params)) {
         const folders = (await getValidWorkspaceFolders()) ?? [];
-        if (folders.isEmpty)
+        if (folders.length === 0)
           throw new Error(`Task "${label}" can only run in workspace folder`);
         const folderContexts = folders.map((folder) => new TaskContext(folder));
         return generator.genMultiTask(folderContexts);
@@ -411,7 +412,8 @@ async function createTask(
 }
 
 async function runConfiguredTask(name: string, options?: TaskRunOptions) {
-  const fetchedParams = fetchAllParams().firstOf(
+  const fetchedParams = arrayFirstOf(
+    fetchAllParams(),
     (fp) => fp.fetchInfo.label === name,
   );
   if (!fetchedParams) throw new Error(`Task "${name}" is not available`);

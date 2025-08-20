@@ -26,7 +26,7 @@ function execCommandOnSelectedInExplorer(command: string) {
   return async (clickedFile: Uri, selectedFiles: Uri[]) =>
     execCommandOnDocuments(
       command,
-      selectedFiles.isEmpty ? [clickedFile] : selectedFiles,
+      selectedFiles.length === 0 ? [clickedFile] : selectedFiles,
     );
 }
 

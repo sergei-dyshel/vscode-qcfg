@@ -1,3 +1,4 @@
+import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import type { StatusBarItem, TextEditor, ThemeColor, ViewColumn } from "vscode";
 import { window } from "vscode";
 import { Timer } from "../../library/nodeUtils";
@@ -32,7 +33,8 @@ export function clearStatusBarMessage() {
 export function getVisibleEditor(
   viewColumn: ViewColumn,
 ): TextEditor | undefined {
-  return window.visibleTextEditors.firstOf(
+  return arrayFirstOf(
+    window.visibleTextEditors,
     (editor) => editor.viewColumn === viewColumn,
   );
 }

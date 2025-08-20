@@ -65,7 +65,7 @@ export function splitWithRemainder(
     str = str.slice(Math.max(0, match.index + match[0].length));
     limit -= 1;
   }
-  if (str !== "" || result.isEmpty) result.push(str);
+  if (str !== "" || result.length === 0) result.push(str);
   return result;
 }
 

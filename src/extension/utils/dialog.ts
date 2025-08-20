@@ -27,7 +27,7 @@ export async function showPersistentOpenDialog(
   }
 
   const selected = await window.showOpenDialog(options);
-  if (!options?.canSelectMany && selected && !selected.isEmpty) {
+  if (!options?.canSelectMany && selected && selected.length > 0) {
     await state.update(selected[0].fsPath);
     return selected[0];
   }

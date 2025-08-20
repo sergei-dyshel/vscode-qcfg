@@ -1,3 +1,4 @@
+import { numberCompare } from "@sergei-dyshel/typescript/array";
 import {
   getMemento,
   getStoragePath,
@@ -14,7 +15,6 @@ import { mkdir, readFile, writeFile } from "../../library/filesystemNodejs";
 import type { JsonTypes } from "../../library/json";
 import { log } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
-import { numberCompare } from "../../library/tsUtils";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
 import { handleAsyncStd, registerCommandWrapped } from "./exception";

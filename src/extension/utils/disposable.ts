@@ -1,3 +1,4 @@
+import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { extensions, workspace } from "vscode";
 import { Logger } from "../../library/logging";
@@ -47,8 +48,10 @@ export class ConditionalResource implements DisposableLike {
   private checkResource() {
     if (
       this.options.extensionId &&
-      extensions.all.firstOf((ext) => ext.id === this.options.extensionId) ===
-        undefined
+      arrayFirstOf(
+        extensions.all,
+        (ext) => ext.id === this.options.extensionId,
+      ) === undefined
     ) {
       this.disposeResource();
       return;

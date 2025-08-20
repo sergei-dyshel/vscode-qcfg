@@ -44,7 +44,7 @@ function computeSelectionRange(
 
   const topSelRange = new SelectionRange(positionAsRange(position));
   let selRange = topSelRange;
-  while (!ranges.isEmpty) {
+  while (ranges.length > 0) {
     selRange.parent = new SelectionRange(ranges.shift()!);
     selRange = selRange.parent;
   }

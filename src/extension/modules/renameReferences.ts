@@ -23,7 +23,7 @@ async function renameReferences(needsConfirmation: boolean) {
 
   const name = document.getText(wordRange);
   const locations = await executeReferenceProvider(document.uri, position);
-  assert(!locations.isEmpty, `No references found for "${name}""`);
+  assert(locations.length > 0, `No references found for "${name}""`);
 
   const newName = await window.showInputBox({
     title: "Rename references",

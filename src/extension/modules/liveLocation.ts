@@ -1,3 +1,4 @@
+import { arrayPairIter } from "@sergei-dyshel/typescript/array";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { getActiveTextEditor, positionAsRange } from "@sergei-dyshel/vscode";
 import type {
@@ -281,7 +282,7 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   if (document.fileName.startsWith("extension-output")) return;
   // TODO: exit if no changes for current document
   // make sure changes are sorted in descending order by offset
-  for (const [x, y] of changes.pairIter()) {
+  for (const [x, y] of arrayPairIter(changes)) {
     if (y.rangeOffset + y.rangeLength > x.rangeOffset)
       throw new Error("TextDocumentChange-s are not sorted properly");
   }

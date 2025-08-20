@@ -1,8 +1,9 @@
+import { Iterator } from "@sergei-dyshel/typescript";
 import type { ExtensionContext } from "vscode";
 import { assertNotNull } from "../../library/exception";
 import { log, Logger } from "../../library/logging";
 import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
-import { concatArrays, izip, zipArrays } from "../../library/tsUtils";
+import { concatArrays, zipArrays } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
 import { Modules } from "./module";
 import { WhenContext } from "./utils";
@@ -37,7 +38,7 @@ export class PromiseQueue {
   }
 
   private runNext() {
-    if (this.queue.isEmpty || this.busy) return;
+    if (this.queue.length === 0 || this.busy) return;
     const entry = this.queue.shift();
     assertNotNull(entry);
     this.log.trace(`starting "${entry.name}`);
@@ -127,7 +128,7 @@ export async function setMapAsync<K, V>(
 ): Promise<Map<K, V>> {
   const keys = [...set.values()];
   const values = await mapAsync(keys, func);
-  return new Map<K, V>(izip(keys, values));
+  return new Map<K, V>(Iterator.zip(keys, values));
 }
 
 export class MapUndefined {}

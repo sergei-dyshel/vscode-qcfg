@@ -1,5 +1,6 @@
 // noinspection JSUnusedAssignment
 
+import { Iterator } from "@sergei-dyshel/typescript";
 import {
   getActiveTextEditor,
   rangeAsSelection,
@@ -26,7 +27,6 @@ import {
   workspace,
 } from "vscode";
 import { fileExists } from "../../library/fileUtils";
-import { NumberIterator } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
 import { lineIndentation } from "./documentUtils";
 import {
@@ -223,8 +223,8 @@ function getBlockStart(
   up: boolean,
 ): number {
   const iter = up
-    ? new NumberIterator(line - 1, 0, -1)
-    : new NumberIterator(line + 1, document.lineCount, 1);
+    ? Iterator.range(line - 1, 0, -1)
+    : Iterator.range(line + 1, document.lineCount, 1);
   const isBlank = (i: number) => document.lineAt(i).isEmptyOrWhitespace;
   for (const i of iter) {
     if (up && i + 1 < line && isBlank(i) && !isBlank(i + 1)) return i + 1;
@@ -267,7 +267,7 @@ async function insertPathFromDialog() {
     canSelectMany: true,
     defaultUri: preSelected,
   });
-  if (!uris || uris.isEmpty) return;
+  if (!uris || uris.length === 0) return;
   const result =
     uris.length === 1
       ? uris[0].fsPath

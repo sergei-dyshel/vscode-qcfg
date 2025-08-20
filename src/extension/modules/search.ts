@@ -1,3 +1,4 @@
+import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import {
   locationEquals,
   PersistentStringQuickPick,
@@ -100,7 +101,8 @@ export async function findProperReferences(
   const removeRefs = [...defs, ...decls, ...impls];
   return refs.filter(
     (loc) =>
-      undefined === removeRefs.firstOf((loc1) => locationEquals(loc, loc1)),
+      undefined ===
+      arrayFirstOf(removeRefs, (loc1) => locationEquals(loc, loc1)),
   );
 }
 

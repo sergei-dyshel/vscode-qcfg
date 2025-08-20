@@ -228,7 +228,7 @@ async function onSelectionChanged(event: TextEditorSelectionChangeEvent) {
   )
     return;
   const roots = await treeProvider.getTrees();
-  if (!roots || roots.isEmpty) return;
+  if (!roots || roots.length === 0) return;
   const root = roots[0] as SyntaxTreeViewNode;
   const node = findContainingNode(root, event.textEditor.selection);
   if (node) await selectAndRememberNode(node);

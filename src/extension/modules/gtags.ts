@@ -209,7 +209,7 @@ namespace WorkspaceGtags {
       logger.debug(
         `Search yielded ${searchResults.length} results, ${currentItems.length} results are filtered`,
       );
-      if (searchResults.isEmpty) updateItems();
+      if (searchResults.length === 0) updateItems();
     });
     searchProcess.on("exit", (code, signal) => {
       logger.debug(`Search process exited with code ${code} signal ${signal}`);

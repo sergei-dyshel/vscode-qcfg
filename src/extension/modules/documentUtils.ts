@@ -1,3 +1,4 @@
+import { arrayReverseIter } from "@sergei-dyshel/typescript/array";
 import type { TextDocument, TextDocumentContentChangeEvent } from "vscode";
 import { Position, Range } from "vscode";
 import { assert } from "../../library/exception";
@@ -84,11 +85,11 @@ export function adjustOffsetRangeAfterChange(
   range: NumRange,
   changes: readonly TextDocumentContentChangeEvent[],
 ): NumRange | undefined {
-  for (const change of changes.reverseIter()) {
+  for (const change of arrayReverseIter(changes)) {
     const changeStart = change.rangeOffset;
     const changeEnd = change.rangeOffset + change.rangeLength;
     const delta = change.text.length - change.rangeLength;
-    if (range.isEmpty) {
+    if (range.length === 0) {
       const pos = range.start;
       if (changeStart <= pos && changeEnd <= pos) range = range.shift(delta);
       else if (changeStart < pos && changeEnd > pos) return;

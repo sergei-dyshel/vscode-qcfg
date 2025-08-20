@@ -379,7 +379,7 @@ class Cli extends CommandLineParser {
     registerLogHandler(handler);
 
     this.multiClient = await MultiClient.connect();
-    if (this.multiClient.clients.isEmpty) {
+    if (this.multiClient.clients.length === 0) {
       throw new Error("No servers found (vscode not running");
     }
 

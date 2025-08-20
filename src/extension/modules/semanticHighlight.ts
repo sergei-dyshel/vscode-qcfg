@@ -1,3 +1,4 @@
+import { allIndexesOf } from "@sergei-dyshel/typescript/array";
 import { getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
@@ -60,9 +61,9 @@ function decodeToken(
   );
 
   const type = legend.tokenTypes[tokenType];
-  const modifiers = numberToBitArray(tokenModifiers)
-    .allIndexesOf(1)
-    .map((i) => legend.tokenModifiers[i]);
+  const modifiers = allIndexesOf(numberToBitArray(tokenModifiers), 1).map(
+    (i) => legend.tokenModifiers[i],
+  );
   return {
     range,
     text: document.getText(range),

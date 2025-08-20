@@ -1,11 +1,6 @@
+import { numberCompare } from "@sergei-dyshel/typescript/array";
 import { defaultCompare } from "./compare";
-import {
-  arrayIter,
-  CompareFunc,
-  defaultEquals,
-  izip,
-  numberCompare,
-} from "./tsUtils";
+import { CompareFunc, defaultEquals } from "./tsUtils";
 
 declare global {
   interface Array<T> extends ReadonlyArray<T> {
@@ -46,63 +41,7 @@ declare global {
     /** Sort by key extracted from operands */
     sortByKey: <V>(keyFn: (_: T) => V, compareFn?: CompareFunc<V>) => this;
   }
-
-  interface ReadonlyArray<T> {
-    reversed: () => readonly T[];
-    /**
-     * Iterate over array in reverse order.
-     */
-    reverseIter: () => Iterable<T>;
-    pairIter: () => Iterable<[T, T]>;
-    readonly isEmpty: boolean;
-    firstOf: (cond: (val: T) => boolean) => T | undefined;
-
-    /** Indexes of all elements equal to given one */
-    allIndexesOf: (searchElement: T, fromIndex?: number) => number[];
-
-    /**
-     * Binary search value and return its index.
-     *
-     * `mode` determines how to act when there is no exact match.
-     *
-     * In `left` mode return LARGEST `i` so that `a[i] <= x`. If already `a[0] >
-     * x`, return `0`.
-     *
-     * In `right` mode return SMALLEST `i` so that `a[i] >= x`. If already
-     * `a[n-1] < x`, return `n`.
-     *
-     * XXX: currently unused
-     */
-    binarySearch: (
-      value: T,
-      compare?: CompareFunc<T>,
-      mode?: "left" | "right",
-    ) => number;
-  }
 }
-
-Array.prototype.binarySearch = function <T>(
-  this: T[],
-  value: T,
-  compare = numberCompare,
-  mode: "left" | "right" = "right",
-): number {
-  let left = 0;
-  let right = this.length;
-  while (left < right) {
-    const mid = Math.floor((left + right) / 2);
-    const cmp = compare(this[mid], value);
-
-    if (mode === "left") {
-      if (cmp > 0) right = mid;
-      left = mid + 1;
-    } else {
-      if (cmp < 0) left = mid + 1;
-      right = mid;
-    }
-  }
-  return left;
-};
 
 Array.prototype.isAnyTrue = function <T>(this: T[]): boolean {
   return this.some(Boolean);
@@ -164,53 +103,11 @@ Array.prototype.forEachRight = function <T>(
   }, undefined);
 };
 
-Array.prototype.reversed = function <T>(this: T[]) {
-  return [...this.reverseIter()];
-};
-
-Array.prototype.reverseIter = function <T>(this: T[]) {
-  return arrayIter(this, this.length - 1, 0, -1);
-};
-
-Array.prototype.pairIter = function <T>(this: T[]) {
-  return izip(
-    arrayIter(this, 0, this.length - 1),
-    arrayIter(this, 1, this.length),
-  );
-};
-
 Array.prototype.removeFirst = function <T>(this: T[], val: T): boolean {
   const index = this.indexOf(val);
   if (index === -1) return false;
   this.splice(index, 1);
   return true;
-};
-
-Array.prototype.allIndexesOf = function <T>(
-  this: T[],
-  searchElement: T,
-  fromIndex?: number,
-): number[] {
-  const inds: number[] = [];
-  for (;;) {
-    const ind = this.indexOf(searchElement, fromIndex);
-    if (ind === -1) {
-      break;
-    } else {
-      inds.push(ind);
-      fromIndex = ind + 1;
-    }
-  }
-  return inds;
-};
-
-Array.prototype.firstOf = function <T>(
-  this: T[],
-  cond: (val: T) => boolean,
-): T | undefined {
-  const idx = this.findIndex(cond);
-  if (idx === -1) return undefined;
-  return this[idx];
 };
 
 Array.prototype.equals = function <T>(
@@ -247,11 +144,5 @@ Object.defineProperty(Array.prototype, "top", {
   get<T>(): T | undefined {
     if (this.length > 0) return this.at(-1);
     return undefined;
-  },
-});
-
-Object.defineProperty(Array.prototype, "isEmpty", {
-  get(): boolean {
-    return this.length === 0;
   },
 });

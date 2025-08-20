@@ -17,7 +17,7 @@ export class ConfigRules {
     key: K,
   ): Cfg.RuleConfig[K] | undefined {
     const defined = this.allDefined(key);
-    if (defined.isEmpty) return undefined;
+    if (defined.length === 0) return undefined;
     return defined[0];
   }
 

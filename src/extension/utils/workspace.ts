@@ -26,7 +26,7 @@ export async function getValidWorkspaceFolders(): Promise<
 
 export function getWorkspaceRoot(): string | undefined {
   const folders = workspace.workspaceFolders;
-  if (!folders || folders.isEmpty) return undefined;
+  if (!folders || folders.length === 0) return undefined;
   return folders[0].uri.fsPath;
 }
 

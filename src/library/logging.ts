@@ -74,7 +74,7 @@ export class Logger {
     if (options) {
       this.instance = options.instance;
       const comps = filterNonNull([options.parent?.name, options.name]);
-      if (!comps.isEmpty) this.name = comps.join(".");
+      if (comps.length > 0) this.name = comps.join(".");
     }
   }
 

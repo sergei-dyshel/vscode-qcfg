@@ -197,7 +197,7 @@ export abstract class BaseTask {
       item.label += `    [${this.folderText}]`;
     }
     const tags = this.suffixTags();
-    if (!tags.isEmpty) item.label += "      " + tags.join("  ");
+    if (tags.length > 0) item.label += "      " + tags.join("  ");
     return item;
   }
 
@@ -540,7 +540,7 @@ export class ProcessTask extends BaseQcfgTask {
   async run() {
     if (this.parseFormat) {
       const locations = await this.getLocations();
-      if (locations.isEmpty)
+      if (locations.length === 0)
         log.warn(`Task "${this.info.label}" returned no locations`);
       else await peekLocations(locations);
     } else {
@@ -581,7 +581,7 @@ export class ProcessMultiTask extends BaseQcfgTask {
   async run() {
     if (this.parseOutput) {
       const locations = await this.getLocations();
-      if (locations.isEmpty)
+      if (locations.length === 0)
         log.warn(`Task "${this.info.label}" returned no locations`);
       else await peekLocations(locations);
     } else {

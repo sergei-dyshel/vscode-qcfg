@@ -33,7 +33,7 @@ function flattenSubtree(
   result = result.concat(
     ...symbol.children.map((child) => flattenSubtree(child, document, symbol)),
   );
-  if (result.isEmpty) {
+  if (result.length === 0) {
     result.push(symbol);
     return result;
   }

@@ -336,7 +336,7 @@ async function compareOnType(
     locationEquals,
   );
 
-  if (!only0.isEmpty) {
+  if (only0.length > 0) {
     groups.push([`${name} only in ${ALL_CLIENTS[0].name}`, only0]);
     // log.info(`${name} only in ${ALL_CLIENTS[0].name}:`);
     // for (const loc of only0)
@@ -347,7 +347,7 @@ async function compareOnType(
     //   );
   }
 
-  if (!only1.isEmpty) {
+  if (only1.length > 0) {
     groups.push([`${name} only in ${ALL_CLIENTS[1].name}`, only1]);
     /*     log.info(`${name} only in ${ALL_CLIENTS[1].name}:`);
     for (const loc of only1)
@@ -359,7 +359,7 @@ async function compareOnType(
      */
   }
 
-  if (!common.isEmpty) {
+  if (common.length > 0) {
     groups.push([`${name} in common`, common]);
   }
 

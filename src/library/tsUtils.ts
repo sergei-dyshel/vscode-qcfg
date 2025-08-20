@@ -58,11 +58,11 @@ export function diffArrays<T>(
   const common: T[] = [];
 
   for (const x of a) {
-    if (b.filter((y) => equal(x, y)).isEmpty) onlyA.push(x);
+    if (b.filter((y) => equal(x, y)).length === 0) onlyA.push(x);
     else common.push(x);
   }
   for (const y of b) {
-    if (a.filter((x) => equal(x, y)).isEmpty) onlyB.push(y);
+    if (a.filter((x) => equal(x, y)).length === 0) onlyB.push(y);
   }
   return [onlyA, onlyB, common];
 }
@@ -142,33 +142,8 @@ export function filterNonNull<T>(array: Array<T | null | undefined>): T[] {
   return array.filter((x) => x !== null && x !== undefined).map((x) => x);
 }
 
-export function numberCompare<T>(x: T, y: T): number {
-  const xNum = x as unknown as number;
-  const yNum = y as unknown as number;
-  if (xNum < yNum) return -1;
-  if (xNum === yNum) return 0;
-  return 1;
-}
-
 export function defaultEquals<T>(a: T, b: T) {
   return a === b;
-}
-
-export function arrayIter<T>(
-  array: T[],
-  start?: number,
-  end?: number,
-  step?: number,
-) {
-  if (step === 0) throw new Error("Can not have zero step");
-  return new ArrayIterator<T>(
-    array,
-    new NumberIterator(
-      start === undefined ? 0 : start,
-      end === undefined ? array.length : end,
-      step === undefined ? 1 : step,
-    ),
-  );
 }
 
 /**
@@ -264,77 +239,7 @@ export function minNumber<T>(...args: T[]): T {
  */
 export type CompareFunc<T> = (x: T, y: T) => number;
 
-export class NumberIterator implements IterableIterator<number> {
-  private cur: number;
-
-  constructor(
-    start: number,
-    private readonly end: number,
-    private readonly step: number,
-  ) {
-    if (this.step === 0) throw new Error("Can not iterate with step 0");
-    this.cur = start;
-  }
-
-  next(): IteratorResult<number> {
-    const result = { done: this.reachedEnd(), value: this.cur };
-    this.cur += this.step;
-    return result;
-  }
-
-  private reachedEnd(): boolean {
-    if (this.step > 0) return this.cur >= this.end;
-    return this.cur < this.end;
-  }
-
-  [Symbol.iterator]() {
-    return this;
-  }
-}
-
 export type ArrayLike<T> = Record<number, T>;
-
-export class ArrayIterator<T> implements IterableIterator<T> {
-  constructor(
-    private readonly array: ArrayLike<T>,
-    private readonly numIter: NumberIterator,
-  ) {}
-
-  next(): IteratorResult<T> {
-    const numRes = this.numIter.next();
-    if (numRes.done) return { done: true, value: undefined };
-    return { done: false, value: this.array[numRes.value] };
-  }
-
-  [Symbol.iterator]() {
-    return this;
-  }
-}
-
-export class ZipIterator<T, U> implements IterableIterator<[T, U]> {
-  constructor(
-    private readonly iter1: Iterator<T>,
-    private readonly iter2: Iterator<U>,
-  ) {}
-
-  next(): IteratorResult<[T, U]> {
-    const result1 = this.iter1.next();
-    const result2 = this.iter2.next();
-    if (result1.done || result2.done) return { done: true, value: undefined };
-    return { done: false, value: [result1.value, result2.value] };
-  }
-
-  [Symbol.iterator]() {
-    return this;
-  }
-}
-
-export function izip<T, U>(
-  iter1: Iterable<T>,
-  iter2: Iterable<U>,
-): Iterable<[T, U]> {
-  return new ZipIterator(iter1[Symbol.iterator](), iter2[Symbol.iterator]());
-}
 
 declare global {
   // Allows passing Thenable as Promise

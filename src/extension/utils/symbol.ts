@@ -62,7 +62,7 @@ export async function retrieveDocumentSymbols(
   uri: Uri,
 ): Promise<DocumentSymbol[] | undefined> {
   const results = await executeDocumentSymbolProvider(uri);
-  if (!results || results.isEmpty)
+  if (!results || results.length === 0)
     return results as DocumentSymbol[] | undefined;
   assert(
     isDocumentSymbol(results[0]),

@@ -129,7 +129,7 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   const document = event.document;
   const changes = event.contentChanges;
   if (document.fileName.startsWith("extension-output")) return;
-  if (changes.isEmpty || changes.length > 1) return;
+  if (changes.length === 0 || changes.length > 1) return;
   const docHistory = history.get(document);
   docHistory.processTextChange(changes[0]);
   endHistoryNavigation();

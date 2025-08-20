@@ -1,4 +1,5 @@
 // Must not import any modules
+import { arrayReverseIter } from "@sergei-dyshel/typescript/array";
 import type { ExtensionContext } from "vscode";
 import * as nodejs from "../../library/nodejs";
 import { getCallsite } from "../../library/sourceMap";
@@ -31,7 +32,7 @@ export namespace Modules {
   }
 
   export async function deactivateAll() {
-    for (const module of modules.reverseIter()) {
+    for (const module of arrayReverseIter(modules)) {
       if (module.deactivate) await module.deactivate();
     }
   }

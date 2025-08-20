@@ -1,3 +1,4 @@
+import { arrayIter } from "@sergei-dyshel/typescript/array";
 import {
   DisposableHolder,
   getActiveTextEditor,
@@ -9,7 +10,6 @@ import { type ExtensionContext, type Location, type Uri } from "vscode";
 import { check, checkNotNull } from "../../library/exception";
 import { log } from "../../library/logging";
 import { stringify as str } from "../../library/stringify";
-import { arrayIter } from "../../library/tsUtils";
 import { workspaceResolveSymlink } from "../utils/workspace";
 import { mapAsync } from "./async";
 import {
@@ -127,7 +127,7 @@ function selectLastLocationsInCurrentEditor() {
     .locations()
     .filter((loc) => URI.equals(loc.uri, editor.document.uri))
     .map((loc) => rangeAsSelection(loc.range));
-  check(!selections.isEmpty, "No results in current file");
+  check(selections.length > 0, "No results in current file");
   editor.selections = selections;
   editor.revealRange(selections[0]);
 }
