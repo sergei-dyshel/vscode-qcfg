@@ -1,3 +1,4 @@
+import { removeFirst } from "@sergei-dyshel/typescript/array";
 import { getActiveTextEditor, rangeAsSelection } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
@@ -62,7 +63,7 @@ class DocumentHistory {
     this.lastEdit = new Location(this.document.uri, change.range.start);
     if (change.text.length === 0) return;
     this.log.trace(change);
-    const top = this.ranges.top;
+    const top = this.ranges.at(-1);
     if (top?.offsetRange.contains(changeToOffsetRange(change))) return;
     const range = new Range(
       change.range.start,
@@ -70,7 +71,7 @@ class DocumentHistory {
     );
     const lrange = new LiveRange(this.document, range);
     lrange.register(() => {
-      this.ranges.removeFirst(lrange);
+      removeFirst(this.ranges, lrange);
       this.resetIndex();
     }, true /* mergeOnReplace */);
     this.ranges.push(lrange);

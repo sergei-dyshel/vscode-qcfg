@@ -1,4 +1,5 @@
 import { MultiDictionary } from "@buzz-dee/typescript-collections";
+import { removeFirst } from "@sergei-dyshel/typescript/array";
 import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
 import { assert, assertInstanceOf } from "../../library/exception";
@@ -264,7 +265,7 @@ const locationTreeProvider: TreeProvider = {
   removeNode(node_: TreeNode) {
     const node = node_ as StaticTreeNode;
     if (node.isRoot) {
-      assert(currentTrees!.removeFirst(node));
+      assert(removeFirst(currentTrees!, node));
       QcfgTreeView.treeChanged();
       return;
     }

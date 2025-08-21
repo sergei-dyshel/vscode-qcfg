@@ -1,3 +1,4 @@
+import { arrayGroup } from "@sergei-dyshel/typescript/array";
 import type {
   CallHierarchyProvider,
   CancellationToken,
@@ -137,7 +138,8 @@ export class CclsCallHierarchyProvider
   ): Promise<CallHierarchyIncomingCall[]> {
     const node = (item as CclsCallHierarchyItem).node;
     const nodeWithChildren = await this.getChildren(node, false);
-    const groupedChildren = nodeWithChildren.children.group(
+    const groupedChildren = arrayGroup(
+      nodeWithChildren.children,
       (node1, node2) => node1.id === node2.id,
     );
     const results = groupedChildren.map((nodes) => {

@@ -1,3 +1,4 @@
+import { removeFirst } from "@sergei-dyshel/typescript/array";
 import type {
   ExtensionContext,
   ProviderResult,
@@ -205,7 +206,7 @@ export class StaticTreeNode implements TreeNode {
     }
     const parent = this.parent;
     this.parent_ = undefined;
-    assert(parent.children_.removeFirst(this));
+    assert(removeFirst(parent.children_, this));
     if (parent.isLeaf) parent.remove();
     else onChangeEmitter.fire(parent);
   }

@@ -1,4 +1,8 @@
-import { arrayIter } from "@sergei-dyshel/typescript/array";
+import {
+  arrayIter,
+  arrayUniq,
+  removeFirst,
+} from "@sergei-dyshel/typescript/array";
 import {
   DisposableHolder,
   getActiveTextEditor,
@@ -26,7 +30,7 @@ import { getCurrentLocation } from "./utils";
 const MAX_SAVED_SEARCHES = 20;
 
 export function dedupeLocations(locations: Location[]): Location[] {
-  return locations.uniq((loc1, loc2) => loc1.range.isEqual(loc2.range));
+  return arrayUniq(locations, (loc1, loc2) => loc1.range.isEqual(loc2.range));
 }
 
 export async function resolveLocations(locations: Location[]) {
@@ -144,7 +148,7 @@ async function rerunPreviousSearch() {
   );
   const prevSearch = await qp.select();
   if (!prevSearch) return;
-  savedSearches.removeFirst(prevSearch);
+  removeFirst(savedSearches, prevSearch);
   await saveAndPeekSearch(
     prevSearch.name,
     async () => prevSearch.func(),

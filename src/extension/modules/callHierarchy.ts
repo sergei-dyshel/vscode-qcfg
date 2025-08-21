@@ -1,4 +1,4 @@
-import { normalizeArray } from "@sergei-dyshel/typescript/array";
+import { arrayGroup, normalizeArray } from "@sergei-dyshel/typescript/array";
 import {
   getActiveTextEditor,
   locationCompare,
@@ -101,7 +101,8 @@ class AdhocCallHierarchyProvider implements CallHierarchyProvider {
     const allCalls = filterNonNull(callsOrNulls).filter(
       (call) => !call.from.range.isEqual(item.range),
     );
-    const groupedCalls = allCalls.group(
+    const groupedCalls = arrayGroup(
+      allCalls,
       (call1, call2) =>
         call1.from.uri.fsPath === call2.from.uri.fsPath &&
         call1.from.range.isEqual(call2.from.range),

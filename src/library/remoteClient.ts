@@ -1,5 +1,6 @@
 import * as jayson from "jayson/promise";
 /* TODO: use import type with TS 3.8 */
+import { max } from "@sergei-dyshel/typescript/array";
 import type {
   IdentifyResult,
   RemoteProtocol,
@@ -117,7 +118,8 @@ export class MultiClient {
    * Get default client
    */
   getDefault(): IdentifiedClient | undefined {
-    const client = this.clients.max(
+    const client = max(
+      this.clients,
       (x, y) => x.info.setDefaultTimestamp - y.info.setDefaultTimestamp,
     );
     if (!client) return undefined;

@@ -142,10 +142,6 @@ export function filterNonNull<T>(array: Array<T | null | undefined>): T[] {
   return array.filter((x) => x !== null && x !== undefined).map((x) => x);
 }
 
-export function defaultEquals<T>(a: T, b: T) {
-  return a === b;
-}
-
 /**
  * Map array with optional exception handler.
  *
@@ -223,21 +219,6 @@ export function groupBy<K, T>(
   for (const elem of array) dict.setValue(keyFunc(elem), elem);
   return dict;
 }
-
-export function maxNumber<T>(...args: T[]): T {
-  return args.map((x) => x as unknown as number).max() as unknown as T;
-}
-
-export function minNumber<T>(...args: T[]): T {
-  return args.map((x) => x as unknown as number).min() as unknown as T;
-}
-
-/**
- * Generic type for comparison function used in algorithms and data structures.
- *
- * Should return negative if `x < y`, 0 if `x = y` and positive if `x > y`.
- */
-export type CompareFunc<T> = (x: T, y: T) => number;
 
 export type ArrayLike<T> = Record<number, T>;
 

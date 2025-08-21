@@ -31,7 +31,7 @@ function computeSelectionRange(
     const inner = trimInner(document, node.range);
     if (
       rangeStrictlyContains(node.range, inner) &&
-      rangeStrictlyContains(inner, ranges.top!)
+      rangeStrictlyContains(inner, ranges.at(-1)!)
     )
       ranges.push(inner);
     ranges.push(node.range);

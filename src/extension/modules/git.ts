@@ -1,3 +1,4 @@
+import { arrayUniq } from "@sergei-dyshel/typescript/array";
 import {
   getActiveTextEditor,
   PersistentGenericQuickPick,
@@ -164,7 +165,7 @@ async function showWebLinks() {
 
   assert(links.length > 0, `No Git web links found`);
 
-  const uniqLinks = links.uniq((x, y) => x.url === y.url);
+  const uniqLinks = arrayUniq(links, (x, y) => x.url === y.url);
 
   const qp = new PersistentGenericQuickPick(
     (link: Link) => ({

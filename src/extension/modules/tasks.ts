@@ -1,4 +1,4 @@
-import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
+import { arrayFirstOf, removeFirst } from "@sergei-dyshel/typescript/array";
 import { PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
 import { dirname } from "node:path";
 import type { ExtensionContext, Task, WorkspaceFolder } from "vscode";
@@ -283,7 +283,7 @@ async function fetchQcfgTasks(options?: FetchOptions): Promise<BaseQcfgTask[]> {
 
   // move current folder to the top of list
   if (curFolder) {
-    folders.removeFirst(curFolder);
+    removeFirst(folders, curFolder);
     folders.unshift(curFolder);
   }
 

@@ -1,8 +1,7 @@
-import { arrayReverseIter } from "@sergei-dyshel/typescript/array";
+import { reverseIter } from "@sergei-dyshel/typescript/array";
 import type { TextDocument, TextDocumentContentChangeEvent } from "vscode";
 import { Position, Range } from "vscode";
 import { assert } from "../../library/exception";
-import { maxNumber, minNumber } from "../../library/tsUtils";
 
 export class NumRange {
   constructor(
@@ -52,16 +51,16 @@ export class NumRange {
   }
 
   intersection(that: NumRange): NumRange | undefined {
-    const start = maxNumber(this.start, that.start);
-    const end = minNumber(this.end, that.end);
+    const start = Math.max(this.start, that.start);
+    const end = Math.min(this.end, that.end);
     return start <= end ? new NumRange(start, end) : undefined;
   }
 
   union(that: NumRange): NumRange | undefined {
     if (this.intersection(that))
       return new NumRange(
-        minNumber(this.start, that.start),
-        maxNumber(this.end, that.end),
+        Math.min(this.start, that.start),
+        Math.max(this.end, that.end),
       );
     return undefined;
   }
@@ -85,7 +84,7 @@ export function adjustOffsetRangeAfterChange(
   range: NumRange,
   changes: readonly TextDocumentContentChangeEvent[],
 ): NumRange | undefined {
-  for (const change of arrayReverseIter(changes)) {
+  for (const change of reverseIter(changes)) {
     const changeStart = change.rangeOffset;
     const changeEnd = change.rangeOffset + change.rangeLength;
     const delta = change.text.length - change.rangeLength;

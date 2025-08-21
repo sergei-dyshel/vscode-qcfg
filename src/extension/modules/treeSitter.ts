@@ -191,7 +191,7 @@ function selectSibling(direction: string) {
     check(sibling !== single, "Can not go in this direction");
     selectedNodes.start = sibling;
     selectedNodes.end = sibling;
-    history.clear();
+    history.length = 0;
     updateSelection();
     return;
   }
@@ -200,7 +200,7 @@ function selectSibling(direction: string) {
   const node = reversed ? start : end;
   selectedNodes.start = node;
   selectedNodes.end = node;
-  history.clear();
+  history.length = 0;
   updateSelection();
 }
 
@@ -247,7 +247,7 @@ function extendSelection(direction: string) {
     selectedNodes.anchor,
     newActive,
   );
-  history.clear();
+  history.length = 0;
   updateSelection();
 }
 

@@ -1,3 +1,4 @@
+import { arrayUniq } from "@sergei-dyshel/typescript/array";
 import {
   getActiveTextEditor,
   locationCompare,
@@ -315,7 +316,7 @@ async function compareOnType(
     for (const loc of locs)
       loc.uri = Uri.file(nodejs.fs.realpathSync.native(loc.uri.fsPath));
     locs.sort(locationCompare);
-    locs.uniq(locationEquals);
+    arrayUniq(locs, locationEquals);
     wrlocs.push(
       locs.filter(
         (loc) =>

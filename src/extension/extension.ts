@@ -1,6 +1,3 @@
-// these modify prototypes of bultin classes, must be imported first
-import "../library/arrayPrototype";
-
 // must be imported first
 import "./modules/logging";
 

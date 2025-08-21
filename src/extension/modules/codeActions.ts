@@ -1,4 +1,9 @@
 import {
+  arrayEquals,
+  arraySorted,
+  arrayUniq,
+} from "@sergei-dyshel/typescript/array";
+import {
   GenericQuickPick,
   getActiveTextEditor,
   rangeCompare,
@@ -91,12 +96,11 @@ function filterByConfig(
   });
 
   // sort by range (to ensure fixes for same diagnostic stay together), then by priority
-  return filteredActions
-    .sorted(
-      (x, y) =>
-        rangeCompare(x.action.range, y.action.range) || x.priority - y.priority,
-    )
-    .map((x) => x.action);
+  return arraySorted(
+    filteredActions,
+    (x, y) =>
+      rangeCompare(x.action.range, y.action.range) || x.priority - y.priority,
+  ).map((x) => x.action);
 }
 
 /** Two workspace edits can not be applied together - ranges intersect */
@@ -118,11 +122,13 @@ function workspaceEditConflicts(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
 function workspaceEditsEqual(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
   const entries1 = wse1.entries().sort((e1, e2) => URI.compare(e1[0], e2[0]));
   const entries2 = wse2.entries().sort((e1, e2) => URI.compare(e1[0], e2[0]));
-  return entries1.equals(
+  return arrayEquals(
+    entries1,
     entries2,
     (e1, e2) =>
       URI.equals(e1[0], e2[0]) &&
-      e1[1].equals(
+      arrayEquals(
+        e1[1],
         e2[1],
         (te1, te2) =>
           te1.range.isEqual(te2.range) && te1.newText === te2.newText,
@@ -160,7 +166,7 @@ async function getFileFixes(uri: Uri) {
     ),
   );
   // dedupe by comparing edits
-  const dedupedActions = actions.uniq((act1, act2) =>
+  const dedupedActions = arrayUniq(actions, (act1, act2) =>
     workspaceEditsEqual(act1.action.edit!, act2.action.edit!),
   );
   // filter by regexes from config, preselect all

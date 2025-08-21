@@ -1,4 +1,8 @@
-import { arrayPairIter } from "@sergei-dyshel/typescript/array";
+import {
+  forEachReverse,
+  pairIter,
+  removeFirst,
+} from "@sergei-dyshel/typescript/array";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { getActiveTextEditor, positionAsRange } from "@sergei-dyshel/vscode";
 import type {
@@ -71,7 +75,7 @@ export abstract class LiveLocation extends Location implements DisposableLike {
   unregister() {
     if (!this.isRegistered) return;
     this.registered = false;
-    allLocations.get(this.uri.fsPath).removeFirst(this);
+    removeFirst(allLocations.get(this.uri.fsPath), this);
   }
 
   dispose() {
@@ -190,7 +194,7 @@ export class LiveLocationArray implements DisposableLike {
 
   push(liveLoc: LiveLocation) {
     liveLoc.register(() => {
-      this.array.removeFirst(liveLoc);
+      removeFirst(this.array, liveLoc);
     });
     this.array.push(liveLoc);
   }
@@ -204,12 +208,12 @@ export class LiveLocationArray implements DisposableLike {
   }
 
   get top(): LiveLocation | undefined {
-    return this.array.top;
+    return this.array.at(-1);
   }
 
   unshift(liveLoc: LiveLocation) {
     liveLoc.register(() => {
-      this.array.removeFirst(liveLoc);
+      removeFirst(this.array, liveLoc);
     });
     this.array.unshift(liveLoc);
   }
@@ -282,13 +286,13 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   if (document.fileName.startsWith("extension-output")) return;
   // TODO: exit if no changes for current document
   // make sure changes are sorted in descending order by offset
-  for (const [x, y] of arrayPairIter(changes)) {
+  for (const [x, y] of pairIter(changes)) {
     if (y.rangeOffset + y.rangeLength > x.rangeOffset)
       throw new Error("TextDocumentChange-s are not sorted properly");
   }
   if (!allLocations.has(document.fileName)) return;
   const locations = allLocations.get(document.fileName);
-  locations.forEachRight((loc, index) => {
+  forEachReverse(locations, (loc, index) => {
     for (const change of changes) {
       const valid = loc.adjust(document, change);
       if (!valid) {

@@ -1,3 +1,4 @@
+import { min } from "@sergei-dyshel/typescript/array";
 import { positionAsRange, rangeAsSelection } from "@sergei-dyshel/vscode";
 import type { Position, TextDocument, TextEditor } from "vscode";
 import { Range } from "vscode";
@@ -41,8 +42,8 @@ export function selectRange(
 export function revealSelection(editor: TextEditor) {
   const selections = editor.selections;
   if (selections.length > 1) {
-    const start = selections.map((sel) => sel.start).min()!;
-    const end = selections.map((sel) => sel.end).min()!;
+    const start = min(selections.map((sel) => sel.start))!;
+    const end = min(selections.map((sel) => sel.end))!;
     editor.revealRange(new Range(start, end));
     return;
   }

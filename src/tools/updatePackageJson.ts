@@ -1,6 +1,3 @@
-// these modify prototypes of bultin classes, must be imported first
-import "../library/arrayPrototype";
-
 import { defaultCompare } from "../library/compare";
 import type { ExtensionJSON } from "../library/extensionManifest";
 import { globSync } from "../library/fileUtils";
