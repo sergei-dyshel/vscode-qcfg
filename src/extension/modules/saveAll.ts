@@ -5,6 +5,8 @@ import { log } from "../../library/logging";
 import * as fileUtils from "./fileUtils";
 import { Modules } from "./module";
 
+const GRACE_PERIOD_MS = 200;
+
 export interface DocumentsInFolder {
   folder: vscode.WorkspaceFolder;
   documents: vscode.TextDocument[];
@@ -13,6 +15,15 @@ export interface DocumentsInFolder {
 const savedFiles = new Map<vscode.WorkspaceFolder, vscode.TextDocument[]>();
 
 const emmiter = new vscode.EventEmitter<DocumentsInFolder>();
+
+/**
+ * Event that is emitted when multiple files are saved at once in the same
+ * workspace folder (e.g. upon "Save all" command).
+ *
+ * In order to prevent early trigger for only partial set of saved files, we
+ * accumulate all single file save events for {@link GRACE_PERIOD_MS} to prevent
+ * early trigger with partial set of files.
+ */
 export const onEvent: vscode.Event<DocumentsInFolder> = emmiter.event;
 
 function emit() {
@@ -42,7 +53,7 @@ function onDidSaveTextDocument(document: vscode.TextDocument) {
     assertNotNull(docs);
     docs.push(document);
   } else savedFiles.set(wsFolder, [document]);
-  setTimeout(emit, 200);
+  setTimeout(emit, GRACE_PERIOD_MS);
 }
 
 function activate(context: vscode.ExtensionContext) {
