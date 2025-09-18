@@ -149,7 +149,9 @@ async function smartPaste() {
   const selection = editor.selection;
   if (selection.isEmpty) {
     editor.selection = rangeAsSelection(
-      rangeFromPosition(selection.active.with(0 /* line */, 0 /* character */)),
+      rangeFromPosition(
+        selection.active.with(undefined /* line */, 0 /* character */),
+      ),
     );
   } else if (!rangeIsLinewise(selection)) {
     expandSelectionLinewise();
