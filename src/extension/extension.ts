@@ -16,9 +16,11 @@ import {
   ExtensionUpdateChecker,
 } from "@sergei-dyshel/vscode";
 import "./allModules";
+import { logger, setupLogging } from "./logging";
 
 export async function activate(context: VscodeExtensionContext) {
-  console.log("Extension activating");
+  setupLogging();
+  logger.info("Extension activating");
 
   setExtensionContext(context);
   ExtensionContext.set(context);
