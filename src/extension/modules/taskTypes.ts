@@ -1,3 +1,8 @@
+import {
+  dashesToUnderscores,
+  expandTemplateLiteral,
+  TemplateLiteralError,
+} from "@sergei-dyshel/typescript/string";
 import type { BaseQuickPickItem } from "@sergei-dyshel/vscode";
 import { QuickPickButtons } from "@sergei-dyshel/vscode";
 import type {
@@ -23,10 +28,6 @@ import { Config } from "../../library/config";
 import { log, LogLevel } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { baseName, dirName, stripExt } from "../../library/pathUtils";
-import {
-  expandTemplateLiteral,
-  TemplateLiteralError,
-} from "../../library/stringUtils";
 import { concatArrays } from "../../library/tsUtils";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
@@ -100,6 +101,7 @@ export class TaskContext {
         this.vars["cursorWord"] = document.getText(editor.selection);
       }
       this.vars["stripExt"] = stripExt;
+      this.vars["dashesToUnderscores"] = dashesToUnderscores;
       this.vars["baseName"] = baseName;
       this.vars["dirName"] = dirName;
       if (this.workspaceFolder) {
