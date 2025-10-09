@@ -195,7 +195,8 @@
         {
           "id": "qcfgTreeView",
           "name": "Custom tree",
-          "type": "tree"
+          "type": "tree",
+          "icon": "icons/list-tree.svg"
         }
       ]
     },
