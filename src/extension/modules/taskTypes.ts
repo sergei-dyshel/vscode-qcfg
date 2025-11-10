@@ -438,7 +438,7 @@ export class TerminalTask extends BaseQcfgTask {
 }
 
 export class TerminalMultiTask extends BaseQcfgTask {
-  protected declare readonly params: Cfg.TerminalTaskParams;
+  declare protected readonly params: Cfg.TerminalTaskParams;
   private readonly folderTasks: TerminalTask[];
 
   constructor(

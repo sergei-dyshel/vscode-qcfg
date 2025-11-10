@@ -443,7 +443,7 @@ function fetchAllParams() {
   // as `workspaceValue` so we throw it away as we populate tasks from folders
   // separately
   const workspaceTasks = workspace.workspaceFile
-    ? inspect?.workspaceValue ?? {}
+    ? (inspect?.workspaceValue ?? {})
     : {};
   const allTasks: FetchedParams[] = [];
   for (const folder of workspace.workspaceFolders ?? []) {

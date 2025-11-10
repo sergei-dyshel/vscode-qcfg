@@ -48,7 +48,8 @@ async function renameReferences(needsConfirmation: boolean) {
     if (word !== name) invalid = true;
     const label = invalid
       ? "Invalid range"
-      : workspace.getWorkspaceFolder(location.uri)?.name ?? "Not in workspace";
+      : (workspace.getWorkspaceFolder(location.uri)?.name ??
+        "Not in workspace");
     const metadata =
       needsConfirmation || invalid ? { label, needsConfirmation } : undefined;
     edit.replace(location.uri, location.range, newName, metadata);
