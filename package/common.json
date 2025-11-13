@@ -26,10 +26,6 @@
         "title": "qcfg: Open gtags definition (current folder and up)"
       },
       {
-        "command": "qcfg.search.todos",
-        "title": "qcfg: search ToDos"
-      },
-      {
         "command": "qcfg.colors.select",
         "title": "qcfg: Select workspace color theme"
       },

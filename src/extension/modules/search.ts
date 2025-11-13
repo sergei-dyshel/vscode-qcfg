@@ -30,10 +30,10 @@ import {
 import { assertNotNull, checkNotNull } from "../../library/exception";
 import { log } from "../../library/logging";
 import { abbrevMatch } from "../../library/stringUtils";
+import { UserCommands } from "../../library/userCommands";
 import { getConfiguration } from "../utils/configuration";
 import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
-import { registerAsyncCommandWrapped } from "./exception";
 import { updateHistory } from "./history";
 import { availableLanguageConfigs, getLanguageConfig } from "./language";
 import { Modules } from "./module";
@@ -240,29 +240,56 @@ function activate(context: ExtensionContext) {
       availableLanguageConfigs(),
       TodoCompletion.provider,
     ),
-    registerAsyncCommandWrapped("qcfg.search.definitions", async () =>
-      searchWithCommand("Definitions", executeDefinitionProvider),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.references", async () =>
-      searchWithCommand("References", executeReferenceProvider),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.properReferences", async () =>
-      searchWithCommand("Proper references", findProperReferences),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.implementations", async () =>
-      searchWithCommand("Implementations", executeImplementationProvider),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.declarations", async () =>
-      searchWithCommand("Declarations", executeDeclarationProvider),
-    ),
-    registerAsyncCommandWrapped("qcfg.showTypeHierarchy", async () =>
-      updateHistory(peekTypeHierarchy()),
-    ),
-    registerAsyncCommandWrapped("qcfg.showCallHierarchy", async () =>
-      updateHistory(commands.executeCommand("editor.showCallHierarchy")),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.todos", searchTodos),
   );
 }
+
+UserCommands.register(
+  {
+    command: "qcfg.search.definitions",
+    title: "Search definitions",
+    callback: async () =>
+      searchWithCommand("Definitions", executeDefinitionProvider),
+  },
+  {
+    command: "qcfg.search.references",
+    title: "Search references",
+    callback: async () =>
+      searchWithCommand("References", executeReferenceProvider),
+  },
+  {
+    command: "qcfg.search.properReferences",
+    title: "Search proper references",
+    callback: async () =>
+      searchWithCommand("Proper references", findProperReferences),
+  },
+  {
+    command: "qcfg.search.implementations",
+    title: "Search implementations",
+    callback: async () =>
+      searchWithCommand("Implementations", executeImplementationProvider),
+  },
+  {
+    command: "qcfg.search.declarations",
+    title: "Search declarations",
+    callback: async () =>
+      searchWithCommand("Declarations", executeDeclarationProvider),
+  },
+  {
+    command: "qcfg.showTypeHierarchy",
+    title: "Peek Type Hierarchy",
+    callback: async () => updateHistory(peekTypeHierarchy()),
+  },
+  {
+    command: "qcfg.showCallHierarchy",
+    title: "Peek Call Hierarchy",
+    callback: async () =>
+      updateHistory(commands.executeCommand("editor.showCallHierarchy")),
+  },
+  {
+    command: "qcfg.search.todos",
+    title: "search ToDos",
+    callback: searchTodos,
+  },
+);
 
 Modules.register(activate);
