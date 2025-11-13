@@ -13,10 +13,13 @@
   },
   "enabledApiProposals": [
     "findTextInFiles",
+    "findTextInFiles2",
     "quickPickSortByLabel",
     "resolvers",
     "tabInputMultiDiff",
-    "textSearchProvider"
+    "textSearchComplete2",
+    "textSearchProvider",
+    "textSearchProvider2"
   ],
   "categories": [
     "Other"
