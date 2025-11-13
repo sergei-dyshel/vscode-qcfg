@@ -627,6 +627,11 @@
       },
       {
         "category": "qcfg",
+        "command": "qcfg.search.showLastInView",
+        "title": "Open last search in Find in Files view"
+      },
+      {
+        "category": "qcfg",
         "command": "qcfg.search.todos",
         "title": "search ToDos"
       },

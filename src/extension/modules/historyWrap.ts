@@ -26,7 +26,7 @@ registerHistoryWrapCommands(
     title: "Go to file...",
     keybinding: {
       key: "cmd+enter",
-      when: "!referenceSearchTreeFocused",
+      when: "!referenceSearchTreeFocused && !searchViewletFocus",
     },
     wrapped: "workbench.action.quickOpen",
   },

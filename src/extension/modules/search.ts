@@ -3,18 +3,19 @@ import {
   locationEquals,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
+import { findInFiles } from "@sergei-dyshel/vscode/builtin-commands";
+import { join } from "node:path";
 import type {
   CancellationToken,
   CompletionContext,
   CompletionItemProvider,
   ExtensionContext,
-  FindTextInFilesOptions,
+  FindTextInFilesOptions2,
+  GlobPattern,
   LocationLink,
   Position,
   TextDocument,
-  TextSearchMatch,
   TextSearchQuery,
-  TextSearchResult,
   Uri,
 } from "vscode";
 import {
@@ -23,8 +24,8 @@ import {
   CompletionItemKind,
   languages,
   Location,
-  Range,
   SnippetString,
+  TextSearchMatch2,
   workspace,
 } from "vscode";
 import { assertNotNull, checkNotNull } from "../../library/exception";
@@ -108,22 +109,69 @@ export async function findProperReferences(
 
 export async function searchInFiles(
   query: TextSearchQuery,
-  options: FindTextInFilesOptions = {},
+  options: FindTextInFilesOptions2 = {},
 ) {
   const locations: Location[] = [];
   log.debug(`Searching for "${query.pattern}"`);
-  await workspace.findTextInFiles(
-    query,
-    options,
-    (result: TextSearchResult) => {
-      const match = result as TextSearchMatch;
-      const ranges: Range[] =
-        match.ranges instanceof Range ? [match.ranges] : match.ranges;
-      for (const range of ranges)
-        locations.push(new Location(match.uri, range));
-    },
+  lastSearchInFilesArgs = [query, options];
+  const result = workspace.findTextInFiles2(query, options);
+  const matches = (await Array.fromAsync(result.results)).filter(
+    (result) => result instanceof TextSearchMatch2,
   );
+  for (const match of matches) {
+    for (const range of match.ranges) {
+      locations.push(new Location(match.uri, range.sourceRange));
+    }
+  }
   return locations;
+}
+
+let lastSearchInFilesArgs:
+  | [query: TextSearchQuery, options: FindTextInFilesOptions2]
+  | undefined = undefined;
+
+function globPatternToString(pattern: GlobPattern) {
+  if (typeof pattern === "string") return pattern;
+  /**
+   * RelativePattern. See
+   * https://code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces#_search
+   * for explanation on how to search in specific folder in multi-root
+   * workspace
+   */
+  const uri = pattern.baseUri;
+  if (pattern.pattern === "**" || pattern.pattern === "")
+    for (const folder of workspace.workspaceFolders ?? []) {
+      /**
+       * DEP: if pattern is different from `./<workspace-folder>`, it will
+       * contain results from ignored files
+       */
+      if (folder.uri.fsPath === uri.fsPath) {
+        return "./" + folder.name;
+      }
+    }
+  const folder = workspace.getWorkspaceFolder(uri);
+  if (folder) {
+    const relPath = workspace.asRelativePath(
+      uri,
+      true /* includeWorkspaceFolder */,
+    );
+    return "./" + join(relPath, pattern.pattern);
+  }
+  return join(uri.fsPath, pattern.pattern);
+}
+
+async function openLastSearchInFilesInView() {
+  checkNotNull(lastSearchInFilesArgs, "Did not search in files yet");
+  const [query, options] = lastSearchInFilesArgs;
+
+  await findInFiles({
+    query: query.pattern,
+    preserveCase: query.isCaseSensitive,
+    isRegex: query.isRegExp,
+    matchWholeWord: query.isWordMatch,
+    filesToInclude: options.include?.map(globPatternToString)?.join(","),
+    filesToExclude: options.exclude?.map(globPatternToString)?.join(","),
+  });
 }
 
 async function searchTodos() {
@@ -244,6 +292,11 @@ function activate(context: ExtensionContext) {
 }
 
 UserCommands.register(
+  {
+    command: "qcfg.search.showLastInView",
+    title: "Open last search in Find in Files view",
+    callback: openLastSearchInFilesInView,
+  },
   {
     command: "qcfg.search.definitions",
     title: "Search definitions",

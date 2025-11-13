@@ -6,7 +6,7 @@ import {
 import type { BaseQuickPickItem } from "@sergei-dyshel/vscode";
 import { QuickPickButtons } from "@sergei-dyshel/vscode";
 import type {
-  FindTextInFilesOptions,
+  FindTextInFilesOptions2,
   Location,
   TaskDefinition,
   TextSearchQuery,
@@ -14,6 +14,7 @@ import type {
 } from "vscode";
 import {
   commands,
+  RelativePattern,
   ShellExecution,
   Task,
   TaskGroup,
@@ -29,7 +30,6 @@ import { log, LogLevel } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { baseName, dirName, stripExt } from "../../library/pathUtils";
 import { concatArrays } from "../../library/tsUtils";
-import { getDocumentWorkspaceFolder } from "../utils/document";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";
 import { mapAsync, mapAsyncSequential } from "./async";
@@ -594,7 +594,7 @@ export class ProcessMultiTask extends BaseQcfgTask {
 
 export class SearchMultiTask extends BaseQcfgTask {
   private readonly query: TextSearchQuery;
-  private readonly options: FindTextInFilesOptions;
+  private readonly options: FindTextInFilesOptions2;
   private readonly folders: WorkspaceFolder[];
   private readonly searchTitle: string;
 
@@ -624,21 +624,18 @@ export class SearchMultiTask extends BaseQcfgTask {
       ? folderContexts[0].substitute(params.searchTitle)
       : `Query "${this.query.pattern}"`;
     this.options = {
-      // XXX: there is a bug that happens when RelativePattern is used, it
-      // causes search to return partial results, so we must use filtering
-      // instead
-      // include: new RelativePattern(context.workspaceFolder.uri.fsPath,
-      // '**')
+      /**
+       * DEP: when passing '**' as patern, result will include ignored files,
+       * for some reason
+       */
+      include: this.folders.map(
+        (folder) => new RelativePattern(folder, "" /* pattern */),
+      ),
     };
   }
 
   async getLocations() {
-    const locations = await searchInFiles(this.query, this.options);
-    return locations.filter((location) => {
-      const folder = getDocumentWorkspaceFolder(location.uri.fsPath);
-      if (!folder) return false;
-      return this.folders.includes(folder);
-    });
+    return searchInFiles(this.query, this.options);
   }
 
   async run() {

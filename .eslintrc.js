@@ -262,6 +262,7 @@ const config = {
       warn,
       { onlyIfContainsSeparator: true },
     ],
+    "unicorn/no-await-expression-member": off,
   },
 };
 
