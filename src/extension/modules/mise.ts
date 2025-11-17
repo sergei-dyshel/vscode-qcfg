@@ -1,0 +1,226 @@
+/* eslint-disable class-methods-use-this */
+/**
+ * @file Integration with mise tasks (https://mise.jdx.dev/tasks/).
+ */
+
+import { isErrnoException } from "@sergei-dyshel/node";
+import { AsyncCache } from "@sergei-dyshel/typescript";
+import { filterNonNull, mapAsync } from "@sergei-dyshel/typescript/array";
+import { split } from "@sergei-dyshel/typescript/string";
+import { zod } from "@sergei-dyshel/typescript/zod";
+import path, { basename, join } from "node:path";
+import {
+  CancellationToken,
+  ExtensionContext,
+  FileCreateEvent,
+  FileDeleteEvent,
+  FileRenameEvent,
+  ProcessExecution,
+  ProviderResult,
+  Task,
+  TaskProvider,
+  tasks,
+  TextDocument,
+  TextDocumentChangeEvent,
+  Uri,
+  window,
+  workspace,
+  WorkspaceFolder,
+} from "vscode";
+import { fileExists } from "../../library/fileUtils";
+import { Logger } from "../../library/logging";
+import { perfTimerifyMethod } from "../../library/performance";
+import { getConfiguration } from "../utils/configuration";
+import { handleAsyncStd, listenWrapped } from "./exception";
+import { Modules } from "./module";
+import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
+
+const logger = new Logger({ name: "mise" });
+
+const taskSchema = zod.object({
+  name: zod.string(),
+  description: zod.string(),
+  hide: zod.boolean(),
+  quiet: zod.boolean(),
+  source: zod.string(),
+});
+
+const miseTasksSchema = zod.array(taskSchema);
+
+type MiseTasks = zod.infer<typeof miseTasksSchema>;
+
+class MiseTaskProvider implements TaskProvider {
+  private jsonCache: AsyncCache<string, MiseTasks>;
+
+  constructor() {
+    const cacheEnabled = getConfiguration().get("qcfg.mise.cache");
+    this.jsonCache = new AsyncCache(
+      async (cwd) => this.parseMiseTasksJson(cwd),
+      {
+        timeoutMs: cacheEnabled ? undefined : 5000,
+      },
+    );
+  }
+
+  clearCache() {
+    this.jsonCache.clear();
+  }
+
+  @perfTimerifyMethod
+  async provideTasks(_token?: CancellationToken) {
+    if (!workspace.workspaceFolders) return;
+    const tasksByFolder = await mapAsync(
+      workspace.workspaceFolders,
+      async (folder) => this.getFolderTasks(folder),
+    );
+    const allTasks = tasksByFolder.flat();
+    return allTasks;
+  }
+
+  @perfTimerifyMethod
+  async dumpMiseTasks(cwd: string) {
+    return await runMiseTasks(["ls", "--json"], { cwd });
+  }
+
+  @perfTimerifyMethod
+  async parseMiseTasksJson(cwd: string) {
+    logger.debug(`Scanning for tasks in ${cwd}`);
+    const result = await this.dumpMiseTasks(cwd);
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+    const json = JSON.parse(result.stdout);
+    const miseTasks = await miseTasksSchema.parseAsync(json);
+    return miseTasks;
+  }
+
+  @perfTimerifyMethod
+  async getFolderTasks(folder: WorkspaceFolder): Promise<Task[]> {
+    const folderHasMisefile = await fileExists(
+      path.join(folder.uri.fsPath, "mise.toml"),
+    );
+    if (!folderHasMisefile) return [];
+    try {
+      const miseTasks = await this.jsonCache.get(folder.uri.fsPath);
+      return filterNonNull(
+        Object.values(miseTasks).map((task) =>
+          this.miseTaskToVsTask(task, folder),
+        ),
+      );
+    } catch (err) {
+      let errMsg = `Failed to get mise tasks in ${folder.name}: ${err}`;
+      if (isErrnoException(err) && err.code === "ENOENT") {
+        errMsg = "Could not run mise, check command configuration.";
+      }
+      void window.showErrorMessage(errMsg);
+      return [];
+    }
+  }
+
+  miseTaskToVsTask(
+    miseTask: zod.infer<typeof taskSchema>,
+    folder: WorkspaceFolder,
+  ): Task | undefined {
+    if (miseTask.hide) return;
+
+    let name = miseTask.name;
+    if (name.startsWith("_")) return;
+
+    // these are monorepo root task when resolved from package
+    // only resolve them if we are in monorepo root
+
+    // BUG: this is weak heuristic, the task can come from some include file
+    if (
+      name.startsWith("//:") &&
+      miseTask.source !== join(folder.uri.fsPath, "mise.toml")
+    )
+      return;
+
+    // "tasks ls" shows local task names in full monorepo format i.e. `//packages/<repo>:<task>`
+    if (name.startsWith("//")) name = split(name, ":", 1)[1];
+
+    const cmd = [...getMiseCmd(), "tasks", "run", name];
+
+    const task = new Task(
+      { type: "mise", task: name },
+      folder,
+      name,
+      "mise",
+      new ProcessExecution(cmd[0], cmd.slice(1), { cwd: folder.uri.fsPath }),
+    );
+
+    task.detail =
+      miseTask.description === "" ? undefined : miseTask.description;
+
+    return task;
+  }
+
+  resolveTask(_task: Task, _token: CancellationToken): ProviderResult<Task> {
+    throw new Error("Should not get here");
+  }
+}
+
+function getMiseCmd(): string[] {
+  const configuration = getConfiguration();
+  const cmd = configuration.get("qcfg.mise.command");
+  const fullCmd = typeof cmd === "string" ? [cmd] : cmd;
+  return [...fullCmd];
+}
+
+function runMise(args: string[], options?: SubprocessOptions) {
+  const fullCmd = getMiseCmd();
+  fullCmd.push(...args);
+  return runSubprocessAndWait(fullCmd, options);
+}
+
+function runMiseTasks(args: string[], options?: SubprocessOptions) {
+  return runMise(["tasks", ...args], options);
+}
+
+let miseTaskProvider!: MiseTaskProvider;
+
+function clearCacheIfNeeded(paths: ReadonlyArray<string | Uri>) {
+  for (const path of paths) {
+    const fsPath = typeof path === "string" ? path : path.fsPath;
+    const base = basename(fsPath);
+    if (base.startsWith("mise.")) {
+      logger.info(
+        `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
+      );
+      miseTaskProvider.clearCache();
+      handleAsyncStd(miseTaskProvider.provideTasks());
+    }
+  }
+}
+
+function activate(context: ExtensionContext) {
+  miseTaskProvider = new MiseTaskProvider();
+  context.subscriptions.push(
+    tasks.registerTaskProvider("mise", miseTaskProvider),
+    listenWrapped(
+      workspace.onDidChangeTextDocument,
+      (event: TextDocumentChangeEvent) => {
+        if (!event.document.isDirty)
+          clearCacheIfNeeded([event.document.fileName]);
+      },
+    ),
+    listenWrapped(workspace.onDidRenameFiles, (event: FileRenameEvent) =>
+      clearCacheIfNeeded(
+        event.files.flatMap((file) => [file.oldUri, file.newUri] as const),
+      ),
+    ),
+    listenWrapped(workspace.onDidDeleteFiles, (event: FileDeleteEvent) =>
+      clearCacheIfNeeded(event.files),
+    ),
+    listenWrapped(workspace.onDidCreateFiles, (event: FileCreateEvent) =>
+      clearCacheIfNeeded(event.files),
+    ),
+    listenWrapped(workspace.onDidSaveTextDocument, (document: TextDocument) =>
+      clearCacheIfNeeded([document.fileName]),
+    ),
+    listenWrapped(workspace.onDidChangeWorkspaceFolders, () => {
+      miseTaskProvider.clearCache();
+      handleAsyncStd(miseTaskProvider.provideTasks());
+    }),
+  );
+}
+
+Modules.register(activate);

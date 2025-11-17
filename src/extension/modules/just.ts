@@ -72,6 +72,7 @@ class JustTaskProvider implements TaskProvider {
   @perfTimerifyMethod
   async provideTasks(_token?: CancellationToken) {
     if (!workspace.workspaceFolders) return;
+    if (!getConfiguration().get("qcfg.just.enable")) return;
     const tasksByFolder = await mapAsync(
       workspace.workspaceFolders,
       async (folder) => this.getFolderTasks(folder),

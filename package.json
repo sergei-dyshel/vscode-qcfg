@@ -106,6 +106,18 @@
             "description": "Just recipe name"
           }
         }
+      },
+      {
+        "type": "mise",
+        "required": [
+          "task"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "Mise task name"
+          }
+        }
       }
     ],
     "problemMatchers": [
@@ -2639,6 +2651,11 @@
           "default": "just",
           "description": "Command to run just.\n\nCan be either excutable or array of executable and arguments."
         },
+        "qcfg.just.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable Just task provider"
+        },
         "qcfg.just.runWithNpx": {
           "type": "boolean",
           "default": false,
@@ -2648,6 +2665,26 @@
           "type": "boolean",
           "default": false,
           "description": "C/C++ language clients are remote (over SSH)"
+        },
+        "qcfg.mise.cache": {
+          "type": "boolean",
+          "default": false,
+          "description": "Cache scanned tasks until any Just file changes"
+        },
+        "qcfg.mise.command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ],
+          "default": "mise",
+          "description": "Command to run mise.\n\nCan be either excutable or array of executable and arguments."
         },
         "qcfg.newNote.folder": {
           "type": "string",

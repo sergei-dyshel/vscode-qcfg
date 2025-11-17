@@ -404,6 +404,10 @@ export namespace Config {
       .array(zod.string())
       .default([])
       .describe("List of TODO keywords"),
+    "qcfg.just.enable": zod
+      .boolean()
+      .default(true)
+      .describe("Enable Just task provider"),
     "qcfg.just.command": zod
       .union([zod.string(), zod.array(zod.string())])
       .default("just")
@@ -415,6 +419,16 @@ export namespace Config {
       .default(false)
       .describe("Run Just commands inside npx environment"),
     "qcfg.just.cache": zod
+      .boolean()
+      .default(false)
+      .describe("Cache scanned tasks until any Just file changes"),
+    "qcfg.mise.command": zod
+      .union([zod.string(), zod.array(zod.string())])
+      .default("mise")
+      .describe(
+        "Command to run mise.\n\nCan be either excutable or array of executable and arguments.",
+      ),
+    "qcfg.mise.cache": zod
       .boolean()
       .default(false)
       .describe("Cache scanned tasks until any Just file changes"),
