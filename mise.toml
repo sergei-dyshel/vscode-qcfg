@@ -1,0 +1,34 @@
+[tasks.build]
+description = 'build'
+depends = ['generate-module-imports', 'update-package-json', 'copy-tree-sitter-wasm']
+run = [
+    'qcfg-build build --vscode-ext src/extension/extension.ts',
+    'qcfg-build build src/tools/vscode-qcfg-cli.ts src/tools/syntaxDump.ts'
+]
+
+[tasks.update-package-json-ts-node]
+hide = true
+description = 'Update package.json by running with ts-node (for debugging)'
+run = 'node --enable-source-maps -r ts-node/register -r @sergei-dyshel/vscode/mock-register src/tools/updatePackageJson.ts'
+
+[tasks.copy-tree-sitter-wasm]
+quiet = true
+wait_for = "//packages/qcfg-js-node:build-prerequisites"
+run = 'cp -u $(qcfg-resolve-package web-tree-sitter)/tree-sitter.wasm ./tree-sitter/'
+
+[tasks.generate-module-imports]
+quiet = true
+run = './scripts/generate-module-imports.sh src/extension/modules src/extension/allModules.ts'
+
+[tasks.update-package-json]
+wait_for = ["//packages/qcfg-js-node:build-prerequisites", 'generate-module-imports']
+run = "qcfg-build run --if-built --delete-if-fails --vscode-mock src/tools/updatePackageJson.ts"
+
+[task_config]
+includes = [
+  "../eslint-config/mise.tasks.toml",
+  "../prettier-config/mise.tasks.toml",
+  "../qcfg-js-typescript/mise.tasks.toml",
+  "../qcfg-js-node/mise.tasks.toml",
+  "../qcfg-js-vscode/mise.tasks.toml",
+]

@@ -33,7 +33,7 @@
   "scripts": {
     "vscode:prepublish": "npm run build",
     "watch": "tsc --watch --noEmit",
-    "build": "just build"
+    "build": "mise run build"
   },
   "dependencies": {
     "@buzz-dee/typescript-collections": "^2.0.3",
