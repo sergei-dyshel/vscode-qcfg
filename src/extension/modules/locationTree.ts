@@ -1,5 +1,7 @@
 import { MultiDictionary } from "@buzz-dee/typescript-collections";
 import { removeFirst } from "@sergei-dyshel/typescript/array";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { URI } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
 import { assert, assertInstanceOf } from "../../library/exception";
@@ -12,6 +14,12 @@ import { LiveLocation } from "./liveLocation";
 import { Modules } from "./module";
 import type { TreeNode, TreeProvider } from "./treeView";
 import { QcfgTreeView, StaticTreeNode } from "./treeView";
+
+/**
+ * File node with its relative path inside workspace folder (or absolute if
+ * outside of the folder)
+ */
+type FileInFolder = [path: string, node: FileNode];
 
 /** Populate location side panel with given locations */
 export async function setPanelLocations(
@@ -67,11 +75,15 @@ async function nodesFromLocations(
   const dict = new MultiDictionary<Uri, Location>();
   const fileNodes: FileNode[] = [];
   for (const loc of locations) dict.setValue(loc.uri, loc);
+
+  // pre-open all text documents, may it's not needed
   const documents = new Map<Uri, TextDocument>(
     await mapSomeAsyncAndZip(dict.keys(), (uri) =>
       workspace.openTextDocument(uri),
     ),
   );
+
+  // convert all locations to nodes and make them children of file nodes
   for (const uri of dict.keys()) {
     const fileNode = new FileNode(uri, options);
     fileNodes.push(fileNode);
@@ -80,7 +92,56 @@ async function nodesFromLocations(
       fileNode.addChild(locNode);
     }
   }
-  const nodes = TreeBuilder.buildDirHierarchy(fileNodes, options);
+
+  // group all files by respective workspace folder (use name as index)
+  // use "" for files which are outside of workspace
+  const NOT_IN_WORKSPACE = "";
+  const wsFolderToFiles = new DefaultMap((_: string) => [] as FileInFolder[]);
+  for (const file of fileNodes) {
+    const folder = workspace.getWorkspaceFolder(file.uri);
+    if (folder) {
+      const relPath = workspace.asRelativePath(
+        file.uri,
+        false /* includeWorkspaceFolder */,
+      );
+      wsFolderToFiles.get(folder.name).push([relPath, file]);
+    } else {
+      wsFolderToFiles.get(NOT_IN_WORKSPACE).push([file.fsPath, file]);
+    }
+  }
+
+  const allNodes: StaticTreeNode[] = [];
+
+  // first push tree for files not in workspace
+  if (wsFolderToFiles.has(NOT_IN_WORKSPACE)) {
+    const nodes = TreeBuilder.buildDirHierarchy(
+      wsFolderToFiles.get(NOT_IN_WORKSPACE),
+      // IMPROVE: support non-file workspaces
+      Uri.file("/"),
+      options,
+    );
+    sortNodes(nodes);
+    allNodes.push(...nodes);
+  }
+
+  // push tree per workspace folder in the same order as ws folders
+  for (const folder of workspace.workspaceFolders!) {
+    if (wsFolderToFiles.has(folder.name)) {
+      const nodes = TreeBuilder.buildDirHierarchy(
+        wsFolderToFiles.get(folder.name),
+        folder.uri,
+        options,
+      );
+      sortNodes(nodes);
+      const folderNode = new DirNode(folder.uri, folder.name, options);
+      folderNode.addChildren(nodes);
+      allNodes.push(folderNode);
+    }
+  }
+  return allNodes;
+}
+
+function sortNodes(nodes: StaticTreeNode[]) {
   StaticTreeNode.sortNodesRecursively(nodes, (a, b) => {
     if (a instanceof LocationNode && b instanceof LocationNode)
       return a.line - b.line;
@@ -90,7 +151,6 @@ async function nodesFromLocations(
       assertInstanceOf(b, UriNode).fsPath,
     );
   });
-  return nodes;
 }
 
 namespace TreeBuilder {
@@ -122,24 +182,26 @@ namespace TreeBuilder {
   }
 
   export function buildDirHierarchy(
-    files: FileNode[],
+    files: FileInFolder[],
+    root: Uri,
     options: LocationTreeOptions,
   ): StaticTreeNode[] {
     const forest = build(files);
     compress(forest);
-    return convertToHierarchy(forest, "", options).map((root) => {
-      root.provider = locationTreeProvider;
-      return root;
-    });
+    return convertToHierarchy(forest, "" /* prefix */, root, options).map(
+      (root) => {
+        root.provider = locationTreeProvider;
+        return root;
+      },
+    );
   }
 
-  function build(files: FileNode[]): Forest {
+  function build(files: FileInFolder[]): Forest {
     const forest = createForest();
-    for (const file of files) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const components = file.fsPath.split(nodejs.path.sep);
-      if (components[0] === "") components.shift();
-      insert(forest, components, file);
+    for (const [path, node] of files) {
+      const components = path.split(nodejs.path.sep);
+      // if (components[0] === "") components.shift();
+      insert(forest, components, node);
     }
     return forest;
   }
@@ -161,16 +223,21 @@ namespace TreeBuilder {
   function convertToHierarchy(
     forest: Forest,
     prefix: string,
+    root: Uri,
     options: LocationTreeOptions,
   ): StaticTreeNode[] {
     const nodes: StaticTreeNode[] = [];
-    for (const [subpath, tree] of forest) {
+    for (const [path, tree] of forest) {
       if (tree instanceof FileNode) nodes.push(tree);
       else {
-        const absSubpath = prefix === "" ? nodejs.path.sep + subpath : subpath;
-        const newPrefix = nodejs.path.join(prefix, absSubpath);
-        const dirNode = new DirNode(newPrefix, absSubpath, options);
-        dirNode.addChildren(convertToHierarchy(tree, newPrefix, options));
+        const fullPath = nodejs.path.join(prefix, path);
+        const dirNode = new DirNode(
+          URI.appendPath(root, fullPath),
+          // fix absolute paths to start with slash
+          prefix === "" && root.path === "/" ? "/" + path : path,
+          options,
+        );
+        dirNode.addChildren(convertToHierarchy(tree, fullPath, root, options));
         nodes.push(dirNode);
       }
     }
@@ -196,8 +263,7 @@ class UriNode extends StaticTreeNode {
 }
 
 class DirNode extends UriNode {
-  constructor(dir: string, label: string, options: LocationTreeOptions) {
-    const uri = Uri.file(dir);
+  constructor(uri: Uri, label: string, options: LocationTreeOptions) {
     super(uri, label, options);
     this.treeItem.iconPath = ThemeIcon.Folder;
     this.treeItem.label = label;
