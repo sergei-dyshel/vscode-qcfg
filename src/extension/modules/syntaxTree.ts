@@ -1,3 +1,4 @@
+import { TimeoutTimer } from "@sergei-dyshel/node";
 import { getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type * as vscode from "vscode";
 import type {
@@ -11,7 +12,6 @@ import { EventEmitter, Position, Range, window, workspace } from "vscode";
 import { assert, assertNotNull } from "../../library/exception";
 import { Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
-import { Timer } from "../../library/nodeUtils";
 import type {
   SyntaxNode,
   SyntaxTree,
@@ -121,7 +121,7 @@ class DocumentContext {
   }
 
   private tree?: SyntaxTree;
-  private readonly timer: Timer = new Timer();
+  private readonly timer = new TimeoutTimer();
   private readonly log: Logger;
   private readonly language: TreeSitter.Language;
 
@@ -184,11 +184,11 @@ class DocumentContext {
   }
 
   scheduleUpdate() {
-    this.timer.setTimeout(UPDATE_DELAY_MS, () => {
+    this.timer.start(() => {
       handleStd(() => {
         this.updateTree();
       });
-    });
+    }, UPDATE_DELAY_MS);
   }
 
   get(): SyntaxTree {

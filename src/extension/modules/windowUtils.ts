@@ -1,7 +1,7 @@
+import { TimeoutTimer } from "@sergei-dyshel/node";
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import type { StatusBarItem, TextEditor, ThemeColor, ViewColumn } from "vscode";
 import { window } from "vscode";
-import { Timer } from "../../library/nodeUtils";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
 import { handleAsyncStd } from "./exception";
 
@@ -22,7 +22,7 @@ export function showStatusBarMessage(
   if (options?.errorBackground) setStatusBarErrorBackground(statusBarMsgItem);
 
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  timer.setTimeout(timeoutMs, clearStatusBarMessage);
+  timer.start(clearStatusBarMessage, timeoutMs);
   statusBarMsgItem.show();
 }
 
@@ -74,4 +74,4 @@ export async function preserveActiveLocation<T>(
  */
 
 let statusBarMsgItem: StatusBarItem | undefined;
-const timer = new Timer();
+const timer = new TimeoutTimer();
