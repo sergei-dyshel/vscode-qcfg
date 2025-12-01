@@ -9,7 +9,7 @@
     "url": "https://github.com/sergei-dyshel/qyron-config.git"
   },
   "engines": {
-    "vscode": "^1.71.0"
+    "vscode": "^1.105.0"
   },
   "enabledApiProposals": [
     "findTextInFiles",
