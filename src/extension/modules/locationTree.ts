@@ -213,10 +213,10 @@ namespace TreeBuilder {
       compress(tree);
       if (tree.size > 1) continue;
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-      const [subcomp, subtree] = tree.entries().next().value;
+      const [subcomp, subtree] = tree.entries().next().value!;
       if (!(subtree instanceof Map)) continue;
       forest.delete(comp);
-      forest.set(nodejs.path.join(comp, subcomp as string), subtree);
+      forest.set(nodejs.path.join(comp, subcomp), subtree);
     }
   }
 
