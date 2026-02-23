@@ -2,8 +2,8 @@
   "compilerOptions": {
     // https://stackoverflow.com/questions/59787574/typescript-tsconfig-settings-for-node-js-12/59787575#59787575
     "target": "ES2023",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "outDir": "out",
     "lib": ["es2023"],
     // TODO: try to remove in future versions

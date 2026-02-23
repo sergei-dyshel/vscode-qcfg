@@ -1,4 +1,4 @@
-import zodToJsonSchema from "zod-to-json-schema";
+import { default as zodToJsonSchema } from "zod-to-json-schema";
 import { Config } from "../library/config";
 import type { ExtensionJSON } from "../library/extensionManifest";
 

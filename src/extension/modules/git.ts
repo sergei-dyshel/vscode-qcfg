@@ -4,7 +4,7 @@ import {
   PersistentGenericQuickPick,
 } from "@sergei-dyshel/vscode";
 import type { SimpleGit } from "simple-git";
-import simpleGit from "simple-git";
+import { default as simpleGit } from "simple-git";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { env, Uri, window } from "vscode";
 import type { Config } from "../../library/config";

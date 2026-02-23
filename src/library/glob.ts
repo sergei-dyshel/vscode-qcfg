@@ -1,4 +1,4 @@
-import { minimatch, MinimatchOptions } from "minimatch";
+import { minimatch, type MinimatchOptions } from "minimatch";
 
 export function fileMatch(
   filename: string,
