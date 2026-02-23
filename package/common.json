@@ -103,15 +103,15 @@
         "when": "editorFocus"
       },
       {
-        "mac": "alt+q",
+        "key": "alt+q",
         "command": "workbench.action.toggleSidebarVisibility"
       },
       {
-        "mac": "alt+w",
+        "key": "alt+w",
         "command": "workbench.action.togglePanel"
       },
       {
-        "mac": "alt+e",
+        "key": "alt+e",
         "command": "workbench.action.toggleAuxiliaryBar"
       },
       {

@@ -48,12 +48,12 @@
         "command": "qcfg.search.GtagsCtagsDefinition"
       },
       {
-        "mac": "cmd+d",
+        "key": "cmd+d",
         "command": "qcfg.search.definitions",
         "when": "editorHasDefinitionProvider && editorTextFocus"
       },
       {
-        "mac": "cmd+r",
+        "key": "cmd+r",
         "command": "qcfg.search.references",
         "when": "editorHasReferenceProvider && editorTextFocus"
       },
