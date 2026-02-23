@@ -1,5 +1,5 @@
 vscode.proposed.*.d.ts
-.eslintrc.js
-prettier.config.js
+prettier.config.mjs
+eslint.config.mjs
 out/*
 dist/*
