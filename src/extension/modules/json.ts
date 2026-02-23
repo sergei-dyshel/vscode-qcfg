@@ -3,6 +3,7 @@ import { Selection, Uri, window, workspace } from "vscode";
 import * as nodejs from "../../library/nodejs";
 import { documentText } from "./documentUtils";
 
+// eslint-disable-next-line import/namespace
 interface JsonParseOptions extends jsoncParser.ParseOptions {
   forbidErrors?: boolean;
 }
@@ -20,7 +21,7 @@ export function parseJson(text: string, options?: JsonParseOptions) {
   const errors: jsoncParser.ParseError[] = [];
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const json = jsoncParser.parse(text, errors, options);
-  if (errors.length > 0 && options && options.forbidErrors)
+  if (errors.length > 0 && options?.forbidErrors)
     throw new JsonParseError("Errors occured while parsing JSON", errors);
   return json;
 }

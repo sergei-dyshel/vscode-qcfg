@@ -27,20 +27,20 @@ import { Modules } from "./module";
 
 const UPDATE_DELAY_MS = 1000;
 
-declare module "web-tree-sitter" {
-  // eslint-disable-next-line @typescript-eslint/no-shadow
-  interface SyntaxNode {
-    readonly offsetRange: NumRange;
-    readonly range: vscode.Range;
-    readonly start: Position;
-    readonly end: Position;
-  }
+// declare module "web-tree-sitter" {
+//   // eslint-disable-next-line @typescript-eslint/no-shadow
+//   interface SyntaxNode {
+//     readonly offsetRange: NumRange;
+//     readonly range: vscode.Range;
+//     readonly start: Position;
+//     readonly end: Position;
+//   }
 
-  // eslint-disable-next-line @typescript-eslint/no-shadow
-  interface Tree {
-    version: number;
-  }
-}
+//   // eslint-disable-next-line @typescript-eslint/no-shadow
+//   interface Tree {
+//     version: number;
+//   }
+// }
 
 export namespace SyntaxTrees {
   export function get(document: TextDocument): SyntaxTree {

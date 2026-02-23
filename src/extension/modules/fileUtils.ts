@@ -19,7 +19,7 @@ import { documentRangePreview } from "../utils/document";
 import { setMapAsync } from "./async";
 
 // exported from watcher/dist/types
-type WatcherOptions = {
+interface WatcherOptions {
   debounce?: number;
   depth?: number;
   limit?: number;
@@ -31,7 +31,7 @@ type WatcherOptions = {
   recursive?: boolean;
   renameDetection?: boolean;
   renameTimeout?: number;
-};
+}
 
 export function getTempFile() {
   return tempy.file();

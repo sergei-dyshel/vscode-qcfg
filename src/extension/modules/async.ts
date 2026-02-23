@@ -226,7 +226,7 @@ export function asyncRetry<T extends AsyncFunction>(
   maxRetries: number,
 ) {
   return async (...args: Parameters<T>): Promise<PromiseType<ReturnType<T>>> =>
-    func(...args).catch((err) => {
+    func(...args).catch((err: unknown) => {
       if (maxRetries === 0) return err;
       return asyncRetry(func, maxRetries - 1)(...args);
     });
@@ -253,7 +253,7 @@ UserCommands.register(
   {
     command: "qcfg.debug.sequentialAsyncOf",
     title: "Make mapAsync PARALLEL",
-    enablement: `${ASYNC_IS_SEQUENTIAL}`,
+    enablement: ASYNC_IS_SEQUENTIAL,
     callback: async () => {
       sequentialAsyncByDefault = false;
       await WhenContext.clear(ASYNC_IS_SEQUENTIAL);

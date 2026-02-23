@@ -106,6 +106,7 @@ async function checkCondition(
       '"fileExists" can only be checked in context of workspace folder',
     );
     let cwd = context.workspaceFolder.uri.path;
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     while (true) {
       const matches = await globAsync(when.fileExistsInParent, {
         cwd,

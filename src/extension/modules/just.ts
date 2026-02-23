@@ -146,7 +146,7 @@ class JustTaskProvider implements TaskProvider {
       "just",
       new ProcessExecution(cmd[0], cmd.slice(1), { cwd: folder.uri.fsPath }),
     );
-    task.detail = recipe.doc || undefined;
+    task.detail = recipe.doc ?? undefined;
 
     return task;
   }

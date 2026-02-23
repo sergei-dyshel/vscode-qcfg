@@ -34,7 +34,7 @@ export class AsyncLazy<T> {
 
   get result() {
     if (this.didRun) {
-      // eslint-disable-next-line @typescript-eslint/no-throw-literal
+      // eslint-disable-next-line @typescript-eslint/no-throw-literal, @typescript-eslint/only-throw-error
       if (this.err) throw this.err;
       return this.value!;
     }

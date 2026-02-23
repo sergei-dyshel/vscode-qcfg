@@ -381,15 +381,11 @@ export class TerminalTask extends BaseQcfgTask {
     const exitCodes = params.exitCodes ?? [0];
     const success = exitCodes.includes(this.taskRun.exitCode!);
     const term = this.taskRun.terminal;
-    if (success && params.flags && params.flags.includes(Cfg.Flag.REINDEX)) {
+    if (success && params.flags?.includes(Cfg.Flag.REINDEX)) {
       // avoid circular dependency
       executeCommandHandled("qcfg.langClient.refresh");
     }
-    if (
-      !success &&
-      params.flags &&
-      params.flags.includes(Cfg.Flag.NOTIFY_ON_FAILURE)
-    ) {
+    if (!success && params.flags?.includes(Cfg.Flag.NOTIFY_ON_FAILURE)) {
       showOsNotification(
         `Task "${this.task.name}" failed with code ${this.taskRun.exitCode}`,
         {
@@ -448,10 +444,9 @@ export class TerminalMultiTask extends BaseQcfgTask {
   ) {
     super(params, info);
     // prevent restaring lang servers on each folder task
-    const flags =
-      params.flags && params.flags.includes(Cfg.Flag.REINDEX)
-        ? params.flags.filter((flag) => flag != Cfg.Flag.REINDEX)
-        : params.flags;
+    const flags = params.flags?.includes(Cfg.Flag.REINDEX)
+      ? params.flags.filter((flag) => flag != Cfg.Flag.REINDEX)
+      : params.flags;
     this.folderTasks = folderContexts.map(
       (context) => new TerminalTask({ ...params, flags }, info, context),
     );
@@ -464,7 +459,7 @@ export class TerminalMultiTask extends BaseQcfgTask {
     await mapAsyncSequential(this.folderTasks, async (task) =>
       task.run(),
     ).ignoreResult();
-    if (this.params.flags && this.params.flags.includes(Cfg.Flag.REINDEX)) {
+    if (this.params.flags?.includes(Cfg.Flag.REINDEX)) {
       // avoid circular dependency
       executeCommandHandled("qcfg.langClient.refresh");
     }

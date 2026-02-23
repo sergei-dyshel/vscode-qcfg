@@ -169,8 +169,8 @@ async function openLastSearchInFilesInView() {
     preserveCase: query.isCaseSensitive,
     isRegex: query.isRegExp,
     matchWholeWord: query.isWordMatch,
-    filesToInclude: options.include?.map(globPatternToString)?.join(","),
-    filesToExclude: options.exclude?.map(globPatternToString)?.join(","),
+    filesToInclude: options.include?.map(globPatternToString).join(","),
+    filesToExclude: options.exclude?.map(globPatternToString).join(","),
   });
 }
 

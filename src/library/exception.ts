@@ -74,7 +74,7 @@ export function wrapWithErrorHandler<T extends AnyFunction, R>(
       // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment
       const result = func(...args);
       if (!(result instanceof Promise)) return result;
-      return result.catch((err) => handler(err));
+      return result.catch((err: unknown) => handler(err));
     } catch (err) {
       return handler(err);
     }

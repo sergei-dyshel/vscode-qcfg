@@ -105,10 +105,10 @@ export namespace Config {
       );
 
     const flagBuildSchema = zod.literal(Flag.BUILD).describe(dedent`
-        Build task.
+      Build task.
 
-        Build tasks are also always folder tasks.
-      `);
+      Build tasks are also always folder tasks.
+    `);
 
     const flagFolderSchema = zod
       .literal(Flag.FOLDER)

@@ -54,7 +54,7 @@ export function splitWithRemainder(
   const result: string[] = [];
   while (str && limit) {
     const match = regex.exec(str);
-    if (!match || !match.index) {
+    if (!match?.index) {
       result.push(str);
       break;
     }

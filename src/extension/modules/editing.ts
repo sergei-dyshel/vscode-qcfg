@@ -202,7 +202,7 @@ async function toggleRelativeNumbers() {
   const SECTION = "editor.lineNumbers";
   const conf = workspace.getConfiguration();
   const info = conf.inspect<string>(SECTION)!;
-  if (info.workspaceFolderValue || info.workspaceValue)
+  if (!!info.workspaceFolderValue || info.workspaceValue)
     throw new Error(`"${SECTION}" is overriden on workspace/folder level`);
   const value = (info.globalValue ?? info.defaultValue) as LineNumberConf;
   switch (value) {

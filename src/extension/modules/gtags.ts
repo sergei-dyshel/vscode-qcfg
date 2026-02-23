@@ -213,7 +213,7 @@ namespace WorkspaceGtags {
     });
     searchProcess.on("exit", (code, signal) => {
       logger.debug(`Search process exited with code ${code} signal ${signal}`);
-      if (code || (signal && signal !== "SIGTERM" && signal !== "SIGPIPE")) {
+      if (!!code || (signal && signal !== "SIGTERM" && signal !== "SIGPIPE")) {
         handleAsyncStd(
           window.showErrorMessage(
             `gtags (pattern: ${pattern} exited with code ${code} signal ${signal}`,
