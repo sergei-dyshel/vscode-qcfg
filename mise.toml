@@ -6,11 +6,6 @@ run = [
     'qcfg-build build src/tools/vscode-qcfg-cli.ts src/tools/syntaxDump.ts'
 ]
 
-[tasks.update-package-json-ts-node]
-hide = true
-description = 'Update package.json by running with ts-node (for debugging)'
-run = 'node --enable-source-maps -r ts-node/register -r @sergei-dyshel/vscode/mock-register src/tools/updatePackageJson.ts'
-
 [tasks.copy-tree-sitter-wasm]
 quiet = true
 wait_for = "//packages/qcfg-js-node:build-prerequisites"
