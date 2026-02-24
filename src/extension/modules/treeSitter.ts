@@ -29,7 +29,7 @@ import {
   registerSyncCommandWrapped,
 } from "./exception";
 import { Modules } from "./module";
-import { SyntaxTrees } from "./syntaxTree";
+import { nodeEnd, nodeRange, nodeStart, SyntaxTrees } from "./syntaxTree";
 import { revealSelection, swapRanges } from "./textUtils";
 import { WhenContext } from "./utils";
 
@@ -85,7 +85,7 @@ class SelectedNodes {
   }
 
   get range(): Range {
-    return new Range(this.start.start, this.end.end);
+    return new Range(nodeStart(this.start), nodeStart(this.end));
   }
 
   get selection(): Selection {
@@ -123,7 +123,7 @@ export function findContainingNode(
   range: Range,
   strict = false,
 ): SyntaxNode | undefined {
-  if (root.range.isEqual(range)) {
+  if (nodeRange(root).isEqual(range)) {
     if (strict) return undefined;
     return root;
   }
@@ -132,7 +132,7 @@ export function findContainingNode(
     const foundInChild = findContainingNode(child, range, strict);
     if (foundInChild) return foundInChild;
   }
-  if (root.range.contains(range)) return root;
+  if (nodeRange(root).contains(range)) return root;
   return undefined;
 }
 
@@ -142,7 +142,7 @@ function inferSelectedNodes(
 ): SelectedNodes | undefined {
   let parent = findContainingNode(root, selection, true /* strict */);
   if (!parent) return;
-  if (parent.isLeaf) {
+  if (parent.childCount === 0) {
     if (parent.parent) parent = parent.parent;
     else return;
   }
@@ -151,11 +151,11 @@ function inferSelectedNodes(
   let lastItem: SyntaxNode | undefined;
   for (let i = 0; i < parent.namedChildCount; ++i) {
     const child = parent.namedChild(i)!;
-    if (!firstItem && selection.start.isBeforeOrEqual(child.range.end))
+    if (!firstItem && selection.start.isBeforeOrEqual(nodeEnd(child)))
       firstItem = child;
-    if (selection.end.isAfterOrEqual(child.range.start)) {
+    if (selection.end.isAfterOrEqual(nodeStart(child))) {
       lastItem = child;
-    } else if (selection.end.isBefore(child.range.start)) {
+    } else if (selection.end.isBefore(nodeStart(child))) {
       break;
     }
   }
@@ -212,12 +212,13 @@ async function moveSelection(direction: string) {
   const sibling = adjacentSibling(active, reversed);
   check(sibling !== active, "Can not move in this direction");
   await exitMode();
-  await swapRanges(editor, sibling.range, selectedNodes.range);
+  await swapRanges(editor, nodeRange(sibling), selectedNodes.range);
   await enterMode();
 }
 
 function adjacentSibling(node: SyntaxNode, reversed: boolean) {
-  return reversed ? node.previousNamedSiblingSafe : node.nextNamedSiblingSafe;
+  const adj = reversed ? node.previousNamedSibling : node.nextNamedSibling;
+  return adj ?? node;
 }
 
 function terminalSibling(node: SyntaxNode, reversed: boolean) {
@@ -310,10 +311,10 @@ function updateDecorations() {
   assertNotNull(context);
   const { editor, selectedNodes } = context;
   const parent = selectedNodes.parent;
-  parentDecorator().decorate(editor, [parent.range]);
+  parentDecorator().decorate(editor, [nodeRange(parent)]);
   siblingDecorator().decorate(
     editor,
-    parent.namedChildren.map((child) => child.range),
+    parent.namedChildren.map((child) => nodeRange(child!)),
   );
 }
 

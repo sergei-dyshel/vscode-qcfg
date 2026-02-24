@@ -32,6 +32,7 @@ import {
   registerSyncCommandWrapped,
 } from "./exception";
 import { Modules } from "./module";
+import { nodeRange } from "./syntaxTree";
 
 /**
  * Show log output panel
@@ -98,7 +99,7 @@ function stringifyVscode(x: object): string | undefined {
   if ("type" in x && "startPosition" in x && "endPosition" in x) {
     // treeSitter.SyntaxNode
     const node = x as SyntaxNode;
-    return `<${node.type} ${str(node.range)}>`;
+    return `<${node.type} ${str(nodeRange(node))}>`;
   }
   return undefined;
 }

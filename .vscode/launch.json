@@ -14,7 +14,8 @@
       "outFiles": ["${workspaceFolder}/dist/extension/extension.js"],
       // "preLaunchTask": "npm: build-dev",
       "skipFiles": ["<node_internals>/**/*.js", "**/node_ modules/**/*.js"],
-      "preLaunchTask": "npm: build"
+      "preLaunchTask": "npm: build",
+      "pauseForSourceMap": true
     },
     {
       "name": "Run Extension (no build)",

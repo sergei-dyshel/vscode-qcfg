@@ -14,7 +14,7 @@ run = 'node --enable-source-maps -r ts-node/register -r @sergei-dyshel/vscode/mo
 [tasks.copy-tree-sitter-wasm]
 quiet = true
 wait_for = "//packages/qcfg-js-node:build-prerequisites"
-run = 'cp -u $(qcfg-resolve-package web-tree-sitter)/tree-sitter.wasm ./tree-sitter/'
+run = 'cp -u $(qcfg-resolve-package web-tree-sitter)/tree-sitter.wasm* ./tree-sitter/'
 
 [tasks.generate-module-imports]
 quiet = true

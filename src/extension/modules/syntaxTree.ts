@@ -17,7 +17,7 @@ import type {
   SyntaxTree,
   SyntaxTreeEdit,
 } from "../../library/treeSitter";
-import { TreeSitter } from "../../library/treeSitter";
+import { nodeCompare, TreeSitter } from "../../library/treeSitter";
 import { DefaultMap } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
 import { mapAsync } from "./async";
@@ -27,20 +27,44 @@ import { Modules } from "./module";
 
 const UPDATE_DELAY_MS = 1000;
 
-// declare module "web-tree-sitter" {
-//   // eslint-disable-next-line @typescript-eslint/no-shadow
-//   interface SyntaxNode {
-//     readonly offsetRange: NumRange;
-//     readonly range: vscode.Range;
-//     readonly start: Position;
-//     readonly end: Position;
-//   }
+export function nodeOffsetRange(node: SyntaxNode): NumRange {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
+  const node_ = node as any;
+  if (!node_.offsetRange_)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    node_.offsetRange_ = new NumRange(node.startIndex, node.endIndex);
+  return node_.offsetRange_;
+}
 
-//   // eslint-disable-next-line @typescript-eslint/no-shadow
-//   interface Tree {
-//     version: number;
-//   }
-// }
+export function nodeRange(node: SyntaxNode): Range {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
+  const node_ = node as any;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+  if (!node_.range_) node_.range_ = new Range(nodeStart(node), nodeEnd(node));
+  return node_.range_;
+}
+
+export function nodeStart(node: SyntaxNode): Position {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
+  const node_ = node as any;
+  if (!node_.start_)
+    node_.start_ = new Position(
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      node.startPosition.row,
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+      node.startPosition.column,
+    );
+  return node_.start_;
+}
+
+export function nodeEnd(node: SyntaxNode): Position {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
+  const node_ = node as any;
+  if (!node_.end_)
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    node_.end_ = new Position(node.endPosition.row, node.endPosition.column);
+  return node_.end_;
+}
 
 export namespace SyntaxTrees {
   export function get(document: TextDocument): SyntaxTree {
@@ -64,54 +88,6 @@ export const onSyntaxTreeUpdated: Event<SyntaxTreeUpdatedEvent> = emmiter.event;
 // Private
 //
 
-function patchSyntaxNodePrototype(node: SyntaxNode) {
-  const prototype = TreeSitter.syntaxNodePrototype(node);
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if ("offsetRange" in (prototype as any)) return;
-
-  Object.defineProperty(prototype, "offsetRange", {
-    get(): NumRange {
-      const this_ = this as SyntaxNode;
-      /* XXX: use memoization package? (e.g. memoizee) */
-      if (!this.offsetRange_)
-        this.offsetRange_ = new NumRange(this_.startIndex, this_.endIndex);
-      return this.offsetRange_;
-    },
-  });
-
-  Object.defineProperty(prototype, "range", {
-    get(): Range {
-      const this_ = this as SyntaxNode;
-      if (!this.range_) this.range_ = new Range(this_.start, this_.end);
-      return this.range_;
-    },
-  });
-
-  Object.defineProperty(prototype, "start", {
-    get(): Position {
-      const this_ = this as SyntaxNode;
-      if (!this.start_)
-        this.start_ = new Position(
-          this_.startPosition.row,
-          this_.startPosition.column,
-        );
-      return this.start_;
-    },
-  });
-
-  Object.defineProperty(prototype, "end", {
-    get(): Position {
-      const this_ = this as SyntaxNode;
-      if (!this.end_)
-        this.end_ = new Position(
-          this_.endPosition.row,
-          this_.endPosition.column,
-        );
-      return this.end_;
-    },
-  });
-}
 class DocumentContext {
   constructor(private readonly document: TextDocument) {
     this.log = new Logger({
@@ -141,8 +117,7 @@ class DocumentContext {
     const start = Date.now();
     this.tree = this.language.parse(this.document.getText(), {
       prevTree: this.tree,
-    });
-    patchSyntaxNodePrototype(this.tree.rootNode);
+    }) as SyntaxTree;
     const end = Date.now();
     this.log.debug(
       `${incremental ? "Incremental" : "Full"} parsing took ${
@@ -200,7 +175,7 @@ class DocumentContext {
     assertNotNull(this.tree);
     const fullTree = this.language.parse(this.document.getText());
     assert(
-      this.tree.rootNode.compare(fullTree.rootNode),
+      nodeCompare(this.tree.rootNode, fullTree.rootNode),
       "Parsed trees are not equal",
     );
   }

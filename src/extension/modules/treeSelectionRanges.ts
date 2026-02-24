@@ -11,7 +11,7 @@ import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
 import { handleErrors } from "./exception";
 import { Modules } from "./module";
-import { SyntaxTrees } from "./syntaxTree";
+import { nodeRange, SyntaxTrees } from "./syntaxTree";
 import { trimInner } from "./textUtils";
 import { findContainingNode } from "./treeSitter";
 
@@ -28,13 +28,13 @@ function computeSelectionRange(
   const ranges: Range[] = [];
   ranges.push(positionAsRange(position));
   while (node) {
-    const inner = trimInner(document, node.range);
+    const inner = trimInner(document, nodeRange(node));
     if (
-      rangeStrictlyContains(node.range, inner) &&
+      rangeStrictlyContains(nodeRange(node), inner) &&
       rangeStrictlyContains(inner, ranges.at(-1)!)
     )
       ranges.push(inner);
-    ranges.push(node.range);
+    ranges.push(nodeRange(node));
     node = node.parent;
   }
 

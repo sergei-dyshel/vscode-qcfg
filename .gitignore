@@ -3,4 +3,4 @@ node_modules
 .vscode-test/
 *.vsix
 dist
-tree-sitter/tree-sitter.wasm
+tree-sitter/tree-sitter.wasm*

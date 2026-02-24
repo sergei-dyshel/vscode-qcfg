@@ -10,7 +10,7 @@ import { window } from "vscode";
 import { assert } from "../../library/exception";
 import { stringify as str } from "../../library/stringify";
 import { ellipsize } from "../../library/stringUtils";
-import type { SyntaxNode } from "../../library/treeSitter";
+import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
 import {
   listenAsyncWrapped,
   listenWrapped,
@@ -18,7 +18,7 @@ import {
 } from "./exception";
 import { Modules } from "./module";
 import type { SyntaxTreeUpdatedEvent } from "./syntaxTree";
-import { onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
+import { nodeRange, onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
 import type { TreeNode, TreeProvider } from "./treeView";
 import { QcfgTreeView, StaticTreeNode } from "./treeView";
 
@@ -59,7 +59,7 @@ const treeProvider: TreeProvider = {
     const editor = window.activeTextEditor;
     if (!editor) return;
     editor.selections = nodes.map((node) =>
-      rangeAsSelection(node.syntaxNode.range),
+      rangeAsSelection(nodeRange(node.syntaxNode)),
     );
     editor.revealRange(editor.selection);
   },
@@ -87,22 +87,22 @@ function buildNodeName(
   const lang = document.languageId;
   if (lang === "python") {
     if (
-      node.nodeType === "decorated_definition" &&
+      (node.type as SyntaxNodeType) === "decorated_definition" &&
       node.lastNamedChild &&
-      node.lastNamedChild.nodeType === "function_definition"
+      (node.lastNamedChild.type as SyntaxNodeType) === "function_definition"
     )
       return buildNodeName(node.lastNamedChild, document);
     if (
-      (node.nodeType === "function_definition" ||
-        node.nodeType === "class_definition") &&
+      ((node.type as SyntaxNodeType) === "function_definition" ||
+        (node.type as SyntaxNodeType) === "class_definition") &&
       node.firstNamedChild &&
-      node.firstNamedChild.nodeType === "identifier"
+      (node.firstNamedChild.type as SyntaxNodeType) === "identifier"
     ) {
       return node.firstNamedChild.text;
     }
   }
   if (lang === "c" || lang === "cpp") {
-    switch (node.nodeType) {
+    switch (node.type as SyntaxNodeType) {
       case "system_lib_string":
         return node.text;
       case "preproc_include":
@@ -113,25 +113,29 @@ function buildNodeName(
       case "declaration":
         if (
           node.firstNamedChild &&
-          node.firstNamedChild.nodeType === "function_declarator"
+          (node.firstNamedChild.type as SyntaxNodeType) ===
+            "function_declarator"
         )
           return buildNodeName(node.firstNamedChild, document);
         if (
-          node.namedChildCount >= 2 &&
-          node.namedChild(1)!.nodeType === "function_declarator"
+          (node.namedChildCount >= 2 &&
+            (node.namedChild(1)!.type as SyntaxNodeType)) ===
+          "function_declarator"
         )
           return buildNodeName(node.namedChild(1)!, document);
         if (
-          node.namedChildCount >= 3 &&
-          node.namedChild(2)!.nodeType === "function_declarator"
+          (node.namedChildCount >= 3 &&
+            (node.namedChild(2)!.type as SyntaxNodeType)) ===
+          "function_declarator"
         )
           return buildNodeName(node.namedChild(2)!, document);
         break;
       case "function_declarator":
         if (
           node.firstNamedChild &&
-          (node.firstNamedChild.nodeType === "scoped_identifier" ||
-            node.firstNamedChild.nodeType === "identifier")
+          ((node.firstNamedChild.type as SyntaxNodeType) ===
+            "scoped_identifier" ||
+            (node.firstNamedChild.type as SyntaxNodeType) === "identifier")
         )
           return buildNodeName(node.firstNamedChild, document);
         break;
@@ -139,7 +143,7 @@ function buildNodeName(
         return undefined;
     }
   }
-  switch (node.nodeType) {
+  switch (node.type as SyntaxNodeType) {
     case "string_literal":
       return ellipsize(node.text, ELLIPSIZE_LEN);
     case "identifier":
@@ -166,7 +170,7 @@ class SyntaxTreeViewNode extends StaticTreeNode {
     private readonly document: TextDocument,
   ) {
     super(buildNodeLabel(syntaxNode, document));
-    assert(syntaxNode.isNamed());
+    assert(syntaxNode.isNamed);
     if (syntaxNode.namedChildCount > 0) this.setCollapsed();
     this.treeItem.id = this.calcId();
   }
@@ -175,7 +179,7 @@ class SyntaxTreeViewNode extends StaticTreeNode {
     const editor = window.activeTextEditor;
     if (!editor) return "";
     const document = editor.document;
-    const range = this.syntaxNode.range;
+    const range = nodeRange(this.syntaxNode);
     const obj = {
       document: str(document),
       type: this.syntaxNode.type,
@@ -238,7 +242,7 @@ function findContainingNode(
   node: SyntaxTreeViewNode,
   selection: Range,
 ): SyntaxTreeViewNode | undefined {
-  if (!node.syntaxNode.range.contains(selection)) return;
+  if (!nodeRange(node.syntaxNode).contains(selection)) return;
   for (const child of node.children) {
     const descendant = findContainingNode(child, selection);
     if (descendant) return descendant;

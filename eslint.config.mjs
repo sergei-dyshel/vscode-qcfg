@@ -280,6 +280,9 @@ export default tseslint.config(
         { onlyIfContainsSeparator: true },
       ],
       "unicorn/no-await-expression-member": off,
+
+      // allow importing symbol, using it and reexporting it
+      "unicorn/prefer-export-from": [warn, { ignoreUsedVariables: true }],
     },
   },
 );

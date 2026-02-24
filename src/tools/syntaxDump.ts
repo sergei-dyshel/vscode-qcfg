@@ -12,7 +12,7 @@ import { LogLevel, registerLogHandler } from "../library/logging";
 import { StreamHandler } from "../library/loggingHandlers";
 import * as nodejs from "../library/nodejs";
 import type { SyntaxTree } from "../library/treeSitter";
-import { TreeSitter } from "../library/treeSitter";
+import { nodeToObject, TreeSitter } from "../library/treeSitter";
 
 const KNOWN_EXTENSIONS: Record<string, string[]> = {
   go: [".go"],
@@ -43,7 +43,7 @@ class TreeAction extends CliAction {
   async onExecute() {
     console.log(`Parsing ${this.cli.filename}`);
     console.log(
-      JSON.stringify(this.cli.tree.rootNode.toObject(), undefined, 2),
+      JSON.stringify(nodeToObject(this.cli.tree.rootNode), undefined, 2),
     );
   }
 }
@@ -100,7 +100,7 @@ class Cli extends CommandLineParser {
     this.language = this.languageParam.value ?? detectLanguage(this.filename);
     this.tree = TreeSitter.language(this.language).parse(
       nodejs.fs.readFileSync(this.filename).toString(),
-    );
+    ) as SyntaxTree;
     return super.onExecute();
   }
 }
