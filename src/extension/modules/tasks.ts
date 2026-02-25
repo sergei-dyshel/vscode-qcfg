@@ -527,9 +527,6 @@ registerTaskCommand(
     keybinding: "alt+s",
     task: {
       name: "syg",
-      options: {
-        folder: "all",
-      },
     },
   },
 );
