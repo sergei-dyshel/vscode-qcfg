@@ -115,10 +115,9 @@ export class TaskContext {
         this.vars["curWorkspaceFolder"] = curWorkspaceFolder.uri.fsPath;
       }
     }
-    if (workspace.workspaceFolders)
-      this.vars["allWorkspaceFolders"] = workspace.workspaceFolders
-        .map((wf) => wf.uri.fsPath)
-        .join(" ");
+    this.vars["allWorkspaceFolders"] = workspace.workspaceFolders
+      ? workspace.workspaceFolders.map((wf) => wf.uri.fsPath).join(" ")
+      : "";
   }
 
   substitute(text: string): string {
