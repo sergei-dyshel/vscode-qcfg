@@ -78,10 +78,6 @@ export class PromiseQueue {
 
 export class PromiseContext<T> {
   constructor() {
-    // required by "strictPropertyInitialization"
-    this.resolve = (_) => {};
-    this.reject = (_) => {};
-
     this.promise = new Promise<T>((resolve, reject) => {
       this.resolve = resolve;
       this.reject = reject;
@@ -89,8 +85,17 @@ export class PromiseContext<T> {
   }
 
   readonly promise: Promise<T>;
-  resolve: (result: T) => void;
-  reject: (err: Error) => void;
+  resolve!: (result: T) => void;
+  reject!: (err: Error) => void;
+}
+
+export class PromiseContextHolder<T> {
+  create() {
+    if (!this.context) this.context = new PromiseContext<T>();
+    return this.context;
+  }
+
+  context?: PromiseContext<T>;
 }
 
 export async function mapAsync<V, R>(

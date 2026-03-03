@@ -17,6 +17,7 @@ import { MessageDialog } from "../utils/messageDialog";
 import { executeCommandHandled, listenWrapped } from "./exception";
 import { Modules } from "./module";
 import { registerSyncTemporaryCommand } from "./utils";
+import { PromiseContextHolder } from "./async";
 
 export enum State {
   INITIALIZED,
@@ -139,6 +140,10 @@ export class TaskRun {
     return this.waitingPromise;
   }
 
+  async waitForStart() {
+    return this.waitForStartContextHolder.create().promise;
+  }
+
   async cancel() {
     assert(
       this.state === State.RUNNING || this.state === State.PROCESS_STARTED,
@@ -207,6 +212,7 @@ export class TaskRun {
     if (self.terminal && window.activeTerminal === self.terminal) {
       executeCommandHandled("workbench.action.terminal.scrollToBottom");
     }
+    self.waitForStartContextHolder.context?.resolve();
   }
 
   private static onDidEndTask(event: TaskEndEvent) {
@@ -226,11 +232,14 @@ export class TaskRun {
   }
 
   private readonly log: Logger;
+  // REFACTOR: use PromiseContext
   private waitingPromise?: Promise<void>;
   private waitingContext?: {
     resolve: () => void;
     reject: (err: Error) => void;
   };
+
+  private waitForStartContextHolder = new PromiseContextHolder<void>();
 }
 
 async function findTerminalByPid(pid: number): Promise<Terminal | undefined> {

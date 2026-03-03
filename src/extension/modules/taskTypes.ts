@@ -50,6 +50,7 @@ import { TaskCancelledError, TaskConfilictPolicy, TaskRun } from "./taskRunner";
 import { currentWorkspaceFolder, getCursorWordContext } from "./utils";
 
 import Cfg = Config.Tasks;
+import { terminalMoveIntoNewWindow } from "@sergei-dyshel/vscode/builtin-commands";
 
 /** Source of task definition (workspace, folder etc.) */
 export interface ParamsSource {
@@ -348,15 +349,17 @@ export class TerminalTask extends BaseQcfgTask {
       shellExec,
       params.problemMatchers ?? [],
     );
+    const newWindow = flags.includes(Cfg.Flag.NEW_WINDOW);
     this.task.presentationOptions = {
-      focus: params.reveal === Cfg.Reveal.FOCUS,
+      focus: params.reveal === Cfg.Reveal.FOCUS || newWindow,
       reveal:
         params.reveal === Cfg.Reveal.NO
           ? TaskRevealKind.Never
           : TaskRevealKind.Always,
-      panel: flags.includes(Cfg.Flag.DEDICATED_PANEL)
-        ? TaskPanelKind.Dedicated
-        : TaskPanelKind.Shared,
+      panel:
+        flags.includes(Cfg.Flag.DEDICATED_PANEL) || newWindow
+          ? TaskPanelKind.Dedicated
+          : TaskPanelKind.Shared,
       clear: flags.includes(Cfg.Flag.CLEAR) || flags.includes(Cfg.Flag.BUILD),
     };
     if (flags.includes(Cfg.Flag.BACKGROUND)) this.task.isBackground = true;
@@ -369,6 +372,11 @@ export class TerminalTask extends BaseQcfgTask {
       ? TaskConfilictPolicy.CANCEL_PREVIOUS
       : undefined;
     await this.taskRun.start(conflictPolicy);
+    if (this.params.flags?.includes(Cfg.Flag.NEW_WINDOW)) {
+      await this.taskRun.waitForStart();
+      this.taskRun.terminal!.show();
+      await terminalMoveIntoNewWindow();
+    }
     try {
       await this.taskRun.wait();
     } catch (err: unknown) {

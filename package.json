@@ -2783,6 +2783,10 @@
                             },
                             {
                               "type": "string",
+                              "const": "newWindow"
+                            },
+                            {
+                              "type": "string",
                               "const": "notifyOnFailure",
                               "description": "Notify on failure"
                             }

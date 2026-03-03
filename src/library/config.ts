@@ -69,6 +69,13 @@ export namespace Config {
       BACKGROUND = "background",
 
       /**
+       * Open task terminal in a new window.
+       *
+       * Useful for starting TUIs that need full window.
+       */
+      NEW_WINDOW = "newWindow",
+
+      /**
        * Build task.
        *
        * Build tasks are also always folder tasks.
@@ -125,6 +132,7 @@ export namespace Config {
       zod.literal(Flag.AUTO_RESTART),
       zod.literal(Flag.REINDEX),
       zod.literal(Flag.BACKGROUND),
+      zod.literal(Flag.NEW_WINDOW),
       flagBuildSchema,
       zod.literal(Flag.MULTI).describe(dedent`
         Multi-folder task.
@@ -230,6 +238,7 @@ export namespace Config {
             zod.literal(Flag.REINDEX),
             zod.literal(Flag.AUTO_RESTART),
             zod.literal(Flag.BACKGROUND),
+            zod.literal(Flag.NEW_WINDOW),
             flagNotifyOnFailureSchema,
           ]),
         )
