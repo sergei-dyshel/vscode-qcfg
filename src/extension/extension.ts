@@ -56,8 +56,7 @@ export async function activate(context: VscodeExtensionContext) {
     ),
   );
 
-  if (!ExtensionContext.inDevelopmentMode())
-    await ExtensionUpdateChecker.register();
+  await ExtensionUpdateChecker.register({ allowInDevelopmentMode: false });
 
   // history.activate(context);
 }
