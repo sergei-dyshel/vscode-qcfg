@@ -394,8 +394,8 @@ class Cli extends CommandLineParser {
 }
 
 async function main() {
-  return new Cli().executeWithoutErrorHandling();
+  return new Cli().executeWithoutErrorHandlingAsync();
 }
 
 // eslint-disable-next-line @typescript-eslint/no-floating-promises, unicorn/prefer-top-level-await
-main().then(() => {});
+main();
