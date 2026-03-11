@@ -66,7 +66,6 @@ import "./modules/tagDb";
 import "./modules/taskRunner";
 import "./modules/tasks";
 import "./modules/taskTypes";
-import "./modules/terminal";
 import "./modules/textUtils";
 import "./modules/treeSelectionRanges";
 import "./modules/treeSitter";
