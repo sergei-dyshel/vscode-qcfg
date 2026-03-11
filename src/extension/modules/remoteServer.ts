@@ -1,18 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import {
+  ExtensionContext,
   getWindowTitle,
   getWorkspaceRoot,
   positionAsRange,
   rangeAsSelection,
 } from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
-import * as jayson from "jayson/promise";
-import type { ExtensionContext } from "vscode";
 import { commands, Position, Uri, window, workspace } from "vscode";
 import { log } from "../../library/logging";
 import { PORT_RANGE } from "../../library/remoteClient";
-import { stringify } from "../../library/stringify";
-import { mapObjectValues } from "../../library/tsUtils";
 import { ConfigSectionWatcher } from "./configWatcher";
 import {
   handleAsyncStd,
@@ -22,21 +19,35 @@ import {
 import { Modules } from "./module";
 import { openRemoteFileViaSsh } from "./sshFs";
 import { focusWindow } from "./windowState";
-
-export type RemoteProtocol = typeof protocol;
-
-let port = 0;
+import { createHTTPServer, initTRPC } from "@sergei-dyshel/node/trpc";
+import { zod } from "@sergei-dyshel/typescript/zod";
 
 export interface IdentifyResult {
-  workspaceFile: string | undefined;
-  workspaceName: string | undefined;
-  workspaceFolders: string[] | undefined;
+  workspaceFile?: string;
+  workspaceName?: string;
+  workspaceFolders?: string[];
   setDefaultTimestamp: number;
 }
 
-const protocol = {
+const trpc = initTRPC.create();
+
+const middleware = trpc.middleware(async ({ path, input, next }) => {
+  log.debug(`Received remote request "${path}" with input:`, input);
+  const result = await next();
+
+  if (result.ok) {
+    log.debug(`Response "${path}":`, result.data);
+  } else {
+    log.debug(`Request "${path}" failed:`, result.error.cause);
+  }
+  return result;
+});
+
+const procedure = trpc.procedure.use(middleware);
+
+const remoteRouter = trpc.router({
   // eslint-disable-next-line @typescript-eslint/require-await
-  async identify(_: Record<string, unknown>) {
+  identify: procedure.query(async () => {
     return {
       workspaceFile: getWorkspaceRoot(),
       workspaceName: getWindowTitle(),
@@ -44,49 +55,58 @@ const protocol = {
         (folder) => folder.uri.fsPath,
       ),
       setDefaultTimestamp: lastSetDefaultTimestamp,
-    };
-  },
-  async openFile(arg: {
-    path: string;
-    line?: number;
-    column?: number;
-  }): Promise<void> {
-    const selection =
-      arg.line === undefined
-        ? undefined
-        : rangeAsSelection(
-            positionAsRange(new Position(arg.line - 1, (arg.column ?? 1) - 1)),
-          );
+    } satisfies IdentifyResult;
+  }),
+
+  openFile: procedure
+    .input(
+      zod.object({
+        path: zod.string(),
+        line: zod.number().optional(),
+        column: zod.number().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const selection =
+        input.line === undefined
+          ? undefined
+          : rangeAsSelection(
+              positionAsRange(
+                new Position(input.line - 1, (input.column ?? 1) - 1),
+              ),
+            );
+      await focusWindow();
+      await window
+        .showTextDocument(Uri.file(input.path), { selection })
+        .ignoreResult();
+    }),
+
+  openSsh: procedure.input(zod.string()).mutation(async ({ input: path }) => {
     await focusWindow();
-    await window
-      .showTextDocument(Uri.file(arg.path), { selection })
-      .ignoreResult();
-  },
+    await openRemoteFileViaSsh(path);
+  }),
 
-  async openSsh(arg: { path: string }): Promise<void> {
-    await focusWindow();
-    await openRemoteFileViaSsh(arg.path);
-  },
+  executeCommand: procedure
+    .input(zod.string())
+    .mutation(async ({ input: name }) => {
+      return commands.executeCommand(name);
+    }),
 
-  async executeCommand(args: { name: string }): Promise<void> {
-    return commands.executeCommand(args.name);
-  },
-
-  openFolder(args: { path: string }): Promise<void> {
-    return openFolder(args.path, true /* newWindow */).ignoreResult();
-  },
+  openFolder: procedure
+    .input(zod.string())
+    .mutation(async ({ input: path }) => {
+      return openFolder(path, true /* newWindow */).ignoreResult();
+    }),
 
   // eslint-disable-next-line @typescript-eslint/require-await
-  async reloadWindow(_: Record<string, unknown>) {
+  reloadWindow: procedure.mutation(() => {
     setTimeout(() => {
       handleAsyncStd(commands.executeCommand("workbench.action.reloadWindow"));
     }, 1000);
-  },
-};
+  }),
+});
 
-type Handler = (arg: any) => any;
-
-type AbstractProtocol = Record<string, Handler>;
+export type RemoteRouter = typeof remoteRouter;
 
 let lastSetDefaultTimestamp = 0;
 
@@ -94,36 +114,34 @@ function setDefaultServer() {
   lastSetDefaultTimestamp = Date.now();
 }
 
-function activate(context: ExtensionContext) {
-  const loggedProtocol: AbstractProtocol = mapObjectValues(
-    protocol as AbstractProtocol,
-    (name, handler) =>
-      handleErrors((arg: any) => {
-        log.info(`Received request "${name}" with arguments ${stringify(arg)}`);
-        return handler(arg);
-      }),
-  );
-  const server = new jayson.Server(loggedProtocol);
-  const tcpServer = server.tcp();
-  port = PORT_RANGE[0];
-  tcpServer.listen(port, "127.0.0.1");
-  tcpServer.on("listening", () => {
-    log.info(`TCP server started on port ${port}`);
+function startServer() {
+  const server = createHTTPServer({
+    router: remoteRouter,
   });
-  tcpServer.on("error", (err) => {
-    const error = err as NodeJS.ErrnoException;
-    if (error.code === "EADDRINUSE") {
-      log.debug(`Port ${port} already in use`);
-      port += 1;
-      if (!PORT_RANGE.includes(port)) {
-        port = 0;
-        log.error("Remote server port out of range");
+  for (const port of PORT_RANGE) {
+    try {
+      server.listen(port);
+      log.info(`Remote server started on port ${port}`);
+      ExtensionContext.get().subscriptions.push({
+        dispose: () => {
+          server.close();
+        },
+      });
+      return;
+    } catch (err) {
+      const error = err as NodeJS.ErrnoException;
+      if (error.code === "EADDRINUSE") {
+        log.debug(`Port ${port} already in use`);
+      } else {
+        log.error(`Error listening on port ${port}: ${error.message}`);
       }
-      tcpServer.listen(port, "127.0.0.1");
-    } else {
-      log.info(`Error listening on port ${port}: ${error.message}`);
     }
-  });
+  }
+  throw new Error("Could not start remote server");
+}
+
+function activate(context: ExtensionContext) {
+  handleErrors(startServer)();
 
   const watcher = new ConfigSectionWatcher("qcfg.remote.setDefault", () => {
     if (watcher.value) setDefaultServer();

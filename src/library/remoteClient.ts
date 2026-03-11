@@ -1,76 +1,77 @@
-import * as jayson from "jayson/promise";
 /* TODO: use import type with TS 3.8 */
 import { max } from "@sergei-dyshel/typescript/array";
 import type {
   IdentifyResult,
-  RemoteProtocol,
+  RemoteRouter,
 } from "../extension/modules/remoteServer";
-import { Logger, log } from "./logging";
+import { LogLevel, Logger, log } from "./logging";
 import * as nodejs from "./nodejs";
-import { stringify } from "./stringify";
-import type { FirstParameter } from "./templateTypes";
 import { filterNonNull } from "./tsUtils";
+import { isSubPath } from "@sergei-dyshel/node/path";
+import {
+  TRPCClient,
+  createTRPCClient,
+  loggerLink,
+  httpLink,
+} from "@sergei-dyshel/node/trpc";
 
-const START_PORT = 7890;
+/**
+ * Start of port range for connection.
+ *
+ * Should be changed each time RPC infra changes. Previous values: 7890, 48123
+ */
+const START_PORT = 9999;
 
-export const PORT_RANGE = [...Array.from({ length: 9 }).keys()].map(
+export const PORT_RANGE = [...Array.from({ length: 10 }).keys()].map(
   (i) => i + START_PORT,
 );
 
-type MethodName = Extract<keyof RemoteProtocol, string>;
-
 export class RemoteClient {
-  private readonly _client: jayson.Client;
+  readonly trpc: TRPCClient<RemoteRouter>;
   protected log: Logger;
 
-  constructor(protected tcpPort: number) {
-    this.log = new Logger({ instance: "port=" + tcpPort.toString() });
-    this._client = jayson.Client.tcp({
-      port: tcpPort,
+  protected constructor(
+    readonly port: number,
+    ignoreErrors = false,
+  ) {
+    this.log = new Logger({ instance: "port=" + port.toString() });
+    this.trpc = createTRPCClient<RemoteRouter>({
+      links: [
+        loggerLink({
+          logger: (opts) => {
+            if (opts.direction === "up") {
+              log.debug(
+                `Sending request "${opts.path}" with input: `,
+                opts.input,
+              );
+            } else {
+              if (opts.result instanceof Error) {
+                log.log(
+                  ignoreErrors && opts.result.message === "fetch failed"
+                    ? LogLevel.DEBUG
+                    : LogLevel.ERROR,
+                  `request failed "${opts.path}" with error:`,
+                  opts.result.message,
+                );
+              } else {
+                log.debug(
+                  `received response for "${opts.path}":`,
+                  opts.result.result.data,
+                );
+              }
+            }
+          },
+        }),
+        httpLink({
+          url: `http://localhost:${port}`,
+        }),
+      ],
     });
-  }
-
-  get port() {
-    return this.tcpPort;
-  }
-
-  send<K extends MethodName>(
-    k: K,
-    arg: FirstParameter<RemoteProtocol[K]>,
-  ): ReturnType<RemoteProtocol[K]> {
-    this.log.debug(`Sending request "${k}" with arguments`, arg);
-    return (
-      this._client
-        .request(k, arg)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .then((res: any) => {
-          if ("error" in res) {
-            this.log.error("Received error", res.error);
-            throw new Error(stringify(res.error));
-          }
-          if ("result" in res) {
-            this.log.debug("Received result", res.result);
-            return res.result;
-          }
-          return undefined;
-        }) as ReturnType<RemoteProtocol[K]>
-    );
-  }
-
-  async sendNoResult<K extends MethodName>(
-    k: K,
-    arg: FirstParameter<RemoteProtocol[K]>,
-  ): Promise<unknown> {
-    return this.send(k, arg);
   }
 }
 
 export class IdentifiedClient extends RemoteClient {
   info!: IdentifyResult;
-
-  private constructor(tcpPort: number) {
-    super(tcpPort);
-  }
 
   override toString() {
     return `RemoteClient(port=${this.port})`;
@@ -80,12 +81,15 @@ export class IdentifiedClient extends RemoteClient {
     _depth: unknown,
     options: nodejs.util.InspectOptions,
   ) {
-    return nodejs.util.inspect({ port: this.tcpPort, ...this.info }, options);
+    return nodejs.util.inspect({ port: this.port, ...this.info }, options);
   }
 
-  static async connect(tcpPort: number): Promise<IdentifiedClient> {
-    const client = new IdentifiedClient(tcpPort);
-    client.info = await client.send("identify", {});
+  static async connect(
+    port: number,
+    ignoreErrors = false,
+  ): Promise<IdentifiedClient> {
+    const client = new IdentifiedClient(port, ignoreErrors);
+    client.info = await client.trpc.identify.query();
     if (client.info.workspaceName)
       client.log.instance = client.info.workspaceName;
     return client;
@@ -103,19 +107,31 @@ export class MultiClient {
     );
   }
 
-  /**
-   * Find client which has `folder` as one of its workspace folders
-   */
-  findByFolder(folder: string): IdentifiedClient | undefined {
-    const absFolder = nodejs.path.resolve(process.cwd(), folder);
+  /** Safe version of {@link findByPath} */
+  findByPathSafe(path: string): IdentifiedClient | undefined {
+    const absPath = nodejs.path.resolve(process.cwd(), path);
     for (const client of this.clients)
       for (const wsFolder of client.info.workspaceFolders ?? [])
-        if (wsFolder === absFolder) return client;
+        if (isSubPath(wsFolder, absPath)) return client;
     return undefined;
   }
 
   /**
-   * Get default client
+   * Find client which has workspace folder that is parent of given path
+   */
+  findByPath(path: string, fallback?: boolean): IdentifiedClient {
+    const client = this.findByPathSafe(path);
+    if (!client) {
+      if (fallback) return this.getFallback();
+      throw new Error(
+        `Could not find server with workspace folder that is parent of: ${path}`,
+      );
+    }
+    return client;
+  }
+
+  /**
+   * Get default client if exists
    */
   getDefault(): IdentifiedClient | undefined {
     const client = max(
@@ -128,12 +144,23 @@ export class MultiClient {
   }
 
   /**
+   * Get default client or any client, otherwise throw
+   */
+  getFallback(): IdentifiedClient {
+    const client = this.getDefault();
+    if (client) return client;
+    // TODO: choose latest activated
+    if (this.clients.length > 0) return this.clients[0];
+    throw new Error("No servers running");
+  }
+
+  /**
    * Try connecting to all ports and return set of working clients
    */
   static async connect(): Promise<MultiClient> {
     const requests = PORT_RANGE.map(async (port) => {
       try {
-        return await IdentifiedClient.connect(port);
+        return await IdentifiedClient.connect(port, true /* ignoreErrors */);
       } catch {
         return undefined;
       }
@@ -141,17 +168,5 @@ export class MultiClient {
 
     const resolved = await Promise.all(requests);
     return new MultiClient(filterNonNull(resolved));
-  }
-
-  /**
-   * Send request to all clients (ignores result)
-   */
-  async sendNoResult<K extends MethodName>(
-    k: K,
-    arg: FirstParameter<RemoteProtocol[K]>,
-  ): Promise<void> {
-    return Promise.all(
-      this.clients.map(async (client) => client.sendNoResult(k, arg)),
-    ).ignoreResult();
   }
 }
