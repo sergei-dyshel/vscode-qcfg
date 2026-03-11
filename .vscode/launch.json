@@ -6,7 +6,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run Extension",
+      "name": "Debug Extension",
       "type": "extensionHost",
       "request": "launch",
       "runtimeExecutable": "${execPath}",
@@ -18,7 +18,7 @@
       "pauseForSourceMap": true
     },
     {
-      "name": "Run Extension (no build)",
+      "name": "Debug Extension (no build)",
       "type": "extensionHost",
       "request": "launch",
       "runtimeExecutable": "${execPath}",
