@@ -49,7 +49,6 @@ import "./modules/performance";
 import "./modules/persistentState";
 import "./modules/quickPickDemo";
 import "./modules/readOnlyProject";
-import "./modules/remoteControl";
 import "./modules/remoteServer";
 import "./modules/renameReferences";
 import "./modules/saveAll";

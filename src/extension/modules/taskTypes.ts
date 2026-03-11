@@ -42,7 +42,6 @@ import {
   ParseLocationFormat,
   parseLocations,
 } from "./parseLocations";
-import * as remoteControl from "./remoteControl";
 import { saveAndPeekSearch } from "./savedSearch";
 import { searchInFiles } from "./search";
 import { ExecResult, Subprocess } from "./subprocess";
@@ -336,7 +335,7 @@ export class TerminalTask extends BaseQcfgTask {
     const flags: Cfg.Flag[] = params.flags ?? [];
 
     const scope = context.workspaceFolder ?? TaskScope.Global;
-    const environ = { QCFG_VSCODE_PORT: String(remoteControl.port) };
+    const environ = {};
     const shellExec = new ShellExecution(context.substitute(params.command), {
       cwd: params.cwd,
       env: environ,
