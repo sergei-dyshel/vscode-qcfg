@@ -247,8 +247,10 @@ export default tseslint.config(
       // too aggressive
 
       "unicorn/prevent-abbreviations": off,
+
+      // REFACTOR: rename all files to kebab-case and reenable this rule
       "unicorn/filename-case": [
-        warn,
+        off,
         {
           case: "camelCase",
         },
