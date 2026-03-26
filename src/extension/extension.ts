@@ -14,6 +14,7 @@ import { pick } from "@sergei-dyshel/typescript/object";
 import {
   ExtensionContext,
   ExtensionUpdateChecker,
+  ProposedApi,
 } from "@sergei-dyshel/vscode";
 import "./allModules";
 import { logger, setupLogging } from "./logging";
@@ -24,6 +25,7 @@ export async function activate(context: VscodeExtensionContext) {
 
   setExtensionContext(context);
   ExtensionContext.set(context);
+  await ProposedApi.detectStandard();
 
   await TreeSitter.init(
     nodejs.path.join(context.extensionPath, "tree-sitter"),
