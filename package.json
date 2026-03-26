@@ -12,6 +12,7 @@
     "vscode": "^1.105.0"
   },
   "enabledApiProposals": [
+    "quickDiffProvider",
     "findTextInFiles",
     "findTextInFiles2",
     "quickPickSortByLabel",
