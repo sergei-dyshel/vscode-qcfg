@@ -1960,7 +1960,7 @@
         "command": "qcfg.historyWrap.quickOpen",
         "key": "ctrl+enter",
         "mac": "cmd+enter",
-        "when": "!referenceSearchTreeFocused && !searchViewletFocus"
+        "when": "!referenceSearchTreeFocused && !searchViewletFocus && !commentEditorFocused"
       },
       {
         "command": "qcfg.historyWrap.showAllSymbols",
