@@ -1,4 +1,4 @@
-import { PersistentState } from "@sergei-dyshel/vscode";
+import { PersistentScope, PersistentState } from "@sergei-dyshel/vscode";
 import type { OpenDialogOptions, SaveDialogOptions } from "vscode";
 import { Uri, window } from "vscode";
 
@@ -19,6 +19,7 @@ export async function showPersistentOpenDialog(
   const state = new PersistentState<string | undefined>(
     persistentKey,
     undefined,
+    PersistentScope.GLOBAL,
   );
   const uri = state.get();
   if (uri) {
@@ -42,6 +43,7 @@ export async function showPersistentSaveDialog(
   const state = new PersistentState<string | undefined>(
     persistentKey,
     undefined,
+    PersistentScope.GLOBAL,
   );
   const uri = state.get();
   if (uri) {
