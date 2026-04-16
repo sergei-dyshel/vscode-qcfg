@@ -13,7 +13,7 @@ import {
 import type { default as Watcher } from "watcher" with { "resolution-mode": "require" };
 import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
 import { fileExists } from "../../library/fileUtils";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { documentRangePreview } from "../utils/document";
 import { setMapAsync } from "./async";
@@ -127,7 +127,7 @@ export async function openTagLocation(
     const lineText = document.lineAt(line0);
     col0 = lineText.text.indexOf(options.tag);
     if (col0 === -1) {
-      log.error(
+      logger.error(
         `Tag '${options.tag}' not found in ${filePath}:${options.line}`,
       );
       col0 = 0;

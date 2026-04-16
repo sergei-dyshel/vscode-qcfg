@@ -17,7 +17,7 @@ import {
 import type { TextDocumentPositionParams } from "vscode-languageclient";
 import * as client from "vscode-languageclient";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { handleErrorsAsync, stdErrorHandler } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";
 import { c2pTextDocumentPosition, p2cConverter } from "./langClientConv";
@@ -104,10 +104,10 @@ export class CclsCallHierarchyProvider
   ) {
     const cl = this.getClient();
     if (!cl) {
-      log.debug("ccls not running");
+      logger.debug("ccls not running");
       return undefined;
     }
-    log.debug("running");
+    logger.debug("running");
     const node = await cl.sendRequest<CallHierarchyNode | undefined>(
       "$ccls/call",
       {
@@ -247,10 +247,10 @@ export class CclsTypeHierarchyProvider
   ) {
     const cl = this.getClient();
     if (!cl) {
-      log.debug("ccls not running");
+      logger.debug("ccls not running");
       return undefined;
     }
-    log.debug("running");
+    logger.debug("running");
     const node = await cl.sendRequest(
       CclsTypeHierarchyRequestType,
       {

@@ -1,5 +1,5 @@
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { log } from "./logging";
+import { logger } from "./logging";
 import * as nodejs from "./nodejs";
 import type { AnyFunction } from "./templateTypes";
 
@@ -35,10 +35,12 @@ export function perfTimerifyMethod(
 }
 
 export function startPerfObserver() {
-  log.info("Starting performance observer");
+  logger.info("Starting performance observer");
   const obs = new nodejs.perf_hooks.PerformanceObserver((list) => {
     const entry = list.getEntries()[0];
-    log.debug(`Function "${entry.name}" took ${entry.duration.toFixed(2)} ms`);
+    logger.debug(
+      `Function "${entry.name}" took ${entry.duration.toFixed(2)} ms`,
+    );
   });
   obs.observe({ entryTypes: ["function"] });
 }
@@ -62,7 +64,7 @@ export function dumpPerfHistograms() {
           : `${key} ${(value / 1000000).toFixed(2)} ms`,
       )
       .join(", ");
-    log.info(`${name}: ${data}`);
+    logger.info(`${name}: ${data}`);
   }
 }
 

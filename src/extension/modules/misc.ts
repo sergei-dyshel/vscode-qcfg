@@ -12,7 +12,7 @@ import {
   workspace,
 } from "vscode";
 import { realPath } from "../../library/fileUtils";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { setTimeoutPromise } from "../../library/nodeUtils";
 import { UserCommands } from "../../library/userCommands";
@@ -56,11 +56,11 @@ async function runCommand() {
   const qp = new PersistentStringQuickPick("qcfg.runCommand", allCommands);
   const cmd = await qp.select();
   if (cmd) {
-    log.info(`Running command ${cmd}`);
+    logger.info(`Running command ${cmd}`);
     try {
       await commands.executeCommand(cmd);
     } finally {
-      log.info(`Finished command ${cmd}`);
+      logger.info(`Finished command ${cmd}`);
     }
   }
 }
@@ -103,7 +103,7 @@ async function autoOpenRealPath(editor: TextEditor | undefined) {
 function checkSpawnTime() {
   const start = Date.now();
   nodejs.child_process.spawn("ls", ["."]);
-  log.info(`spawn sync time: ${Date.now() - start}`);
+  logger.info(`spawn sync time: ${Date.now() - start}`);
 }
 
 function activate(context: ExtensionContext) {

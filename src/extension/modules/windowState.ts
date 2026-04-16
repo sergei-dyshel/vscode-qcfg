@@ -1,6 +1,6 @@
 import type { ExtensionContext, WindowState } from "vscode";
 import { window } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { asyncWait } from "../../library/nodeUtils";
 import {
   handleAsyncStd,
@@ -28,10 +28,10 @@ async function callHammerspoon(
 
 export async function focusWindow() {
   if (!windowId) {
-    log.warn("Window ID not set yet, can not focus");
+    logger.warn("Window ID not set yet, can not focus");
     return;
   }
-  log.info("Focusing current window");
+  logger.info("Focusing current window");
   await callHammerspoon("ipcFocusWindow", windowId);
   handleAsyncStd(
     asyncWait(
@@ -60,7 +60,7 @@ async function tryGetActiveWindowId() {
 function windowStateChanged(state: WindowState) {
   currentState = state;
   const msg = state.focused ? "Focused" : "Unfocused";
-  log.trace(msg);
+  logger.trace(msg);
 }
 
 async function getInitialWindowId() {
@@ -69,7 +69,7 @@ async function getInitialWindowId() {
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   if (!window.state.focused) return;
   windowId = newWindowId;
-  log.info(`Current window id: ${windowId}`);
+  logger.info(`Current window id: ${windowId}`);
 }
 
 function activate(context: ExtensionContext) {

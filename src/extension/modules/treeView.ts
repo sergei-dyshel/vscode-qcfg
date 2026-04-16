@@ -17,7 +17,7 @@ import {
   window,
 } from "vscode";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { callIfNonNull } from "../../library/tsUtils";
 import {
   handleErrorsAsync,
@@ -296,7 +296,7 @@ const treeDataProvider: TreeDataProvider<TreeNode> = {
   getChildren: handleErrorsAsync(async (node?: TreeNode) => {
     if (node) return node.getChildren();
     if (currentProvider) {
-      log.debug("Refreshing the tree");
+      logger.debug("Refreshing the tree");
       return currentProvider.getTrees();
     }
     return undefined;

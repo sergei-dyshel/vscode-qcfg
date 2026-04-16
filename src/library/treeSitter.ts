@@ -11,7 +11,7 @@ import {
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { readDirectory } from "./fileUtils";
 import { AsyncLazy } from "./lazy";
-import { log } from "./logging";
+import { logger } from "./logging";
 import * as nodejs from "./nodejs";
 import { perfTimerify } from "./performance";
 
@@ -134,7 +134,7 @@ async function createParser(language: string) {
   const lang = await Language.load(
     nodejs.path.join(langRoot!, `tree-sitter-${language}.wasm`),
   );
-  log.info(
+  logger.info(
     `Loading language "${language}" took ${
       (Date.now() - start) / 1000
     } seconds`,

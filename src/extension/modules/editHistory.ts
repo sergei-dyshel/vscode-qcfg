@@ -22,6 +22,7 @@ import {
   checkNotNull,
 } from "@sergei-dyshel/typescript/error";
 import { Logger } from "../../library/logging";
+import { str, stringify } from "../../library/stringify";
 import * as nodejs from "../../library/nodejs";
 import { DefaultMap } from "../../library/tsUtils";
 import { NumRange } from "./documentUtils";
@@ -47,7 +48,7 @@ class DocumentHistory {
 
   constructor(private readonly document: TextDocument) {
     const base = nodejs.path.parse(document.fileName).base;
-    this.log = new Logger({ name: "DocumentHistory", instance: base });
+    this.logger = new Logger({ name: "DocumentHistory", instance: base });
   }
 
   get length() {
@@ -65,7 +66,7 @@ class DocumentHistory {
   processTextChange(change: TextDocumentContentChangeEvent) {
     this.lastEdit = new Location(this.document.uri, change.range.start);
     if (change.text.length === 0) return;
-    this.log.trace(change);
+    this.logger.trace(stringify(change));
     const top = this.ranges.at(-1);
     if (top?.offsetRange.contains(changeToOffsetRange(change))) return;
     const range = new Range(
@@ -80,7 +81,7 @@ class DocumentHistory {
     this.ranges.push(lrange);
     if (this.ranges.length > HISTORY_SIZE) this.ranges.shift();
     this.resetIndex();
-    this.log.trace("Pushing", lrange);
+    this.logger.trace(str`Pushing ${lrange}`);
   }
 
   currentSelection(): Selection | undefined {
@@ -97,7 +98,7 @@ class DocumentHistory {
     if (this.index === 0) throw new NonCriticalError("No backward  history");
     if (this.index === this.ranges.length) this.savedSelection = selection;
     this.index -= 1;
-    this.log.debug(
+    this.logger.debug(
       `Going backward, (${this.index} more backward items, ${
         this.ranges.length - this.index
       } forward items)`,
@@ -114,7 +115,7 @@ class DocumentHistory {
       this.savedSelection = undefined;
       return selection;
     }
-    this.log.debug(
+    this.logger.debug(
       `Going forward, (${this.index} more backward items, ${
         this.ranges.length - this.index
       } forward items`,
@@ -122,7 +123,7 @@ class DocumentHistory {
     return this.currentSelection()!;
   }
 
-  private readonly log: Logger;
+  private readonly logger: Logger;
 }
 
 const history = new DefaultMap<TextDocument, DocumentHistory>(

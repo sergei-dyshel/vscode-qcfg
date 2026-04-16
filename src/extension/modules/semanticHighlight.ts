@@ -8,7 +8,8 @@ import type {
   Uri,
 } from "vscode";
 import { commands, Position, Range } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { stringify } from "../../library/stringify";
 import { arraySlice, numberToBitArray } from "../../library/tsUtils";
 import { registerAsyncCommandWrapped } from "./exception";
 import { showLog } from "./logging";
@@ -84,7 +85,7 @@ async function dumpSemanticTokens() {
     editor.selection,
   )) {
     const { text, type, modifiers } = token;
-    log.info({ text, type, modifiers });
+    logger.info(stringify({ text, type, modifiers }));
   }
   showLog();
 }

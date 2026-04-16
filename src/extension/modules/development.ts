@@ -3,7 +3,8 @@ import { Extensions } from "@sergei-dyshel/vscode";
 import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import { registerCommandWrapped } from "./exception";
 import { showLog } from "./logging";
 import { Modules } from "./module";
@@ -17,8 +18,10 @@ async function dumpContext() {
 
 async function dumpExtensions() {
   const installedExtensions = await Extensions.listInstalled();
-  for (const { id, extensionPath, version, time } of installedExtensions)
-    log.info(`Extension: `, { id, extensionPath, version, time });
+  for (const { id, extensionPath, version, time } of installedExtensions) {
+    const info = { id, extensionPath, version, time };
+    logger.info(str`Extension: ${info}`);
+  }
   showLog();
 }
 

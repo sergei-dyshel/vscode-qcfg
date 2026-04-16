@@ -1,7 +1,8 @@
 import { Dictionary } from "@buzz-dee/typescript-collections";
 import type { ExtensionContext, TextDocument, Uri } from "vscode";
 import { workspace } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import { listenWrapped } from "./exception";
 import { Modules } from "./module";
 
@@ -22,16 +23,16 @@ function filterUri(uri: Uri) {
 
 function onDidOpenTextDocument(document: TextDocument) {
   if (filterUri(document.uri)) return;
-  log.trace("Opened text document ", document);
+  logger.trace(str`Opened text document ${document}`);
   if (openDocuments.containsKey(document.uri)) {
-    log.warn("Opened duplicate text document", document);
+    logger.warn(str`Opened duplicate text document ${document}`);
   }
   openDocuments.setValue(document.uri, document);
 }
 
 function onDidCloseTextDocument(document: TextDocument) {
   if (filterUri(document.uri)) return;
-  log.trace("Closed text document ", document);
+  logger.trace(str`Closed text document ${document}`);
   openDocuments.remove(document.uri);
   for (const map of uriDicts) map.remove(document.uri);
 }

@@ -1,7 +1,7 @@
 import { Iterator } from "@sergei-dyshel/typescript";
 import type { ExtensionContext } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { log, Logger } from "../../library/logging";
+import { logger, Logger } from "../../library/logging";
 import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
 import { concatArrays, zipArrays } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
@@ -13,10 +13,10 @@ type Resolve = () => void;
 type Reject = (err: unknown) => void;
 
 export class PromiseQueue {
-  private readonly log: Logger;
+  private readonly logger: Logger;
 
   constructor(name: string) {
-    this.log = new Logger({
+    this.logger = new Logger({
       name: "PromiseQueue",
       instance: name,
     });
@@ -24,7 +24,7 @@ export class PromiseQueue {
 
   async add(cb: Callback, name: string): Promise<void> {
     return new Promise((resolve: Resolve, reject: Reject) => {
-      this.log.trace(`enqueing "${name}"`);
+      this.logger.trace(`enqueing "${name}"`);
       this.queue.push({ cb, resolve, reject, name });
       this.runNext();
     });
@@ -41,26 +41,26 @@ export class PromiseQueue {
     if (this.queue.length === 0 || this.busy) return;
     const entry = this.queue.shift();
     assertNotNull(entry);
-    this.log.trace(`starting "${entry.name}`);
+    this.logger.trace(`starting "${entry.name}`);
     this.busy = true;
     try {
       entry.cb().then(
         () => {
           this.busy = false;
-          this.log.trace(`finished "${entry.name}"`);
+          this.logger.trace(`finished "${entry.name}"`);
           entry.resolve();
           this.runNext();
         },
         (err: unknown) => {
           this.busy = false;
-          this.log.trace(`failed "${entry.name}"`);
+          this.logger.trace(`failed "${entry.name}"`);
           entry.reject(err);
           this.runNext();
         },
       );
     } catch (err: unknown) {
       this.busy = false;
-      this.log.trace(`failed synchronously "${entry.name}"`);
+      this.logger.trace(`failed synchronously "${entry.name}"`);
       entry.reject(err);
       this.runNext();
     }
@@ -242,7 +242,7 @@ const ASYNC_IS_SEQUENTIAL = "qcfgAsyncIsSequential";
 
 function activate(_: ExtensionContext) {
   const seqStr = sequentialAsyncByDefault ? "SEQUENTIAL" : "PARALLEL";
-  log.info(`Async mapping is ${seqStr} by default`);
+  logger.info(`Async mapping is ${seqStr} by default`);
 }
 
 UserCommands.register(

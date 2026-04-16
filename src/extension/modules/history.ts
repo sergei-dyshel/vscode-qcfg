@@ -12,7 +12,7 @@ import type {
 } from "vscode";
 import { commands, window, workspace } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { log, Logger } from "../../library/logging";
+import { logger, Logger } from "../../library/logging";
 import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
 import { DefaultMap, propagateUndefined } from "../../library/tsUtils";
 import { getBesideViewColumn } from "../utils/window";
@@ -94,9 +94,9 @@ class History {
   constructor(private readonly viewColumn: ViewColumn) {
     const editor = getVisibleEditor(viewColumn);
     assertNotNull(editor);
-    this.log = new Logger({
+    this.logger = new Logger({
       name: "viewColumnHistory",
-      parent: log,
+      parent: logger,
       instance: viewColumn.toString(),
     });
   }
@@ -112,7 +112,7 @@ class History {
       check(prev !== undefined, "No backward history");
     }
     this.forward.push(cur);
-    this.log.debug(`Going backward to ${locationToString(prev)}`);
+    this.logger.debug(`Going backward to ${locationToString(prev)}`);
     await this.show(prev.asPosition);
   }
 
@@ -126,7 +126,7 @@ class History {
     const next = this.forward.pop();
     check(next !== undefined, "No forward history");
     this.backward.push(cur);
-    this.log.debug(`Going forward to ${locationToString(next)}`);
+    this.logger.debug(`Going forward to ${locationToString(next)}`);
     await this.show(next.asPosition);
   }
 
@@ -138,7 +138,7 @@ class History {
     if (this.backward.top && locationEquals(this.backward.top, pos)) return;
     this.backward.push(pos);
     this.forward.clear();
-    this.log.debug(`Pushed ${locationToString(pos)}`);
+    this.logger.debug(`Pushed ${locationToString(pos)}`);
     while (this.backward.length > MAX_HISTORY_SIZE) this.backward.shift();
   }
 
@@ -151,14 +151,14 @@ class History {
         backward.pop();
         forward.clear();
         backward.push(pos);
-        this.log.trace(`Replaced top with ${locationToString(pos)}`);
+        this.logger.trace(`Replaced top with ${locationToString(pos)}`);
       }
     } else {
       this.push(pos);
     }
   }
 
-  private readonly log: Logger;
+  private readonly logger: Logger;
   private readonly backward = new LiveLocationArray();
   private readonly forward = new LiveLocationArray();
 }

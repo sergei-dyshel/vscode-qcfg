@@ -1,6 +1,6 @@
 import type { ExtensionContext, SourceControlResourceState, Uri } from "vscode";
 import { commands, window } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
@@ -11,13 +11,13 @@ async function execCommandOnDocuments(command: string, uris: Uri[]) {
     try {
       await window.showTextDocument(uri);
     } catch (err: unknown) {
-      log.error(`Could not open "${uri}": ${err}`);
+      logger.error(`Could not open "${uri}": ${err}`);
       continue;
     }
     try {
       await commands.executeCommand(command);
     } catch (err: unknown) {
-      log.error(`Could not format "${uri}": ${err}`);
+      logger.error(`Could not format "${uri}": ${err}`);
     }
   }
 }

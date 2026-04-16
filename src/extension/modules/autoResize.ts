@@ -1,6 +1,6 @@
 import type { ExtensionContext, TextEditor, ViewColumn } from "vscode";
 import { commands, window } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { ConfigurationWatcher } from "./configWatcher";
 import { listenAsyncWrapped, registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
@@ -22,7 +22,7 @@ async function updateEnabled(enabled?: boolean) {
     enabled = configWatcher.getConfiguration().get("qcfg.autoResize.enabled");
   if (featureEnabled !== !!enabled) {
     featureEnabled = !!enabled;
-    log.info("Auto-resize", featureEnabled ? "enabled" : "disabled");
+    logger.info(`Auto-resize ${featureEnabled ? "enabled" : "disabled"}`);
   }
   await (featureEnabled ? doAutoResize() : evenEditorWidths());
 }

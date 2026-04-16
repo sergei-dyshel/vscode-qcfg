@@ -8,7 +8,8 @@ import {
 } from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
 import { commands, Position, Uri, window, workspace } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { ConfigSectionWatcher } from "./configWatcher";
 import {
@@ -32,13 +33,13 @@ export interface IdentifyResult {
 const trpc = initTRPC.create();
 
 const middleware = trpc.middleware(async ({ path, input, next }) => {
-  log.debug(`Received remote request "${path}" with input:`, input);
+  logger.debug(str`Received remote request "${path}" with input: ${input}`);
   const result = await next();
 
   if (result.ok) {
-    log.debug(`Response "${path}":`, result.data);
+    logger.debug(str`Response "${path}": ${result.data}`);
   } else {
-    log.debug(`Request "${path}" failed:`, result.error.cause);
+    logger.debug(str`Request "${path}" failed: ${result.error.cause}`);
   }
   return result;
 });
@@ -121,7 +122,7 @@ function startServer() {
   for (const port of PORT_RANGE) {
     try {
       server.listen(port);
-      log.info(`Remote server started on port ${port}`);
+      logger.info(`Remote server started on port ${port}`);
       ExtensionContext.get().subscriptions.push({
         dispose: () => {
           server.close();
@@ -131,9 +132,9 @@ function startServer() {
     } catch (err) {
       const error = err as NodeJS.ErrnoException;
       if (error.code === "EADDRINUSE") {
-        log.debug(`Port ${port} already in use`);
+        logger.debug(`Port ${port} already in use`);
       } else {
-        log.error(`Error listening on port ${port}: ${error.message}`);
+        logger.error(`Error listening on port ${port}: ${error.message}`);
       }
     }
   }

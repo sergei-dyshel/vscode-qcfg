@@ -85,7 +85,7 @@ async function getTags(
   token?: CancellationToken,
 ): Promise<TagInfo[]> {
   const langConfig = languageConfigs[document.languageId];
-  const log = new Logger({ instance: document.fileName });
+  const logger = new Logger({ instance: document.fileName });
   if (!langConfig) return [];
   const docRoot = getDocumentRoot(document.fileName);
   if (!docRoot) return [];
@@ -106,17 +106,17 @@ async function getTags(
     ],
     { cwd: workspaceFolder.uri.fsPath, maxBuffer: 1 * 1024 * 1024 },
   );
-  log.trace("Started");
+  logger.trace("Started");
   if (token)
     token.onCancellationRequested(() => {
-      log.trace("Cancelled");
+      logger.trace("Cancelled");
       proc.kill();
     });
   const result = await proc.wait();
   if (token?.isCancellationRequested) return [];
   const lines = result.stdout.split("\n");
   const tags = lines.filter((line) => line !== "").map(parseLine);
-  log.trace(`Returned ${lines.length} results`);
+  logger.trace(`Returned ${lines.length} results`);
   return tags;
 }
 

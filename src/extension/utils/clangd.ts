@@ -8,7 +8,7 @@ import type {
 import { TypeHierarchyItem } from "vscode";
 import * as vsclc from "vscode-languageclient";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { handleErrorsAsync } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";
 import { c2pConverter, p2cConverter } from "./langClientConv";
@@ -113,10 +113,10 @@ export class ClangdTypeHierarchyProvider
   ) {
     const cl = this.getClient();
     if (!cl) {
-      log.debug("Clangd not running");
+      logger.debug("Clangd not running");
       return undefined;
     }
-    log.debug("running");
+    logger.debug("running");
     const item = await cl.sendRequest(
       Clangd.TypeHierarchyRequest.type,
       {

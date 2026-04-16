@@ -1,4 +1,4 @@
-import { log, TextLogHandler } from "./logging";
+import { logger, TextLogHandler } from "./logging";
 import * as nodejs from "./nodejs";
 
 export class StreamHandler extends TextLogHandler {
@@ -26,7 +26,7 @@ export class FileHandler extends TextLogHandler {
     if (!this.fd) return;
     nodejs.fs.write(this.fd, formattedMsg + "\n", (error) => {
       if (error) {
-        log.error("Could not write to log file, closing the file");
+        logger.error("Could not write to log file, closing the file");
         nodejs.fs.close(this.fd!, () => {});
         this.fd = undefined;
       }

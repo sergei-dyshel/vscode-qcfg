@@ -6,7 +6,8 @@ import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
 import { Config } from "../../library/config";
 import { globAsync } from "../../library/fileUtils";
 import { fileMatch } from "../../library/glob";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
 import { concatArrays, mapObjectToArray } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
@@ -145,7 +146,7 @@ function handleValidationError(
       : "current context"
     : "multiple folders";
   if (err instanceof ValidationError)
-    log.debug(
+    logger.debug(
       `Error validating task "${label}" for ${contextStr}: ${err.message}`,
     );
   else {
@@ -305,7 +306,7 @@ async function fetchQcfgTasks(options?: FetchOptions): Promise<BaseQcfgTask[]> {
         return await generator.generateAll(currentContext, folderContexts);
       } catch (err: unknown) {
         if (err instanceof ParamsError) {
-          log.warn(
+          logger.warn(
             `Error in parameters for task "${fetchedParams.fetchInfo.label}": ${err.message}`,
           );
           return MAP_UNDEFINED;
@@ -351,7 +352,7 @@ async function fetchVscodeTasksChecked(): Promise<Task[]> {
   try {
     return await vstasks.fetchTasks();
   } catch (err: unknown) {
-    log.error("Error fetching vscode tasks: ", err);
+    logger.error(str`Error fetching vscode tasks: ${err}`);
     return [];
   }
 }

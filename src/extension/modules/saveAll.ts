@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { Uri } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import * as fileUtils from "./fileUtils";
 import { Modules } from "./module";
 
@@ -40,12 +40,11 @@ function onDidSaveTextDocument(document: vscode.TextDocument) {
     uri.scheme === "file" ? Uri.file(fileUtils.realPathSync(uri.fsPath)) : uri;
   const wsFolder = vscode.workspace.getWorkspaceFolder(realUri);
   if (!wsFolder) {
-    log.debug(`Saved file ${realUri} is not in workspace`);
+    logger.debug(`Saved file ${realUri} is not in workspace`);
     return;
   }
-  log.debug(
-    `onDidSaveTextDocument:`,
-    vscode.workspace.asRelativePath(realUri, true),
+  logger.debug(
+    `onDidSaveTextDocument: ${vscode.workspace.asRelativePath(realUri, true)}`,
   );
 
   if (savedFiles.has(wsFolder)) {

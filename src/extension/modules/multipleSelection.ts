@@ -5,7 +5,7 @@ import type {
   TextEditorSelectionChangeEvent,
 } from "vscode";
 import { window } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { str } from "../../library/stringify";
 import { lazyValue } from "../../library/tsUtils";
 import {
@@ -41,7 +41,7 @@ function updateMark(editor: TextEditor, index: number) {
   editor.setDecorations(decorationType(), [range]);
   editor.revealRange(range);
   handleAsyncStd(WhenContext.set(CONTEXT));
-  log.debug(
+  logger.debug(
     str`${editor}: marking selection #${index} out of ${selections.length}, range ${rangeToString(range)}`,
   );
 }

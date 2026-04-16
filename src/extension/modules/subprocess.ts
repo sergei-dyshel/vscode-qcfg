@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { log, Logger, LogLevel } from "../../library/logging";
+import { logger, Logger, LogLevel } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 
 const DEFAULT_LOG_LEVEL = LogLevel.TRACE;
@@ -85,12 +85,15 @@ export class Subprocess {
             options ?? {},
             this.callback.bind(this),
           );
-    this.log = new Logger({
-      parent: log,
+    this.logger = new Logger({
+      parent: logger,
       instance: `pid=${this.process.pid}`,
     });
     const cwd = options?.cwd ?? process.cwd();
-    this.log.log(this.logLevel, `started command "${command}" in cwd "${cwd}"`);
+    this.logger.log(
+      this.logLevel,
+      `started command "${command}" in cwd "${cwd}"`,
+    );
     this.promise = new Promise<ExecResult>((resolve, reject) => {
       this.waitingContext = { resolve, reject };
     });
@@ -106,7 +109,7 @@ export class Subprocess {
   }
 
   kill(signal: NodeJS.Signals = "SIGTERM") {
-    this.log.log(this.logLevel, "killing with {}", signal);
+    this.logger.log(this.logLevel, `killing with ${signal}`);
     this.process.kill(signal);
   }
 
@@ -117,7 +120,7 @@ export class Subprocess {
       const err = error as unknown as { code?: number; signal?: string };
       this.result.code = err.code ?? 0;
       this.result.signal = err.signal ?? "";
-      this.log.log(
+      this.logger.log(
         this.logLevel,
         `finished with code ${this.result.code} signal ${this.result.signal}`,
       );
@@ -127,14 +130,14 @@ export class Subprocess {
         this.waitingContext.reject(this.result);
       }
     } else {
-      this.log.log(this.logLevel, "finished sucessfully");
+      this.logger.log(this.logLevel, "finished sucessfully");
       this.waitingContext.resolve(this.result);
     }
   }
 
   private readonly logLevel: LogLevel;
   private result?: ExecResult;
-  private readonly log: Logger;
+  private readonly logger: Logger;
   private readonly promise: Promise<ExecResult>;
   private waitingContext: {
     resolve: (result: ExecResult) => void;

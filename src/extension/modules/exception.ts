@@ -12,7 +12,7 @@ import {
   NonCriticalError,
   wrapWithCatch,
 } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { replaceAll } from "../../library/stringUtils";
 import type {
   AnyFunction,
@@ -36,17 +36,17 @@ export function stdErrorHandler(
   options?: StdErrorHandlerOptions,
 ): never {
   if (error instanceof NonCriticalError) {
-    log.info(`${prefix}Check failed: ${error.message}`);
+    logger.info(`${prefix}Check failed: ${error.message}`);
     showNotificationMessage(error.message);
   } else {
-    log.error(`${prefix}${String(error)}`);
+    logger.error(`${prefix}${String(error)}`);
     console.error(error);
     if (error instanceof Error) {
       const stack = simplifyErrorStack(error.stack ?? "");
-      log.error(stack);
+      logger.error(stack);
     } else if (typeof error === "object" && "stack" in error) {
       const stack = simplifyErrorStack(String(error.stack ?? ""));
-      log.error(stack);
+      logger.error(stack);
     }
     if (errorMessagesEnabled || options?.alwaysShowMessage) {
       const SHOW_OUTPUT = "Show output panel";

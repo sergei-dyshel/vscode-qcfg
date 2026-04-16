@@ -26,7 +26,7 @@ import {
   workspace,
 } from "vscode";
 import { Config } from "../../library/config";
-import { log, LogLevel } from "../../library/logging";
+import { logger, LogLevel } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { baseName, dirName, stripExt } from "../../library/pathUtils";
 import { concatArrays } from "../../library/tsUtils";
@@ -531,7 +531,7 @@ export class ProcessTask extends BaseQcfgTask {
       return result.stdout;
     } catch (err: unknown) {
       if (err instanceof ExecResult) {
-        log.warn(
+        logger.warn(
           `Task "${this.info.label}" failed with code ${err.code} signal ${err.signal}`,
         );
         return "";
@@ -544,7 +544,7 @@ export class ProcessTask extends BaseQcfgTask {
     if (this.parseFormat) {
       const locations = await this.getLocations();
       if (locations.length === 0)
-        log.warn(`Task "${this.info.label}" returned no locations`);
+        logger.warn(`Task "${this.info.label}" returned no locations`);
       else await peekLocations(locations);
     } else {
       await this.runAndGetOutput();
@@ -585,7 +585,7 @@ export class ProcessMultiTask extends BaseQcfgTask {
     if (this.parseOutput) {
       const locations = await this.getLocations();
       if (locations.length === 0)
-        log.warn(`Task "${this.info.label}" returned no locations`);
+        logger.warn(`Task "${this.info.label}" returned no locations`);
       else await peekLocations(locations);
     } else {
       await Promise.all(this.folderTasks.map(async (task) => task.run()));

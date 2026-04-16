@@ -9,7 +9,7 @@ import type { ExtensionContext, TextEditor } from "vscode";
 import { env, Uri, window } from "vscode";
 import type { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { dirName, isSubPath } from "../../library/pathUtils";
 import { expandTemplate, splitWithRemainder } from "../../library/stringUtils";
@@ -103,7 +103,7 @@ async function dump() {
   const editor = getActiveTextEditor();
   const info = await getInfo(editor);
   const infoStr = JSON.stringify(info, undefined /* replacer */, 4 /* space */);
-  log.info(infoStr);
+  logger.info(infoStr);
   await window.showInformationMessage(infoStr);
 }
 
@@ -151,7 +151,7 @@ async function showWebLinks() {
             const tag = linkCfg.title;
             links.push({ title, url, tag });
           } catch (err: unknown) {
-            log.debug(
+            logger.debug(
               `Error processing config Git web link config entry link ${linkCfg.title}: ${err}`,
             );
           }
@@ -159,7 +159,7 @@ async function showWebLinks() {
         break;
       }
     } catch (err: unknown) {
-      log.debug(`Error processing config Git web link config entry: ${err}`);
+      logger.debug(`Error processing config Git web link config entry: ${err}`);
     }
   }
 
@@ -178,7 +178,7 @@ async function showWebLinks() {
   const selectedLink = await qp.select();
 
   if (!selectedLink) return;
-  log.debug(`Opening Git web link: ${selectedLink.url}`);
+  logger.debug(`Opening Git web link: ${selectedLink.url}`);
   await env.openExternal(Uri.parse(selectedLink.url, true /* strict */));
 }
 

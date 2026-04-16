@@ -2,7 +2,7 @@
 import "./modules/logging";
 
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
-import { log } from "../library/logging";
+import { logger } from "../library/logging";
 import * as nodejs from "../library/nodejs";
 import { str } from "../library/stringify";
 import { TreeSitter } from "../library/treeSitter";
@@ -17,11 +17,11 @@ import {
   ProposedApi,
 } from "@sergei-dyshel/vscode";
 import "./allModules";
-import { logger, setupLogging } from "./logging";
+import { newLogger, setupLogging } from "./logging";
 
 export async function activate(context: VscodeExtensionContext) {
   setupLogging();
-  logger.info("Extension activating");
+  newLogger.info("Extension activating");
 
   setExtensionContext(context);
   ExtensionContext.set(context);
@@ -35,28 +35,26 @@ export async function activate(context: VscodeExtensionContext) {
   await Modules.activateAll(context);
   context.subscriptions.push(...registerAllCommands());
 
-  log.info(str`Activated ${Modules.fileNames()}`);
+  logger.info(str`Activated ${Modules.fileNames()}`);
 
-  log.info("Extension path", context.extensionPath);
+  logger.info(`Extension path ${context.extensionPath}`);
 
-  log.info("Global storage path", context.globalStorageUri.fsPath);
+  logger.info(`Global storage path ${context.globalStorageUri.fsPath}`);
   if (context.storageUri)
-    log.info("Workspace storage path", context.storageUri.fsPath);
+    logger.info(`Workspace storage path ${context.storageUri.fsPath}`);
 
-  log.info(
-    "Extension environment",
-    pick(
-      env,
-      "appHost",
-      "appName",
-      "appRoot",
-      "machineId",
-      "sessionId",
-      "remoteName",
-      "uiKind",
-      "remoteAuthority",
-    ),
+  const envInfo = pick(
+    env,
+    "appHost",
+    "appName",
+    "appRoot",
+    "machineId",
+    "sessionId",
+    "remoteName",
+    "uiKind",
+    "remoteAuthority",
   );
+  logger.info(str`Extension environment ${envInfo}`);
 
   await ExtensionUpdateChecker.register({ allowInDevelopmentMode: false });
 

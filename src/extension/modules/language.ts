@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import type { ExtensionJSON } from "../../library/extensionManifest";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import * as nodejs from "../../library/nodejs";
 import { parseJsonFileSync } from "./json";
 import { Modules } from "./module";
@@ -50,8 +51,8 @@ function fetchLangConfigs() {
     langConfigs["python"].comments.blockComment = undefined;
   }
 
-  log.info("Got language configs for", Object.keys(langConfigs));
-  log.info("Found color theme files for", Object.keys(colorThemeFiles));
+  logger.info(str`Got language configs for ${Object.keys(langConfigs)}`);
+  logger.info(str`Found color theme files for ${Object.keys(colorThemeFiles)}`);
 }
 
 /* TODO: move extension parsing to separate file */

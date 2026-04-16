@@ -90,7 +90,7 @@ export const onSyntaxTreeUpdated: Event<SyntaxTreeUpdatedEvent> = emmiter.event;
 
 class DocumentContext {
   constructor(private readonly document: TextDocument) {
-    this.log = new Logger({
+    this.logger = new Logger({
       instance: nodejs.path.parse(document.fileName).name,
     });
     this.language = TreeSitter.language(document.languageId);
@@ -98,7 +98,7 @@ class DocumentContext {
 
   private tree?: SyntaxTree;
   private readonly timer = new TimeoutTimer();
-  private readonly log: Logger;
+  private readonly logger: Logger;
   private readonly language: TreeSitter.Language;
 
   get isUpToDate() {
@@ -108,7 +108,7 @@ class DocumentContext {
   updateTree() {
     if (this.tree?.version === this.document.version) return;
     if (this.language.isLoading) {
-      this.log.debug("Language is still loading");
+      this.logger.debug("Language is still loading");
       this.scheduleUpdate();
       return;
     }
@@ -119,7 +119,7 @@ class DocumentContext {
       prevTree: this.tree,
     }) as SyntaxTree;
     const end = Date.now();
-    this.log.debug(
+    this.logger.debug(
       `${incremental ? "Incremental" : "Full"} parsing took ${
         (end - start) / 1000
       } seconds (version ${version})`,
@@ -152,7 +152,7 @@ class DocumentContext {
     if (!this.tree) return;
     if (changes.length === 0) return;
     this.applyChanges(changes);
-    this.log.trace(
+    this.logger.trace(
       `Edited tree with ${changes.length} changes, tree version ${this.tree.version}, document version ${this.document.version}`,
     );
     if (scheduleUpdate) this.scheduleUpdate();

@@ -4,8 +4,9 @@ import type {
   IdentifyResult,
   RemoteRouter,
 } from "../extension/modules/remoteServer";
-import { LogLevel, Logger, log } from "./logging";
+import { LogLevel, Logger, logger } from "./logging";
 import * as nodejs from "./nodejs";
+import { str } from "./stringify";
 import { filterNonNull } from "./tsUtils";
 import { isSubPath } from "@sergei-dyshel/node/path";
 import {
@@ -28,35 +29,32 @@ export const PORT_RANGE = [...Array.from({ length: 10 }).keys()].map(
 
 export class RemoteClient {
   readonly trpc: TRPCClient<RemoteRouter>;
-  protected log: Logger;
+  protected logger: Logger;
 
   protected constructor(
     readonly port: number,
     ignoreErrors = false,
   ) {
-    this.log = new Logger({ instance: "port=" + port.toString() });
+    this.logger = new Logger({ instance: "port=" + port.toString() });
     this.trpc = createTRPCClient<RemoteRouter>({
       links: [
         loggerLink({
           logger: (opts) => {
             if (opts.direction === "up") {
-              log.debug(
-                `Sending request "${opts.path}" with input: `,
-                opts.input,
+              logger.debug(
+                str`Sending request "${opts.path}" with input: ${opts.input}`,
               );
             } else {
               if (opts.result instanceof Error) {
-                log.log(
+                logger.log(
                   ignoreErrors && opts.result.message === "fetch failed"
                     ? LogLevel.DEBUG
                     : LogLevel.ERROR,
-                  `request failed "${opts.path}" with error:`,
-                  opts.result.message,
+                  `request failed "${opts.path}" with error: ${opts.result.message}`,
                 );
               } else {
-                log.debug(
-                  `received response for "${opts.path}":`,
-                  opts.result.result.data,
+                logger.debug(
+                  str`received response for "${opts.path}": ${opts.result.result.data}`,
                 );
               }
             }
@@ -91,7 +89,7 @@ export class IdentifiedClient extends RemoteClient {
     const client = new IdentifiedClient(port, ignoreErrors);
     client.info = await client.trpc.identify.query();
     if (client.info.workspaceName)
-      client.log.instance = client.info.workspaceName;
+      client.logger.instance = client.info.workspaceName;
     return client;
   }
 }
@@ -101,9 +99,8 @@ export class IdentifiedClient extends RemoteClient {
  */
 export class MultiClient {
   private constructor(public clients: IdentifiedClient[]) {
-    log.info(
-      "Connected clients: ",
-      nodejs.util.inspect(clients, { breakLength: 1024 }),
+    logger.info(
+      `Connected clients: ${nodejs.util.inspect(clients, { breakLength: 1024 })}`,
     );
   }
 

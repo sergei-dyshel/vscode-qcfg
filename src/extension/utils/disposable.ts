@@ -13,7 +13,7 @@ export class ConditionalResource implements DisposableLike {
   private readonly extListener?: DisposableLike;
   private readonly configListener?: DisposableLike;
   private resource?: DisposableLike;
-  private readonly log: Logger;
+  private readonly logger: Logger;
 
   constructor(
     name: string,
@@ -23,7 +23,7 @@ export class ConditionalResource implements DisposableLike {
       configSection?: ConfigSection;
     },
   ) {
-    this.log = new Logger({ instance: name });
+    this.logger = new Logger({ instance: name });
     if (options.extensionId)
       this.extListener = listenWrapped(extensions.onDidChange, () => {
         this.checkResource();
@@ -66,13 +66,13 @@ export class ConditionalResource implements DisposableLike {
 
     if (this.resource) return;
     this.resource = this.createFunc();
-    this.log.debug("created");
+    this.logger.debug("created");
   }
 
   private disposeResource() {
     if (this.resource) {
       this.resource.dispose();
-      this.log.debug("disposed");
+      this.logger.debug("disposed");
     }
   }
 }

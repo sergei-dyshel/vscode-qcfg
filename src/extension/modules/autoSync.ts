@@ -1,6 +1,6 @@
 import type { ExtensionContext, StatusBarItem } from "vscode";
 import { window } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { setTimeoutPromise } from "../../library/nodeUtils";
 import { getConfiguration } from "../utils/configuration";
@@ -60,7 +60,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   const docPaths = docs.documents.map((doc) =>
     nodejs.path.relative(folder, doc.fileName),
   );
-  log.debug(
+  logger.debug(
     `Auto syncing ${docPaths} in ${docs.folder.name} (under ${folder})`,
   );
 
@@ -68,7 +68,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   const cmd = command.includes("{}")
     ? command.replaceAll("{}", paths)
     : `${command} ${paths}`;
-  log.debug("Running ", cmd);
+  logger.debug(`Running ${cmd}`);
   try {
     setStatusBarErrorBackground(status);
     status.text += " (syncing)";
@@ -89,7 +89,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
     setStatusBar();
   }
   if (getConfiguration().get("qcfg.langClient.remote")) {
-    log.debug("Waiting before sending didSave to clients");
+    logger.debug("Waiting before sending didSave to clients");
     await setTimeoutPromise(500);
     for (const doc of docs.documents) sendDidSaveToLangClients(doc);
   }

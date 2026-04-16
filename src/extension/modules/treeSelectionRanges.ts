@@ -6,7 +6,7 @@ import {
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { languages, SelectionRange } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
 import { handleErrors } from "./exception";
@@ -38,7 +38,7 @@ function computeSelectionRange(
     node = node.parent;
   }
 
-  log.trace(
+  logger.trace(
     `Syntax-based selection range for ${positionToString(position)}: ${ranges}`,
   );
 

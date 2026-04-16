@@ -6,7 +6,7 @@ import {
   configureLogging,
 } from "@sergei-dyshel/node/logging";
 
-export const logger = RootLogger.get();
+export const newLogger = RootLogger.get();
 
 export function setupLogging() {
   configureLogging({

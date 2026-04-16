@@ -6,7 +6,7 @@ import {
 import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { mapNonNull } from "../../library/tsUtils";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
@@ -41,7 +41,7 @@ async function renameReferences(needsConfirmation: boolean) {
       const doc = await workspace.openTextDocument(location.uri);
       word = doc.getText(location.range);
     } catch (err) {
-      log.error(`Failed to open document ${location.uri}: ${err}`);
+      logger.error(`Failed to open document ${location.uri}: ${err}`);
       continue;
     }
     let invalid = false;

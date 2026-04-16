@@ -1,6 +1,6 @@
 import type { ExtensionContext } from "vscode";
 import { commands } from "vscode";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { process } from "../../library/nodejs";
 import { MessageDialog } from "../utils/messageDialog";
 import { handleAsyncStd } from "./exception";
@@ -19,7 +19,7 @@ async function run() {
 
 function activate(_: ExtensionContext) {
   if (process.env["QCFG_ROOT"]) {
-    log.info("QCFG_ROOT = ", process.env["QCFG_ROOT"]);
+    logger.info(`QCFG_ROOT = ${process.env["QCFG_ROOT"]}`);
   } else {
     handleAsyncStd(run());
   }

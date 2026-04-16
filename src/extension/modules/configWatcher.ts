@@ -8,7 +8,8 @@ import type {
 } from "vscode";
 import { Uri, workspace } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import { DefaultMap } from "../../library/tsUtils";
 import type {
   ConfigSection,
@@ -85,7 +86,7 @@ export class ConfigurationWatcher<S extends ConfigSection> {
       for (const section of watcher.sections) {
         if (event.affectsConfiguration(section)) {
           if (!watcher.options?.noLogChange)
-            log.info(`${section}: value changed`);
+            logger.info(`${section}: value changed`);
           affects = true;
         }
       }
@@ -144,9 +145,9 @@ export class ConfigSectionWatcher<
         this.oldValue = this.value;
         this.value = config.get(section);
         if (this.initialized) {
-          log.info(`${section}: value changed to`, this.value);
+          logger.info(str`${section}: value changed to ${this.value}`);
         } else {
-          log.info(`${section}: initial value is`, this.value);
+          logger.info(str`${section}: initial value is ${this.value}`);
         }
         if (callback) return callback();
       },

@@ -25,7 +25,7 @@ import {
 import { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { fileExists } from "../../library/fileUtils";
-import { log, Logger } from "../../library/logging";
+import { logger, Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import {
   buildAbbrevPattern,
@@ -66,22 +66,22 @@ async function findGtagsDir(dir: string) {
 async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   const gtagsDir = await findGtagsDir(docs.folder.uri.fsPath);
   if (!gtagsDir) {
-    log.debug(`No GTAGS in ${docs.folder.name}`);
+    logger.debug(`No GTAGS in ${docs.folder.name}`);
     return;
   }
-  log.debug(`Found GTAGS in ${gtagsDir}`);
+  logger.debug(`Found GTAGS in ${gtagsDir}`);
 
   const docPaths = docs.documents.map((doc) =>
     nodejs.path.relative(gtagsDir, doc.uri.fsPath),
   );
   const docPathsStr = shellQuote.quote(docPaths);
 
-  log.debug(`Gtags on ${docPathsStr} in "${docs.folder.name}"`);
+  logger.debug(`Gtags on ${docPathsStr} in "${docs.folder.name}"`);
   const cmd = "gtags-update.sh " + docPathsStr;
   try {
     await subprocess.executeSubprocess(cmd, { cwd: gtagsDir });
   } catch (err: unknown) {
-    log.error(`gtags update failed: ${err}`);
+    logger.error(`gtags update failed: ${err}`);
   }
 }
 
@@ -107,7 +107,7 @@ async function updateDB() {
   }
 }
 
-const rootLogger = log;
+const rootLogger = logger;
 
 namespace WorkspaceGtags {
   const LIMIT = 1000;

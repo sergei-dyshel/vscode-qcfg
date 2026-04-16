@@ -1,6 +1,5 @@
 import { enumUtil } from "@sergei-dyshel/typescript/enum";
 import { getCallsite } from "./sourceMap";
-import { formatMessage } from "./stringify";
 import { filterNonNull } from "./tsUtils";
 
 export enum LogLevel {
@@ -9,7 +8,6 @@ export enum LogLevel {
   INFO = 3,
   WARNING = 4,
   ERROR = 5,
-  FATAL = 6,
 }
 
 type LogLevelName = keyof typeof LogLevel;
@@ -77,42 +75,33 @@ export class Logger {
     }
   }
 
-  log(level: LogLevel, ...args: unknown[]) {
-    this.logImpl(level, 3, formatMessage(args));
+  log(level: LogLevel, message: string) {
+    this.logImpl(level, 3, message);
   }
 
-  trace(...args: unknown[]) {
-    this.logInternal(LogLevel.TRACE, args);
+  trace(message: string) {
+    this.logImpl(LogLevel.TRACE, 3, message);
   }
 
-  debug(...args: unknown[]) {
-    this.logInternal(LogLevel.DEBUG, args);
+  debug(message: string) {
+    this.logImpl(LogLevel.DEBUG, 3, message);
   }
 
-  info(...args: unknown[]) {
-    this.logInternal(LogLevel.INFO, args);
+  info(message: string) {
+    this.logImpl(LogLevel.INFO, 3, message);
   }
 
-  warn(...args: unknown[]) {
-    this.logInternal(LogLevel.WARNING, args);
+  warn(message: string) {
+    this.logImpl(LogLevel.WARNING, 3, message);
   }
 
-  error(...args: unknown[]) {
-    this.logInternal(LogLevel.ERROR, args);
-  }
-
-  fatal(...args: unknown[]): never {
-    // eslint-disable-next-line @typescript-eslint/no-confusing-void-expression
-    return this.logInternal(LogLevel.FATAL, args) as never;
+  error(message: string) {
+    this.logImpl(LogLevel.ERROR, 3, message);
   }
 
   // private
 
   private readonly name?: string;
-
-  private logInternal(level: LogLevel, args: unknown[]) {
-    this.logImpl(level, 4, formatMessage(args));
-  }
 
   private logImpl(logLevel: LogLevel, callDepth: number, message: string) {
     const record: LogRecord = {
@@ -124,16 +113,13 @@ export class Logger {
       ...getCallsite(callDepth),
     };
     for (const handler of handlers) handler.handle(record);
-    if (logLevel === LogLevel.FATAL) {
-      throw new Error(this.name ? `[${this.name}] ${message}` : message);
-    }
   }
 }
 
 /**
  * Root logger, can be used whenever name, instance are not overriden
  */
-export const log = new Logger();
+export const logger = new Logger();
 
 /**
  * On returning `true` log message should be appended, on `false` - dropped.

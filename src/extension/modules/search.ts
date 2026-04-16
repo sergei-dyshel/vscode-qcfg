@@ -29,7 +29,7 @@ import {
   workspace,
 } from "vscode";
 import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import { abbrevMatch } from "../../library/stringUtils";
 import { UserCommands } from "../../library/userCommands";
 import { getConfiguration } from "../utils/configuration";
@@ -112,7 +112,7 @@ export async function searchInFiles(
   options: FindTextInFilesOptions2 = {},
 ) {
   const locations: Location[] = [];
-  log.debug(`Searching for "${query.pattern}"`);
+  logger.debug(`Searching for "${query.pattern}"`);
   lastSearchInFilesArgs = [query, options];
   const result = workspace.findTextInFiles2(query, options);
   const matches = (await Array.fromAsync(result.results)).filter(

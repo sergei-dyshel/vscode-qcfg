@@ -13,7 +13,8 @@ import { env, FileType, Uri, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { mkdir, readFile, writeFile } from "../../library/filesystemNodejs";
 import type { JsonTypes } from "../../library/json";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import * as nodejs from "../../library/nodejs";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
@@ -72,7 +73,7 @@ async function backupPersistentState(scope: PersistentScope) {
   const backup = JSON.stringify(getBackupJson(scope), undefined, 4);
   await writeFile(filename, backup);
 
-  log.debug(`Backed up ${scope} persistent state to ${filename}`);
+  logger.debug(`Backed up ${scope} persistent state to ${filename}`);
 
   // get list of all files in backup dir
   const directory = await workspace.fs.readDirectory(Uri.file(backupDir));
@@ -98,7 +99,7 @@ async function backupPersistentState(scope: PersistentScope) {
     await mapAsync(filesToDelete, async (path) =>
       workspace.fs.delete(Uri.file(nodejs.path.join(backupDir, path))),
     );
-    log.debug("Deleted old backups", filesToDelete);
+    logger.debug(str`Deleted old backups ${filesToDelete}`);
   }
 }
 
@@ -126,7 +127,7 @@ async function restorePersistentState(scope: PersistentScope) {
 
   const memento = getMemento(scope);
   for (const key of keys) await memento.update(key, data[key]);
-  log.info("Restored persistent keys", keys);
+  logger.info(str`Restored persistent keys ${keys}`);
 }
 
 async function openStorageDirectory(scope: PersistentScope) {

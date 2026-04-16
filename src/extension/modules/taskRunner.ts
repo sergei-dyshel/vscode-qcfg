@@ -12,7 +12,8 @@ import type {
 } from "vscode";
 import { tasks, TaskScope, window } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { log, Logger } from "../../library/logging";
+import { logger, Logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import { MessageDialog } from "../utils/messageDialog";
 import { executeCommandHandled, listenWrapped } from "./exception";
 import { Modules } from "./module";
@@ -79,9 +80,9 @@ export class TaskRun {
 
   constructor(public task: Task) {
     this.state = State.INITIALIZED;
-    this.log = new Logger({
+    this.logger = new Logger({
       name: "taskRun",
-      parent: log,
+      parent: logger,
       instance: task.name,
     });
     this.desc = new TaskDescriptor(task);
@@ -118,16 +119,16 @@ export class TaskRun {
     }
     allRuns.setValue(this.desc, this);
     this.state = State.EXECUTED;
-    this.log.debug("Executing");
+    this.logger.debug("Executing");
     try {
       this.execution = await tasks.executeTask(this.task);
     } catch (err: unknown) {
-      this.log.debug("executeTask failed: ", err);
+      this.logger.debug(str`executeTask failed: ${err}`);
       allRuns.remove(this.desc);
       return;
     }
     this.state = State.RUNNING;
-    this.log.debug("Started");
+    this.logger.debug("Started");
   }
 
   async wait(): Promise<void> {
@@ -149,7 +150,7 @@ export class TaskRun {
       this.state === State.RUNNING || this.state === State.PROCESS_STARTED,
       `Can not cancel task in state ${State[this.state]}`,
     );
-    this.log.info("Cancelled");
+    this.logger.info("Cancelled");
     this.cancelled = true;
     this.execution!.terminate();
     try {
@@ -183,7 +184,7 @@ export class TaskRun {
     self.state = State.PROCESS_ENDED;
     if (self.statusCmdDisposable) self.statusCmdDisposable.dispose();
     if (self.status) self.status.dispose();
-    self.log.info(`Process ended with exitCode ${self.exitCode}`);
+    self.logger.info(`Process ended with exitCode ${self.exitCode}`);
   }
 
   private static async onDidStartTaskProcess(event: TaskProcessStartEvent) {
@@ -191,7 +192,7 @@ export class TaskRun {
     if (!self) return;
     self.pid = event.processId;
     self.state = State.PROCESS_STARTED;
-    self.log.info(`Process started with pid ${self.pid}`);
+    self.logger.info(`Process started with pid ${self.pid}`);
     self.terminal = await findTerminalByPid(self.pid);
     if (!self.task.isBackground) {
       self.status = window.createStatusBarItem();
@@ -221,17 +222,17 @@ export class TaskRun {
     self.state = State.DONE;
     if (self.waitingContext) {
       if (self.cancelled) {
-        self.log.debug("Ended (cancelled)");
+        self.logger.debug("Ended (cancelled)");
         self.waitingContext.reject(new TaskCancelledError(self.task.name));
       } else {
-        self.log.debug("Ended");
+        self.logger.debug("Ended");
         self.waitingContext.resolve();
       }
     }
     allRuns.remove(self.desc);
   }
 
-  private readonly log: Logger;
+  private readonly logger: Logger;
   // REFACTOR: use PromiseContext
   private waitingPromise?: Promise<void>;
   private waitingContext?: {

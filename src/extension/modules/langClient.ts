@@ -10,7 +10,8 @@ import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { commands, extensions, languages, Location, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { log, Logger } from "../../library/logging";
+import { logger, Logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import * as nodejs from "../../library/nodejs";
 import { diffArrays } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
@@ -58,16 +59,16 @@ interface LanguageClientAPI {
 }
 
 abstract class LanguageClientWrapper {
-  private readonly log: Logger;
+  private readonly logger: Logger;
 
   constructor(
     public name: string,
     readonly extentsionId: string,
   ) {
-    this.log = new Logger({
+    this.logger = new Logger({
       name: "LanguageClient",
       instance: name,
-      parent: log,
+      parent: logger,
     });
   }
 
@@ -110,7 +111,7 @@ abstract class LanguageClientWrapper {
       client.DidSaveTextDocumentNotification.method,
       params,
     );
-    this.log.debug("Sent didSave", document);
+    this.logger.debug(str`Sent didSave ${document}`);
   }
 
   async getReferences(
@@ -176,12 +177,12 @@ abstract class LanguageClientWrapper {
 
   async restart() {
     if (this.isExtensionActive) return this.runRestartCmd();
-    this.log.info("Extension not active");
+    this.logger.info("Extension not active");
   }
 
   async refresh() {
     if (this.isClientRunning) return this.runRefreshCmd();
-    this.log.info("Language client not running");
+    this.logger.info("Language client not running");
   }
 
   async refreshOrRestart() {
@@ -341,7 +342,7 @@ async function compareOnType(
     groups.push([`${name} only in ${ALL_CLIENTS[0].name}`, only0]);
     // log.info(`${name} only in ${ALL_CLIENTS[0].name}:`);
     // for (const loc of only0)
-    //   log.info(
+    //   logger.info(
     //     `${loc.uri.fsPath}:${loc.range.start.line + 1}:${
     //       loc.range.start.character + 1
     //     }-${loc.range.end.line}:${loc.range.end.character + 1}`,
@@ -350,9 +351,9 @@ async function compareOnType(
 
   if (only1.length > 0) {
     groups.push([`${name} only in ${ALL_CLIENTS[1].name}`, only1]);
-    /*     log.info(`${name} only in ${ALL_CLIENTS[1].name}:`);
+    /*     logger.info(`${name} only in ${ALL_CLIENTS[1].name}:`);
     for (const loc of only1)
-      log.info(
+      logger.info(
         `${loc.uri.fsPath}:${loc.range.start.line + 1}:${
           loc.range.start.character + 1
         }-${loc.range.end.line + 1}:${loc.range.end.character + 1}`,
@@ -392,7 +393,7 @@ async function compareLangClients() {
 async function clangdShowAST() {
   const edit = getActiveTextEditor();
   const ast = await clangdWrapper.getAST(edit.document.uri, edit.selection);
-  log.info(
+  logger.info(
     JSON.stringify(
       ast,
       ["arcana", "kind", "role", "detail", "children"],

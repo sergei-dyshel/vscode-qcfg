@@ -16,7 +16,7 @@ import {
   workspace,
 } from "vscode";
 import {
-  log,
+  logger,
   LogLevel,
   LogLevels,
   registerLogHandler,
@@ -118,7 +118,7 @@ async function promptForLevel(handler: TextLogHandler) {
   const level = await selectLevel();
   if (level !== undefined) {
     handler.level = level;
-    log.info(
+    logger.info(
       `Set handler "${handler.name}" log level to ${LogLevels.toString(level)}`,
     );
   }
@@ -181,13 +181,13 @@ function activate(context: ExtensionContext) {
   );
 
   const mode = extensionDebug() ? "DEBUG" : "PRODUCTION";
-  log.info(`${mode} mode`);
-  log.info(
+  logger.info(`${mode} mode`);
+  logger.info(
     `Logging to output panel on ${LogLevels.toString(
       outputHandler.level,
     )} level`,
   );
-  log.info("Logging to file", fileHandler.fileName);
+  logger.info(`Logging to file ${fileHandler.fileName}`);
 }
 
 Modules.register(activate);

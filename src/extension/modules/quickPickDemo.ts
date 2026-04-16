@@ -7,6 +7,7 @@ import {
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
 import { Logger } from "../../library/logging";
+import { str } from "../../library/stringify";
 import {
   registerAsyncCommandWrapped,
   registerSyncCommandWrapped,
@@ -14,18 +15,18 @@ import {
 import { showLog } from "./logging";
 import { Modules } from "./module";
 
-const log = new Logger({ name: "quickPickDemo" });
+const logger = new Logger({ name: "quickPickDemo" });
 
 async function demoOrigShowQuickPick() {
   showLog();
   const selected = await window.showQuickPick(["one", "two", "three"], {
     // canPickMany: true,
     onDidSelectItem: (item: string) => {
-      log.debug(`onDidSelect ${item}`);
+      logger.debug(`onDidSelect ${item}`);
     },
   });
-  if (selected) log.debug(`Selected ${selected}`);
-  else log.debug("cancelled");
+  if (selected) logger.debug(`Selected ${selected}`);
+  else logger.debug("cancelled");
 }
 
 async function demoPersistentStringQuickPick() {
@@ -36,7 +37,7 @@ async function demoPersistentStringQuickPick() {
     "four",
   ]);
   const selected = await qp.select();
-  log.debug("selected", selected);
+  logger.debug(`selected ${selected}`);
 }
 
 function demoOrigQuickPick() {
@@ -55,23 +56,18 @@ function demoOrigQuickPick() {
   qp.enabled = false;
   // qp.canSelectMany = true;
   qp.onDidChangeActive((active) => {
-    log.debug("active", active);
+    logger.debug(str`active ${active}`);
   });
   qp.onDidChangeSelection((selection) => {
-    log.debug("selection", selection);
+    logger.debug(str`selection ${selection}`);
   });
   qp.onDidAccept(() => {
-    log.debug(
-      "accepted active:",
-      qp.activeItems,
-      "selected:",
-      qp.selectedItems,
-      "value:",
-      qp.value,
+    logger.debug(
+      str`accepted active: ${qp.activeItems} selected: ${qp.selectedItems} value: ${qp.value}`,
     );
   });
   qp.onDidHide(() => {
-    log.debug("hidden");
+    logger.debug("hidden");
   });
   qp.show();
 }
@@ -88,21 +84,21 @@ async function demoGenericQuickPick() {
   qp.selectedItem = "two";
   qp.activeItem = "two";
   qp.onDidActivateItem = (val) => {
-    log.debug("activated", val);
+    logger.debug(`activated ${val}`);
   };
   const selected = await qp.select();
   if (selected) {
-    log.debug("selected", selected);
+    logger.debug(`selected ${selected}`);
   } else {
-    log.debug("cancelled");
+    logger.debug("cancelled");
   }
 }
 
 async function demoStringHistory() {
   const qp = new PersistentInputHistoryQuickPick("demoStringHistory");
   const selected = await qp.select();
-  if (selected) log.debug("selected", selected);
-  else log.debug("cancelled");
+  if (selected) logger.debug(`selected ${selected}`);
+  else logger.debug("cancelled");
 }
 
 function activate(context: ExtensionContext) {

@@ -2,7 +2,7 @@ import { StringQuickPick } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { log } from "../../library/logging";
+import { logger } from "../../library/logging";
 import {
   handleAsyncStd,
   listenAsyncWrapped,
@@ -85,7 +85,7 @@ async function onConfigurationChanged() {
   const settingsTheme = getSettingsTheme();
   const persistedTheme = getPersistedTheme();
   if (persistedTheme === settingsTheme) return;
-  log.warn(
+  logger.warn(
     `Workspace theme changed to "${settingsTheme}", reverting to persisted "${persistedTheme}"`,
   );
   await setSettingsTheme(persistedTheme);
