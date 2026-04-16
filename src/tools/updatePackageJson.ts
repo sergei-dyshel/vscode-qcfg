@@ -1,7 +1,7 @@
 import { defaultCompare } from "@sergei-dyshel/typescript/array";
+import { JsoncEditor } from "@sergei-dyshel/typescript";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import { globSync } from "../library/fileUtils";
-import { JsoncEditor } from "../library/json";
 import * as nodejs from "../library/nodejs";
 import { generateCommands } from "./generateCommands";
 import { generateConfig } from "./generateConfig";

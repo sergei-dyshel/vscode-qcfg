@@ -12,7 +12,6 @@ import type { ExtensionContext } from "vscode";
 import { env, FileType, Uri, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { mkdir, readFile, writeFile } from "../../library/filesystemNodejs";
-import type { JsonTypes } from "../../library/json";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
@@ -51,7 +50,7 @@ async function browsePersistentState(scope: PersistentScope) {
 
 function getBackupJson(scope: PersistentScope) {
   const memento = getMemento(scope);
-  const json: Record<string, JsonTypes.Any> = {};
+  const json: Record<string, unknown> = {};
   for (const key of memento.keys()) json[key] = memento.get(key)!;
   return json;
 }
@@ -114,7 +113,7 @@ async function restorePersistentState(scope: PersistentScope) {
 
   const backupFile = selected[0].fsPath;
   const fileData = await readFile(backupFile);
-  const data = JSON.parse(fileData.toString()) as Record<string, JsonTypes.Any>;
+  const data = JSON.parse(fileData.toString()) as Record<string, unknown>;
 
   const qp = new PersistentStringQuickPick(
     "persistent.restoreBackup." + scope,
