@@ -1,7 +1,7 @@
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "./logging";
 import * as nodejs from "./nodejs";
-import type { AnyFunction } from "./templateTypes";
+import type { AnyFunction } from "@sergei-dyshel/typescript/types";
 
 const histograms: Record<string, nodejs.perf_hooks.RecordableHistogram> = {};
 

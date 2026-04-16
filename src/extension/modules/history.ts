@@ -13,7 +13,7 @@ import type {
 import { commands, window, workspace } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
-import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
+import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { DefaultMap, propagateUndefined } from "../../library/tsUtils";
 import { getBesideViewColumn } from "../utils/window";
 import { listenWrapped, registerAsyncCommandWrapped } from "./exception";
@@ -66,8 +66,8 @@ export async function updateHistory<T>(
  */
 export function wrapWithHistoryUpdate<T extends AsyncFunction>(
   func: T,
-): (...funcArgs: Parameters<T>) => Promise<PromiseType<ReturnType<T>>> {
-  return async (...args: Parameters<T>): Promise<PromiseType<ReturnType<T>>> =>
+): (...funcArgs: Parameters<T>) => Promise<Awaited<ReturnType<T>>> {
+  return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> =>
     updateHistory(func(...args));
 }
 

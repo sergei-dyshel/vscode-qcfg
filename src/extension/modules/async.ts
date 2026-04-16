@@ -2,7 +2,7 @@ import { Iterator } from "@sergei-dyshel/typescript";
 import type { ExtensionContext } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
-import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
+import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { concatArrays, zipArrays } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
 import { Modules } from "./module";
@@ -230,7 +230,7 @@ export function asyncRetry<T extends AsyncFunction>(
   func: T,
   maxRetries: number,
 ) {
-  return async (...args: Parameters<T>): Promise<PromiseType<ReturnType<T>>> =>
+  return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> =>
     func(...args).catch((err: unknown) => {
       if (maxRetries === 0) return err;
       return asyncRetry(func, maxRetries - 1)(...args);

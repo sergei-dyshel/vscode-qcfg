@@ -18,7 +18,7 @@ import type {
   AnyFunction,
   AsyncFunction,
   VoidFunction,
-} from "../../library/templateTypes";
+} from "@sergei-dyshel/typescript/types";
 import { extensionContext } from "../utils/extensionContext";
 import { Modules } from "./module";
 import { showNotificationMessage } from "./notificationMessage";

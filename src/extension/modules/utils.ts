@@ -1,7 +1,7 @@
 import { getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type { Range, TextEditor, WorkspaceFolder } from "vscode";
 import { commands, Location, window } from "vscode";
-import type { VoidFunction } from "../../library/templateTypes";
+import type { VoidFunction } from "@sergei-dyshel/typescript/types";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 import { registerSyncCommandWrapped } from "./exception";
 
