@@ -1,7 +1,7 @@
 /* eslint-disable unicorn/escape-case */
 /* eslint-disable unicorn/no-hex-escape */
 
-import type { ExtensionJSON } from "../library/extensionManifest";
+import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 
 export function generateMacTermBindings() {
   const mapping = {
@@ -18,7 +18,7 @@ export function generateMacTermBindings() {
     "alt+f": "\x1bf",
   };
 
-  const keybindings: ExtensionJSON.KeyBinding[] = [];
+  const keybindings: ExtensionPackageJson.KeyBinding[] = [];
 
   for (const [key, code] of Object.entries(mapping)) {
     keybindings.push({
@@ -29,7 +29,7 @@ export function generateMacTermBindings() {
     });
   }
 
-  const json: ExtensionJSON.Manifest = {
+  const json: ExtensionPackageJson.Manifest = {
     contributes: { keybindings },
   };
 

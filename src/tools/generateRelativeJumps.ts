@@ -1,16 +1,16 @@
-import type { ExtensionJSON } from "../library/extensionManifest";
+import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 
 const START_LINE = 5;
 const END_LINE = START_LINE * 10;
 
 export function generateRelativeJumps() {
-  const keybindings: ExtensionJSON.KeyBinding[] = [];
+  const keybindings: ExtensionPackageJson.KeyBinding[] = [];
 
   function createKey(
     num: number,
     mod: "ctrl" | "alt",
     macMod: "cmd" | "alt",
-  ): ExtensionJSON.Key[] {
+  ): ExtensionPackageJson.Key[] {
     if (num < 10) {
       return [{ key: `${mod}+${num}`, mac: `${macMod}+${num}` }];
     }
@@ -43,7 +43,7 @@ export function generateRelativeJumps() {
       });
   }
 
-  const json: ExtensionJSON.Manifest = {
+  const json: ExtensionPackageJson.Manifest = {
     contributes: { keybindings },
   };
 

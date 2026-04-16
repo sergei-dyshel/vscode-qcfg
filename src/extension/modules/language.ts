@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import type { ExtensionJSON } from "../../library/extensionManifest";
+import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
@@ -20,7 +20,7 @@ export function availableLanguageConfigs(): string[] {
 
 function fetchLangConfigs() {
   for (const ext of vscode.extensions.all) {
-    const json = ext.packageJSON as ExtensionJSON.Manifest;
+    const json = ext.packageJSON as ExtensionPackageJson.Manifest;
     // All vscode default extensions ids starts with "vscode."
     if (!json.contributes) continue;
     for (const themeData of json.contributes.themes ?? []) {

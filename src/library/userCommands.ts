@@ -1,5 +1,5 @@
 import { omit } from "@sergei-dyshel/typescript/object";
-import type { ExtensionJSON } from "./extensionManifest";
+import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 
 export namespace UserCommands {
   export type Keybinding =
@@ -26,8 +26,8 @@ export namespace UserCommands {
 
   export const all: Command[] = [];
 
-  export function generateJson(): ExtensionJSON.Manifest {
-    const json: ExtensionJSON.Manifest = {
+  export function generateJson(): ExtensionPackageJson.Manifest {
+    const json: ExtensionPackageJson.Manifest = {
       contributes: { commands: [], keybindings: [] },
     };
 
