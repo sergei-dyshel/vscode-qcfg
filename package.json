@@ -602,10 +602,6 @@
         "title": "Format selected files"
       },
       {
-        "title": "qcfg: Find definitions using gtags/ctags",
-        "command": "qcfg.search.GtagsCtagsDefinition"
-      },
-      {
         "category": "qcfg",
         "command": "qcfg.search.declarations",
         "title": "Search declarations"
@@ -614,6 +610,10 @@
         "category": "qcfg",
         "command": "qcfg.search.definitions",
         "title": "Search definitions"
+      },
+      {
+        "title": "qcfg: Find definitions using gtags/ctags",
+        "command": "qcfg.search.GtagsCtagsDefinition"
       },
       {
         "category": "qcfg",
@@ -2047,13 +2047,13 @@
         "command": "qcfg.runCommand"
       },
       {
-        "key": "alt+d",
-        "command": "qcfg.search.GtagsCtagsDefinition"
-      },
-      {
         "key": "cmd+d",
         "command": "qcfg.search.definitions",
         "when": "editorHasDefinitionProvider && editorTextFocus"
+      },
+      {
+        "key": "alt+d",
+        "command": "qcfg.search.GtagsCtagsDefinition"
       },
       {
         "key": "cmd+r",
