@@ -13,7 +13,7 @@ import {
 import { type ExtensionContext, type Location, type Uri } from "vscode";
 import { check, checkNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
-import { stringify as str } from "../../library/stringify";
+import { str } from "../../library/stringify";
 import { workspaceResolveSymlink } from "../utils/workspace";
 import { mapAsync } from "./async";
 import {
@@ -85,7 +85,7 @@ async function setLastLocations(locations: Location[]) {
       newLocs.push(await LiveLocation.fromLocation(loc));
       filteredLocs.push(loc);
     } catch (err) {
-      log.error(`Failed to create live location from ${str(loc)}: ${err}`);
+      log.error(str`Failed to create live location from ${loc}: ${err}`);
     }
   });
   lastLocations.set(newLocs);

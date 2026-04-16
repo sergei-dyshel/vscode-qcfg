@@ -24,7 +24,7 @@ import {
 } from "../../library/logging";
 import { FileHandler } from "../../library/loggingHandlers";
 import * as nodejs from "../../library/nodejs";
-import { registerStringifier, stringify as str } from "../../library/stringify";
+import { registerStringifier, str } from "../../library/stringify";
 import type { SyntaxNode, TreeSitter } from "../../library/treeSitter";
 import { extensionDebug } from "../utils/extensionContext";
 import {
@@ -69,7 +69,7 @@ function stringifyVscode(x: object): string | undefined {
     return stringifyTextEditor(x as TextEditor);
   }
   if (x instanceof Location) {
-    return `<${str(x.uri)}${str(x.range)}>`;
+    return str`<${x.uri}${x.range}>`;
   }
   if (x instanceof Position) {
     return `(${x.line},${x.character})`;
@@ -78,18 +78,16 @@ function stringifyVscode(x: object): string | undefined {
     const sel = x;
     if (sel.anchor.isEqual(sel.active)) return stringifyVscode(sel.anchor);
     if (sel.anchor.isBefore(sel.active))
-      return `${str(sel.anchor)}->${str(sel.active)}`;
-    return `${str(sel.active)}<-${str(sel.anchor)}`;
+      return str`${sel.anchor}->${sel.active}`;
+    return str`${sel.active}<-${sel.anchor}`;
   }
   if (x instanceof Range) {
     if (x.start.isEqual(x.end)) return stringifyVscode(x.start);
-    return `[${str(x.start)}..${str(x.end)}]`;
+    return str`[${x.start}..${x.end}]`;
   }
   if ("range" in x && "rangeOffset" in x && "rangeLength" in x && "text" in x) {
     const event = x as TextDocumentContentChangeEvent;
-    return `${str(event.range)},${event.rangeOffset},${
-      event.rangeLength
-    }:${JSON.stringify(event.text)}`;
+    return str`${event.range},${event.rangeOffset},${event.rangeLength}:${JSON.stringify(event.text)}`;
   }
   if ("row" in x && "column" in x) {
     // treeSitter.Point
@@ -99,7 +97,7 @@ function stringifyVscode(x: object): string | undefined {
   if ("type" in x && "startPosition" in x && "endPosition" in x) {
     // treeSitter.SyntaxNode
     const node = x as SyntaxNode;
-    return `<${node.type} ${str(nodeRange(node))}>`;
+    return str`<${node.type} ${nodeRange(node)}>`;
   }
   return undefined;
 }

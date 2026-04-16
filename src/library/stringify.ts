@@ -12,6 +12,17 @@ export function registerStringifier(str: Stringifier) {
   stringifiers.push(str);
 }
 
+export function str(
+  strings: TemplateStringsArray,
+  ...values: unknown[]
+): string {
+  let result = strings[0];
+  for (const [i, value] of values.entries()) {
+    result += stringify(value) + strings[i + 1];
+  }
+  return result;
+}
+
 /* Private */
 
 // eslint-disable-next-line @typescript-eslint/ban-types

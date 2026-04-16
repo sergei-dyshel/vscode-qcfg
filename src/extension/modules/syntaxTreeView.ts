@@ -8,7 +8,7 @@ import type {
 } from "vscode";
 import { window } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { stringify as str } from "../../library/stringify";
+import { stringify } from "../../library/stringify";
 import { ellipsize } from "../../library/stringUtils";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
 import {
@@ -181,11 +181,11 @@ class SyntaxTreeViewNode extends StaticTreeNode {
     const document = editor.document;
     const range = nodeRange(this.syntaxNode);
     const obj = {
-      document: str(document),
+      document: stringify(document),
       type: this.syntaxNode.type,
-      range: str(range),
+      range: stringify(range),
     };
-    return str(obj);
+    return stringify(obj);
   }
 
   override get children(): SyntaxTreeViewNode[] {

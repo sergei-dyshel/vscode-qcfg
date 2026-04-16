@@ -4,7 +4,7 @@ import "./modules/logging";
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
 import { log } from "../library/logging";
 import * as nodejs from "../library/nodejs";
-import { stringify as str } from "../library/stringify";
+import { str } from "../library/stringify";
 import { TreeSitter } from "../library/treeSitter";
 import { Modules } from "./modules/module";
 import { registerAllCommands } from "./utils/commands";
@@ -35,7 +35,7 @@ export async function activate(context: VscodeExtensionContext) {
   await Modules.activateAll(context);
   context.subscriptions.push(...registerAllCommands());
 
-  log.info(`Activated ${str(Modules.fileNames())}`);
+  log.info(str`Activated ${Modules.fileNames()}`);
 
   log.info("Extension path", context.extensionPath);
 

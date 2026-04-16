@@ -6,7 +6,7 @@ import type {
 } from "vscode";
 import { window } from "vscode";
 import { log } from "../../library/logging";
-import { stringify } from "../../library/stringify";
+import { str } from "../../library/stringify";
 import { lazyValue } from "../../library/tsUtils";
 import {
   handleAsyncStd,
@@ -42,7 +42,7 @@ function updateMark(editor: TextEditor, index: number) {
   editor.revealRange(range);
   handleAsyncStd(WhenContext.set(CONTEXT));
   log.debug(
-    `${stringify(editor)}: marking selection #${index} out of ${selections.length}, range ${rangeToString(range)}`,
+    str`${editor}: marking selection #${index} out of ${selections.length}, range ${rangeToString(range)}`,
   );
 }
 

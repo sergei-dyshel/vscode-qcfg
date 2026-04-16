@@ -6,7 +6,7 @@ import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
 import { assert, asInstanceOf } from "@sergei-dyshel/typescript/error";
 import * as nodejs from "../../library/nodejs";
-import { stringify as str } from "../../library/stringify";
+import { stringify } from "../../library/stringify";
 import { documentRangePreview } from "../utils/document";
 import { mapSomeAsyncAndZip } from "./async";
 import { handleAsyncStd } from "./exception";
@@ -301,7 +301,7 @@ class LocationNode extends StaticTreeNode {
       this.remove();
     }, true /* mergeOnReplace */);
     this.allowRemoval();
-    if (options.setId) this.treeItem.id = str(loc);
+    if (options.setId) this.treeItem.id = stringify(loc);
   }
 
   async show() {
