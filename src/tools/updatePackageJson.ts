@@ -1,4 +1,4 @@
-import { defaultCompare } from "../library/compare";
+import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import type { ExtensionJSON } from "../library/extensionManifest";
 import { globSync } from "../library/fileUtils";
 import { JsoncEditor } from "../library/json";
