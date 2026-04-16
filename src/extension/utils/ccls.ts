@@ -16,7 +16,7 @@ import {
 } from "vscode";
 import type { TextDocumentPositionParams } from "vscode-languageclient";
 import * as client from "vscode-languageclient";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { handleErrorsAsync, stdErrorHandler } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";

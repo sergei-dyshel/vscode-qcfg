@@ -28,7 +28,7 @@ import {
   TextSearchMatch2,
   workspace,
 } from "vscode";
-import { assertNotNull, checkNotNull } from "../../library/exception";
+import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { abbrevMatch } from "../../library/stringUtils";
 import { UserCommands } from "../../library/userCommands";

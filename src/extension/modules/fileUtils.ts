@@ -11,7 +11,7 @@ import {
   workspace,
 } from "vscode";
 import type { default as Watcher } from "watcher" with { "resolution-mode": "require" };
-import { assertNotNull, assertNull } from "../../library/exception";
+import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
 import { fileExists } from "../../library/fileUtils";
 import { log } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";

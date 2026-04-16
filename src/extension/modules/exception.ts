@@ -8,7 +8,8 @@ import type {
   TextEditorEdit,
 } from "vscode";
 import { commands, window } from "vscode";
-import { CheckError, wrapWithErrorHandler } from "../../library/exception";
+import { NonCriticalError } from "@sergei-dyshel/typescript/error";
+import { wrapWithErrorHandler } from "../../library/exception";
 import { log } from "../../library/logging";
 import { replaceAll } from "../../library/stringUtils";
 import type {
@@ -33,7 +34,7 @@ export function stdErrorHandler(
   prefix?: string,
   options?: StdErrorHandlerOptions,
 ): never {
-  if (error instanceof CheckError) {
+  if (error instanceof NonCriticalError) {
     log.info(`${prefix}Check failed: ${error.message}`);
     showNotificationMessage(error.message);
   } else {

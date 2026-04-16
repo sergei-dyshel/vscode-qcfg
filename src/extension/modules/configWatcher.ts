@@ -7,7 +7,7 @@ import type {
   WorkspaceFolder,
 } from "vscode";
 import { Uri, workspace } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { DefaultMap } from "../../library/tsUtils";
 import type {

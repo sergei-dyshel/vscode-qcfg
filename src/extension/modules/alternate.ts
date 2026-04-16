@@ -1,7 +1,7 @@
 import { GenericQuickPick, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { RelativePattern, Uri, window, workspace } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { fileExists } from "../../library/fileUtils";
 import * as nodejs from "../../library/nodejs";
 import { baseNameNoExt, stripExt } from "../../library/pathUtils";

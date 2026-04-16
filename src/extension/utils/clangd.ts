@@ -7,7 +7,7 @@ import type {
 } from "vscode";
 import { TypeHierarchyItem } from "vscode";
 import * as vsclc from "vscode-languageclient";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { handleErrorsAsync } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";

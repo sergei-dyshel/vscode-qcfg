@@ -1,10 +1,10 @@
 import type { ExtensionContext } from "vscode";
-import { CheckError } from "../../library/exception";
+import { NonCriticalError } from "@sergei-dyshel/typescript/error";
 import { registerSyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
 function emptyCommand() {
-  throw new CheckError("This keybinding does nothing");
+  throw new NonCriticalError("This keybinding does nothing");
 }
 
 function activate(extContext: ExtensionContext) {

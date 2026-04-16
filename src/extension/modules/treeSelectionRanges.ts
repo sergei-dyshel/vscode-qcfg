@@ -5,7 +5,7 @@ import {
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { languages, SelectionRange } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";

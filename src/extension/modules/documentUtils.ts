@@ -1,7 +1,7 @@
 import { reverseIter } from "@sergei-dyshel/typescript/array";
 import type { TextDocument, TextDocumentContentChangeEvent } from "vscode";
 import { Position, Range } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 
 export class NumRange {
   constructor(

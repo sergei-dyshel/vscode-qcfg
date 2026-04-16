@@ -1,5 +1,5 @@
 import type * as client from "vscode-languageclient";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 
 export class BaseLangClientProvider {
   protected getNonNullClient() {

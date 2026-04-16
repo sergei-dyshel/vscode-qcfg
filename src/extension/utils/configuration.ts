@@ -1,7 +1,7 @@
 import type { ConfigurationScope, WorkspaceConfiguration } from "vscode";
 import { workspace } from "vscode";
 import type { Config } from "../../library/config";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 
 /**
  * Configuration section, predefined in {@link Config.All}

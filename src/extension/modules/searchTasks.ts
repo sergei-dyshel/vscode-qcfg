@@ -1,7 +1,7 @@
 import { getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { Config } from "../../library/config";
-import { CheckError } from "../../library/exception";
+import { NonCriticalError } from "@sergei-dyshel/typescript/error";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 import { runTask } from "./tasks";
@@ -9,7 +9,7 @@ import { getCursorWordContext } from "./utils";
 
 async function searchWordUnderCursor(allFolders: boolean) {
   if (!getCursorWordContext()) {
-    throw new CheckError("The cursor is not on word");
+    throw new NonCriticalError("The cursor is not on word");
   }
   return runTask(
     "search_word",
@@ -27,7 +27,7 @@ async function searchWordUnderCursor(allFolders: boolean) {
 
 async function searchSelectedText(allFolders: boolean) {
   if (getActiveTextEditor().selection.isEmpty) {
-    throw new CheckError("No text selected");
+    throw new NonCriticalError("No text selected");
   }
   return runTask(
     "search_selection",

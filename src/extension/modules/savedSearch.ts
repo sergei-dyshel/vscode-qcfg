@@ -11,7 +11,7 @@ import {
   URI,
 } from "@sergei-dyshel/vscode";
 import { type ExtensionContext, type Location, type Uri } from "vscode";
-import { check, checkNotNull } from "../../library/exception";
+import { check, checkNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { stringify as str } from "../../library/stringify";
 import { workspaceResolveSymlink } from "../utils/workspace";

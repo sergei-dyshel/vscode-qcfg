@@ -11,7 +11,7 @@ import type {
   Terminal,
 } from "vscode";
 import { tasks, TaskScope, window } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { log, Logger } from "../../library/logging";
 import { MessageDialog } from "../utils/messageDialog";
 import { executeCommandHandled, listenWrapped } from "./exception";

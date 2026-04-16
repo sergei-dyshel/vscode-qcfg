@@ -6,7 +6,7 @@ import type {
   FileSystemProvider,
 } from "vscode";
 import { EventEmitter, FileType, Uri, window, workspace } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { handleErrorsAsync } from "./exception";
 import { getTempFile } from "./fileUtils";
 import { Modules } from "./module";

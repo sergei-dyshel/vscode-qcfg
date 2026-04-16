@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { Uri } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import * as fileUtils from "./fileUtils";
 import { Modules } from "./module";

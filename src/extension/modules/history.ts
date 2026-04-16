@@ -11,7 +11,7 @@ import type {
   ViewColumn,
 } from "vscode";
 import { commands, window, workspace } from "vscode";
-import { assert, assertNotNull, check } from "../../library/exception";
+import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { log, Logger } from "../../library/logging";
 import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
 import { DefaultMap, propagateUndefined } from "../../library/tsUtils";

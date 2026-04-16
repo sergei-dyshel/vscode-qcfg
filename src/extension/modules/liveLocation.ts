@@ -15,7 +15,7 @@ import type {
   TextEditor,
 } from "vscode";
 import { Location, workspace } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { DefaultMap } from "../../library/tsUtils";
 import { NumRange, offsetToRange } from "./documentUtils";
 import { listenWrapped } from "./exception";

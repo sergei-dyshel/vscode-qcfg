@@ -9,7 +9,7 @@ import type {
   TextEditor,
 } from "vscode";
 import { EventEmitter, Position, Range, window, workspace } from "vscode";
-import { assert, assertNotNull } from "../../library/exception";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import type {

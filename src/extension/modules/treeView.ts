@@ -16,7 +16,7 @@ import {
   TreeItemCollapsibleState,
   window,
 } from "vscode";
-import { assert, assertNotNull } from "../../library/exception";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { callIfNonNull } from "../../library/tsUtils";
 import {

@@ -4,7 +4,7 @@ import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { URI } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
-import { assert, assertInstanceOf } from "../../library/exception";
+import { assert, asInstanceOf } from "@sergei-dyshel/typescript/error";
 import * as nodejs from "../../library/nodejs";
 import { stringify as str } from "../../library/stringify";
 import { documentRangePreview } from "../utils/document";
@@ -147,8 +147,8 @@ function sortNodes(nodes: StaticTreeNode[]) {
       return a.line - b.line;
     if (a instanceof DirNode && b instanceof FileNode) return -1;
     if (a instanceof FileNode && b instanceof DirNode) return 1;
-    return assertInstanceOf(a, UriNode).fsPath.localeCompare(
-      assertInstanceOf(b, UriNode).fsPath,
+    return asInstanceOf(a, UriNode).fsPath.localeCompare(
+      asInstanceOf(b, UriNode).fsPath,
     );
   });
 }

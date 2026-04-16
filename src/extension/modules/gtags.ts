@@ -23,7 +23,7 @@ import {
   workspace,
 } from "vscode";
 import { Config } from "../../library/config";
-import { assert, assertNotNull } from "../../library/exception";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { fileExists } from "../../library/fileUtils";
 import { log, Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";

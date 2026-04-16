@@ -9,7 +9,7 @@ import {
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { commands, extensions, languages, Location, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
-import { assert, assertNotNull, check } from "../../library/exception";
+import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { log, Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { diffArrays } from "../../library/tsUtils";

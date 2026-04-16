@@ -1,6 +1,6 @@
 import { Iterator } from "@sergei-dyshel/typescript";
 import type { ExtensionContext } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { log, Logger } from "../../library/logging";
 import type { AsyncFunction, PromiseType } from "../../library/templateTypes";
 import { concatArrays, zipArrays } from "../../library/tsUtils";

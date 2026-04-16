@@ -9,7 +9,7 @@ import {
   ThemeIcon,
   commands,
 } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 
 const symbolKindUtil = enumUtil(
   SymbolKind as unknown as Record<StringKeyOf<SymbolKind>, number>,

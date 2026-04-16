@@ -1,6 +1,6 @@
 import type { LocationLink, TextDocument } from "vscode";
 import { Location, Range, Uri, workspace } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { offsetPosition } from "../modules/textUtils";
 
 /**

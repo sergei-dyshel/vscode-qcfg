@@ -8,7 +8,7 @@ import {
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, env, Range, ThemeColor, workspace } from "vscode";
-import { check } from "../../library/exception";
+import { check } from "@sergei-dyshel/typescript/error";
 import { lazyValue } from "../../library/tsUtils";
 import { RangeDecorator } from "../utils/decoration";
 import { expandSelectionLinewise, replaceText } from "./editing";

@@ -17,7 +17,10 @@ import {
   window,
   workspace,
 } from "vscode";
-import { CheckError, checkNotNull } from "../../library/exception";
+import {
+  NonCriticalError,
+  checkNotNull,
+} from "@sergei-dyshel/typescript/error";
 import { Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { DefaultMap } from "../../library/tsUtils";
@@ -91,7 +94,7 @@ class DocumentHistory {
   }
 
   goBackward(selection: Selection): Selection {
-    if (this.index === 0) throw new CheckError("No backward  history");
+    if (this.index === 0) throw new NonCriticalError("No backward  history");
     if (this.index === this.ranges.length) this.savedSelection = selection;
     this.index -= 1;
     this.log.debug(
@@ -104,7 +107,7 @@ class DocumentHistory {
 
   goForward(): Selection {
     if (this.index === this.ranges.length)
-      throw new CheckError("No more forward history");
+      throw new NonCriticalError("No more forward history");
     this.index += 1;
     if (this.index === this.ranges.length) {
       const selection = this.savedSelection!;

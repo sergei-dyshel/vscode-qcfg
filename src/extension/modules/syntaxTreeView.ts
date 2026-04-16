@@ -7,7 +7,7 @@ import type {
   TreeItemLabel,
 } from "vscode";
 import { window } from "vscode";
-import { assert } from "../../library/exception";
+import { assert } from "@sergei-dyshel/typescript/error";
 import { stringify as str } from "../../library/stringify";
 import { ellipsize } from "../../library/stringUtils";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";

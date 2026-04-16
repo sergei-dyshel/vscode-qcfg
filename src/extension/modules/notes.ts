@@ -1,7 +1,7 @@
 import * as luxon from "luxon";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, Uri, ViewColumn, window, workspace } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import * as nodejs from "../../library/nodejs";
 import { getConfiguration } from "../utils/configuration";
 import { getWorkspaceRoot } from "../utils/workspace";

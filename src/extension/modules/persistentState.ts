@@ -10,7 +10,7 @@ import {
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { env, FileType, Uri, window, workspace } from "vscode";
-import { assertNotNull } from "../../library/exception";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { mkdir, readFile, writeFile } from "../../library/filesystemNodejs";
 import type { JsonTypes } from "../../library/json";
 import { log } from "../../library/logging";

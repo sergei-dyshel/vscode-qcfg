@@ -8,7 +8,7 @@ import { default as simpleGit } from "simple-git";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { env, Uri, window } from "vscode";
 import type { Config } from "../../library/config";
-import { assert, assertNotNull } from "../../library/exception";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { dirName, isSubPath } from "../../library/pathUtils";

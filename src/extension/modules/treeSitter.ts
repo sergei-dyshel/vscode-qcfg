@@ -17,7 +17,7 @@ import {
   assertNotNull,
   check,
   checkNotNull,
-} from "../../library/exception";
+} from "@sergei-dyshel/typescript/error";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
 import { lazyValue } from "../../library/tsUtils";

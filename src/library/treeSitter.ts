@@ -8,7 +8,7 @@ import {
   Point as TreeSitterPoint,
   Range as TreeSitterRange,
 } from "web-tree-sitter";
-import { assert, assertNotNull } from "./exception";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { readDirectory } from "./fileUtils";
 import { AsyncLazy } from "./lazy";
 import { log } from "./logging";
