@@ -2,7 +2,7 @@ import type { ExtensionContext, StatusBarItem } from "vscode";
 import { window } from "vscode";
 import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
-import { setTimeoutPromise } from "../../library/nodeUtils";
+import { setTimeout } from "node:timers/promises";
 import { getConfiguration } from "../utils/configuration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
 import { ConfigSectionWatcher } from "./configWatcher";
@@ -90,7 +90,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   }
   if (getConfiguration().get("qcfg.langClient.remote")) {
     logger.debug("Waiting before sending didSave to clients");
-    await setTimeoutPromise(500);
+    await setTimeout(500);
     for (const doc of docs.documents) sendDidSaveToLangClients(doc);
   }
 }

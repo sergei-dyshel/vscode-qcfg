@@ -29,7 +29,7 @@ import {
   window,
   workspace,
 } from "vscode";
-import { baseName } from "../../library/pathUtils";
+import { basename as baseName } from "@sergei-dyshel/node/path";
 import { concatArrays, filterNonNull } from "../../library/tsUtils";
 import { CclsCallHierarchyProvider } from "../utils/ccls";
 import { getContainingSymbol, qualifiedName } from "../utils/symbol";

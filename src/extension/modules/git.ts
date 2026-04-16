@@ -11,7 +11,8 @@ import type { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
-import { dirName, isSubPath } from "../../library/pathUtils";
+import { dirname as dirName } from "node:path";
+import { isSubPath } from "@sergei-dyshel/node/path";
 import {
   expandTemplate,
   splitWithRemainder,

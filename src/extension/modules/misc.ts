@@ -14,7 +14,7 @@ import {
 import { realPath } from "../../library/fileUtils";
 import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
-import { setTimeoutPromise } from "../../library/nodeUtils";
+import { setTimeout } from "node:timers/promises";
 import { UserCommands } from "../../library/userCommands";
 import { getDocumentRootThrowing } from "../utils/document";
 import {
@@ -94,7 +94,7 @@ async function autoOpenRealPath(editor: TextEditor | undefined) {
   const path = await realPath(uri.fsPath);
   if (path === uri.fsPath) return;
   // give some time to editor to jump to some location
-  await setTimeoutPromise(200 /* ms */);
+  await setTimeout(200 /* ms */);
   await window.showTextDocument(Uri.file(path), {
     selection: getActiveTextEditor().selection,
   });

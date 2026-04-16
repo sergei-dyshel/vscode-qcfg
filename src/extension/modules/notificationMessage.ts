@@ -1,7 +1,7 @@
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Progress } from "vscode";
 import { commands, ProgressLocation, window } from "vscode";
-import { setTimeoutPromise } from "../../library/nodeUtils";
+import { setTimeout } from "node:timers/promises";
 import { getConfiguration } from "../utils/configuration";
 import { Modules } from "./module";
 
@@ -29,7 +29,7 @@ export class NotificationMessage implements DisposableLike {
     const promises = [this.cancelPromise];
     if (timeoutMs === undefined)
       timeoutMs = getConfiguration().getNotNull("qcfg.notification.timeoutMs");
-    if (timeoutMs !== 0) promises.push(setTimeoutPromise(timeoutMs));
+    if (timeoutMs !== 0) promises.push(setTimeout(timeoutMs));
 
     this.promise = window.withProgress(
       {

@@ -4,7 +4,7 @@ import { RelativePattern, Uri, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { fileExists } from "../../library/fileUtils";
 import * as nodejs from "../../library/nodejs";
-import { baseNameNoExt, stripExt } from "../../library/pathUtils";
+import { basename, stripExt } from "@sergei-dyshel/node/path";
 import { getConfiguration } from "../utils/configuration";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 import { registerAsyncCommandWrapped } from "./exception";
@@ -29,7 +29,7 @@ async function switchToAlternate() {
     return;
   }
   for (const altExt of altExts) {
-    const shortName = baseNameNoExt(filePath) + altExt;
+    const shortName = basename(filePath, true) + altExt;
     const folder = getDocumentWorkspaceFolder(filePath);
     assertNotNull(folder);
     const pattern = new RelativePattern(folder, "**/" + shortName);

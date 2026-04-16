@@ -28,7 +28,8 @@ import {
 import { Config } from "../../library/config";
 import { logger, LogLevel } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
-import { baseName, dirName, stripExt } from "../../library/pathUtils";
+import { dirname as dirName } from "node:path";
+import { basename as baseName, stripExt } from "@sergei-dyshel/node/path";
 import { concatArrays } from "../../library/tsUtils";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";
