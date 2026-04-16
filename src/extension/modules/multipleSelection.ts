@@ -6,7 +6,7 @@ import type {
 } from "vscode";
 import { window } from "vscode";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { lazyValue } from "../../library/tsUtils";
 import {
   handleAsyncStd,

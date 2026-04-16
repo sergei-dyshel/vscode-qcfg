@@ -24,7 +24,7 @@ import {
 } from "../../library/logging";
 import { FileHandler } from "../../library/loggingHandlers";
 import * as nodejs from "../../library/nodejs";
-import { registerStringifier, str } from "../../library/stringify";
+import { registerStringifier, str } from "@sergei-dyshel/typescript";
 import type { SyntaxNode, TreeSitter } from "../../library/treeSitter";
 import { extensionDebug } from "../utils/extensionContext";
 import {

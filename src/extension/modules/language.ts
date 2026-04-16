@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import type { ExtensionJSON } from "../../library/extensionManifest";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
 import { parseJsonFileSync } from "./json";
 import { Modules } from "./module";

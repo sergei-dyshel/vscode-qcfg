@@ -13,7 +13,7 @@ import type {
 import { tasks, TaskScope, window } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { MessageDialog } from "../utils/messageDialog";
 import { executeCommandHandled, listenWrapped } from "./exception";
 import { Modules } from "./module";

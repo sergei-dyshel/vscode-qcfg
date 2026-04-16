@@ -6,7 +6,7 @@ import type {
 } from "../extension/modules/remoteServer";
 import { LogLevel, Logger, logger } from "./logging";
 import * as nodejs from "./nodejs";
-import { str } from "./stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { filterNonNull } from "./tsUtils";
 import { isSubPath } from "@sergei-dyshel/node/path";
 import {

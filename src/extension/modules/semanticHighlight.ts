@@ -9,7 +9,7 @@ import type {
 } from "vscode";
 import { commands, Position, Range } from "vscode";
 import { logger } from "../../library/logging";
-import { stringify } from "../../library/stringify";
+import { stringify } from "@sergei-dyshel/typescript";
 import { arraySlice, numberToBitArray } from "../../library/tsUtils";
 import { registerAsyncCommandWrapped } from "./exception";
 import { showLog } from "./logging";

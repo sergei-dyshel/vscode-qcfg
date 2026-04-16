@@ -13,7 +13,7 @@ import {
 import { type ExtensionContext, type Location, type Uri } from "vscode";
 import { check, checkNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { workspaceResolveSymlink } from "../utils/workspace";
 import { mapAsync } from "./async";
 import {

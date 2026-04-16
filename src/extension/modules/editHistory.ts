@@ -22,7 +22,7 @@ import {
   checkNotNull,
 } from "@sergei-dyshel/typescript/error";
 import { Logger } from "../../library/logging";
-import { str, stringify } from "../../library/stringify";
+import { str, stringify } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
 import { DefaultMap } from "../../library/tsUtils";
 import { NumRange } from "./documentUtils";

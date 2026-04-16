@@ -7,7 +7,7 @@ import { Config } from "../../library/config";
 import { globAsync } from "../../library/fileUtils";
 import { fileMatch } from "../../library/glob";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
 import { concatArrays, mapObjectToArray } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";

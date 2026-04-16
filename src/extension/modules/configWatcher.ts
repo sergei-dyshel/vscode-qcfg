@@ -9,7 +9,7 @@ import type {
 import { Uri, workspace } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { DefaultMap } from "../../library/tsUtils";
 import type {
   ConfigSection,

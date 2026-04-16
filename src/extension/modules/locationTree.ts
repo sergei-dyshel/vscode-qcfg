@@ -6,7 +6,7 @@ import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
 import { assert, asInstanceOf } from "@sergei-dyshel/typescript/error";
 import * as nodejs from "../../library/nodejs";
-import { stringify } from "../../library/stringify";
+import { stringify } from "@sergei-dyshel/typescript";
 import { documentRangePreview } from "../utils/document";
 import { mapSomeAsyncAndZip } from "./async";
 import { handleAsyncStd } from "./exception";

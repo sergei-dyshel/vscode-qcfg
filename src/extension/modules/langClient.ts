@@ -11,7 +11,7 @@ import { commands, extensions, languages, Location, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
 import { diffArrays } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";

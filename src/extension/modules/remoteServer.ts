@@ -9,7 +9,7 @@ import {
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
 import { commands, Position, Uri, window, workspace } from "vscode";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { ConfigSectionWatcher } from "./configWatcher";
 import {

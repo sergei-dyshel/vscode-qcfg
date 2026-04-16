@@ -14,7 +14,7 @@ import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { mkdir, readFile, writeFile } from "../../library/filesystemNodejs";
 import type { JsonTypes } from "../../library/json";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";

@@ -7,7 +7,7 @@ import {
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
 import { Logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import {
   registerAsyncCommandWrapped,
   registerSyncCommandWrapped,

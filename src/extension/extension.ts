@@ -4,7 +4,7 @@ import "./modules/logging";
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
 import { logger } from "../library/logging";
 import * as nodejs from "../library/nodejs";
-import { str } from "../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { TreeSitter } from "../library/treeSitter";
 import { Modules } from "./modules/module";
 import { registerAllCommands } from "./utils/commands";

@@ -4,7 +4,7 @@ import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
 import { logger } from "../../library/logging";
-import { str } from "../../library/stringify";
+import { str } from "@sergei-dyshel/typescript";
 import { registerCommandWrapped } from "./exception";
 import { showLog } from "./logging";
 import { Modules } from "./module";
