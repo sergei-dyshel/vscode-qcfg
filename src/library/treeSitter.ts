@@ -10,7 +10,6 @@ import {
 } from "web-tree-sitter";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { readDirectory } from "./fileUtils";
-import { AsyncLazy } from "./lazy";
 import { logger } from "./logging";
 import * as nodejs from "./nodejs";
 import { perfTimerify } from "./performance";
@@ -46,22 +45,26 @@ export type SyntaxNodeType =
 
 export namespace TreeSitter {
   export class Language {
-    private readonly parser: AsyncLazy<Parser>;
+    private promise?: Promise<void>;
+    private parser?: Parser;
 
-    constructor(private readonly id: string) {
-      this.parser = new AsyncLazy(async () => createParser(id));
-    }
+    constructor(private readonly id: string) {}
 
     get didLoad() {
-      return this.parser.didRun;
+      return this.parser !== undefined;
     }
 
     get isLoading() {
-      return this.parser.isRunning;
+      return this.promise !== undefined && this.parser === undefined;
     }
 
     async load() {
-      return this.parser.run().ignoreResult();
+      if (!this.promise) {
+        this.promise = createParser(this.id).then((p) => {
+          this.parser = p;
+        });
+      }
+      return this.promise;
     }
 
     parse(
@@ -69,9 +72,8 @@ export namespace TreeSitter {
       options?: { prevTree?: SyntaxTree; timeoutMillis?: number },
     ) {
       assert(this.didLoad, `Language "${this.id}" not loaded yet`);
-      const parser = this.parser.result;
       const timeoutMs = options?.timeoutMillis ?? MAX_PARSE_TIMEOUT_MS;
-      const tree = parseTimed(text, parser, options?.prevTree, timeoutMs);
+      const tree = parseTimed(text, this.parser!, options?.prevTree, timeoutMs);
       return tree;
     }
   }
