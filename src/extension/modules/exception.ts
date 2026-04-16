@@ -8,14 +8,15 @@ import type {
   TextEditorEdit,
 } from "vscode";
 import { commands, window } from "vscode";
-import { NonCriticalError } from "@sergei-dyshel/typescript/error";
-import { wrapWithErrorHandler } from "../../library/exception";
+import {
+  NonCriticalError,
+  wrapWithCatch,
+} from "@sergei-dyshel/typescript/error";
 import { log } from "../../library/logging";
 import { replaceAll } from "../../library/stringUtils";
 import type {
   AnyFunction,
   AsyncFunction,
-  PromiseType,
   VoidFunction,
 } from "../../library/templateTypes";
 import { extensionContext } from "../utils/extensionContext";
@@ -64,12 +65,10 @@ export function stdErrorHandler(
 }
 
 /**
- * Takes sync function and returns it where exceptions are handled
+ * Takes sync or async function and returns it where exceptions are handled
  */
-export function handleErrors<T extends AnyFunction>(
-  func: T,
-): (...funcArgs: Parameters<T>) => ReturnType<T> {
-  return wrapWithErrorHandler(func, stdErrorHandler);
+export function handleErrors<T extends AnyFunction>(func: T) {
+  return wrapWithCatch(func, stdErrorHandler);
 }
 
 /**
@@ -81,8 +80,8 @@ export function handleErrors<T extends AnyFunction>(
 export function handleErrorsAsync<T extends AsyncFunction>(
   func: T,
   prefix?: string,
-): (...funcArgs: Parameters<T>) => Promise<PromiseType<ReturnType<T>>> {
-  return wrapWithErrorHandler(func, createStdErrorHandler(prefix));
+) {
+  return wrapWithCatch(func, createStdErrorHandler(prefix));
 }
 
 export function registerAsyncCommandWrapped(
@@ -100,7 +99,7 @@ export function registerCommandWrapped(
 ): DisposableLike {
   return commands.registerCommand(
     command,
-    wrapWithErrorHandler(callback, (error) => {
+    wrapWithCatch(callback, (error) => {
       handleErrorDuringCommand(command, error);
     }),
     thisArg,
@@ -126,7 +125,7 @@ export function registerTextEditorCommandWrapped(
 ): DisposableLike {
   return commands.registerTextEditorCommand(
     command,
-    wrapWithErrorHandler(callback, (error) => {
+    wrapWithCatch(callback, (error) => {
       handleErrorDuringCommand(command, error);
     }),
     thisArg,
@@ -137,7 +136,7 @@ export function listenWrapped<T>(
   event: Event<T>,
   listener: (e: T) => void | Promise<void>,
 ): DisposableLike {
-  return event(wrapWithErrorHandler(listener, handleErrorDuringEvent));
+  return event(wrapWithCatch(listener, handleErrorDuringEvent));
 }
 
 export function listenAsyncWrapped<T>(
