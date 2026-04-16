@@ -30,7 +30,7 @@ import {
 } from "vscode";
 import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import { abbrevMatch } from "../../library/stringUtils";
+import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import { UserCommands } from "../../library/userCommands";
 import { getConfiguration } from "../utils/configuration";
 import { resolveLocationLinks } from "../utils/document";

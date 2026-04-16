@@ -13,7 +13,6 @@ import {
   wrapWithCatch,
 } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import { replaceAll } from "../../library/stringUtils";
 import type {
   AnyFunction,
   AsyncFunction,
@@ -180,7 +179,7 @@ export function executeCommandHandled(command: string, ...rest: any[]) {
 function simplifyErrorStack(stack: string) {
   const idx = stack.search(/\n\s+at.*extensionHostProcess.js/);
   if (idx !== -1) stack = stack.slice(0, Math.max(0, idx));
-  return replaceAll(stack, extensionContext().extensionPath + "/", "");
+  return stack.replaceAll(extensionContext().extensionPath + "/", "");
 }
 
 function handleErrorDuringCommand(command: string, error: any) {

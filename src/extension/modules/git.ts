@@ -12,7 +12,10 @@ import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { dirName, isSubPath } from "../../library/pathUtils";
-import { expandTemplate, splitWithRemainder } from "../../library/stringUtils";
+import {
+  expandTemplate,
+  splitWithRemainder,
+} from "@sergei-dyshel/typescript/string";
 import { getConfiguration } from "../utils/configuration";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";

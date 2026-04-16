@@ -8,7 +8,7 @@ import type {
   TextDocument,
 } from "vscode";
 import { CompletionItem, languages, Range } from "vscode";
-import { abbrevMatch } from "../../library/stringUtils";
+import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import { getCompletionPrefix } from "./documentUtils";
 import { listenWrapped } from "./exception";
 import { Modules } from "./module";

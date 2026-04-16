@@ -5,7 +5,7 @@ import { StreamHandler } from "../library/loggingHandlers";
 import * as nodejs from "../library/nodejs";
 import { IdentifiedClient } from "../library/remoteClient";
 import { MultiClient } from "../library/remoteClient";
-import { parseNumber } from "../library/stringUtils";
+import { parseNumber } from "@sergei-dyshel/typescript/string";
 import { optique as opt } from "@sergei-dyshel/node";
 import { ElementType } from "@sergei-dyshel/typescript/types";
 import { mapAsync } from "@sergei-dyshel/typescript/array";

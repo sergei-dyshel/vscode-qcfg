@@ -9,7 +9,7 @@ import type {
 import { window } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { stringify } from "../../library/stringify";
-import { ellipsize } from "../../library/stringUtils";
+import { ellipsize } from "@sergei-dyshel/typescript/string";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
 import {
   listenAsyncWrapped,

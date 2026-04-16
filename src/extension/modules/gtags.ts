@@ -32,7 +32,7 @@ import {
   buildFuzzyPattern,
   parseNumber,
   splitWithRemainder,
-} from "../../library/stringUtils";
+} from "@sergei-dyshel/typescript/string";
 import { getConfiguration } from "../utils/configuration";
 import { PromiseQueue } from "./async";
 import { ConfigSectionWatcher } from "./configWatcher";
