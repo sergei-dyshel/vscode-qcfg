@@ -7,10 +7,9 @@ export enum LogLevel {
   TRACE = 1,
   DEBUG = 2,
   INFO = 3,
-  NOTICE = 4,
-  WARNING = 5,
-  ERROR = 6,
-  FATAL = 7,
+  WARNING = 4,
+  ERROR = 5,
+  FATAL = 6,
 }
 
 type LogLevelName = keyof typeof LogLevel;
@@ -92,10 +91,6 @@ export class Logger {
 
   info(...args: unknown[]) {
     this.logInternal(LogLevel.INFO, args);
-  }
-
-  notice(...args: unknown[]) {
-    this.logInternal(LogLevel.NOTICE, args);
   }
 
   warn(...args: unknown[]) {

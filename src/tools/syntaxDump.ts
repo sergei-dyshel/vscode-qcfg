@@ -92,7 +92,7 @@ class Cli extends CommandLineParser {
 
   protected override async onExecute() {
     const handler = new StreamHandler("stderr", process.stderr);
-    handler.level = LogLevel.NOTICE - this.verbose.value!;
+    handler.level = LogLevel.WARNING - this.verbose.value!;
     handler.formatOptions = { preset: "short" };
     registerLogHandler(handler);
 

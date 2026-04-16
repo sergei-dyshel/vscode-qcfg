@@ -203,7 +203,7 @@ class CliApp {
 
   setup() {
     const handler = new StreamHandler("stderr", process.stderr);
-    handler.level = LogLevel.NOTICE - this.args.verbose;
+    handler.level = LogLevel.WARNING - this.args.verbose;
     handler.formatOptions = { preset: "short" };
     registerLogHandler(handler);
   }
