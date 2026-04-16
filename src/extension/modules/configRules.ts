@@ -1,7 +1,7 @@
 import type { TextDocument } from "vscode";
 import { Uri, workspace } from "vscode";
 import { Config } from "../../library/config";
-import { fileMatch } from "../../library/glob";
+import { fileMatch } from "@sergei-dyshel/node";
 import { mapNonNull } from "../../library/tsUtils";
 
 import Cfg = Config.ConfigRules;

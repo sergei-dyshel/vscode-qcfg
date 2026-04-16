@@ -5,7 +5,7 @@ import type { ExtensionContext, Task, WorkspaceFolder } from "vscode";
 import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
 import { Config } from "../../library/config";
 import { globAsync } from "../../library/fileUtils";
-import { fileMatch } from "../../library/glob";
+import { fileMatch } from "@sergei-dyshel/node";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
