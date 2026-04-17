@@ -24,7 +24,7 @@ import {
 } from "vscode";
 import { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { fileExists } from "../../library/fileUtils";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { logger, Logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import {
@@ -53,7 +53,7 @@ const GTAGS_CHECK = "gtags check";
 
 async function findGtagsDir(dir: string) {
   for (;;) {
-    if (await fileExists(nodejs.path.join(dir, "GTAGS"))) {
+    if (await exists(nodejs.path.join(dir, "GTAGS"))) {
       return dir;
     }
     if (dir === "/") {

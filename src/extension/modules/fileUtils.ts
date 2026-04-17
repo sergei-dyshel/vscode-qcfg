@@ -12,7 +12,7 @@ import {
 } from "vscode";
 import type { default as Watcher } from "watcher" with { "resolution-mode": "require" };
 import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
-import { fileExists } from "../../library/fileUtils";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { documentRangePreview } from "../utils/document";
@@ -62,7 +62,7 @@ export async function existsInRoot(
   wsFolder: WorkspaceFolder,
   fileName: string,
 ) {
-  return fileExists(nodejs.path.join(wsFolder.uri.fsPath, fileName));
+  return exists(nodejs.path.join(wsFolder.uri.fsPath, fileName));
 }
 
 /**

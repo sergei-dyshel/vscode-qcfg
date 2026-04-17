@@ -26,7 +26,7 @@ import {
   workspace,
   WorkspaceFolder,
 } from "vscode";
-import { fileExists } from "../../library/fileUtils";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { Logger } from "../../library/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
@@ -100,7 +100,7 @@ class JustTaskProvider implements TaskProvider {
   async getFolderTasks(folder: WorkspaceFolder): Promise<Task[]> {
     const folderHasJustfile = (
       await mapAsync(justfileNames, async (file) =>
-        fileExists(path.join(folder.uri.fsPath, file)),
+        exists(path.join(folder.uri.fsPath, file)),
       )
     )
       // eslint-disable-next-line unicorn/no-await-expression-member

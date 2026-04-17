@@ -11,7 +11,7 @@ import {
 import type { ExtensionContext } from "vscode";
 import { env, FileType, Uri, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { mkdir, readFile, writeFile } from "../../library/filesystemNodejs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";

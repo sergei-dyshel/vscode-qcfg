@@ -9,7 +9,7 @@ import {
   Range as TreeSitterRange,
 } from "web-tree-sitter";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { readDirectory } from "./fileUtils";
+import { readdir } from "node:fs/promises";
 import { logger } from "./logging";
 import * as nodejs from "./nodejs";
 import { perfTimerify } from "./performance";
@@ -102,7 +102,7 @@ export namespace TreeSitter {
         nodejs.path.join(mainWasmDir, scriptName),
     });
     langRoot = langRootDir;
-    const langFiles = await readDirectory(langRoot);
+    const langFiles = await readdir(langRoot);
     for (const file of langFiles) {
       const id = removePrefix(nodejs.path.parse(file).name, "tree-sitter-");
       languages[id] = new Language(id);

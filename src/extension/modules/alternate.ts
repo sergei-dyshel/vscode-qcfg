@@ -2,7 +2,7 @@ import { GenericQuickPick, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { RelativePattern, Uri, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { fileExists } from "../../library/fileUtils";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import * as nodejs from "../../library/nodejs";
 import { basename, stripExt } from "@sergei-dyshel/node/path";
 import { getConfiguration } from "../utils/configuration";
@@ -21,8 +21,8 @@ async function switchToAlternate() {
   assertNotNull(altExts, `No alternate mapping configured for ${ext}`);
   const altFiles = altExts.map((altExt) => stripExt(filePath) + altExt);
   for (const alt of altFiles) {
-    const exists = await fileExists(alt);
-    if (!exists) continue;
+    const doesExist = await exists(alt);
+    if (!doesExist) continue;
     await window.showTextDocument(Uri.file(alt), {
       viewColumn: editor.viewColumn,
     });

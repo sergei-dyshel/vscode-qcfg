@@ -27,7 +27,7 @@ import {
   workspace,
   WorkspaceFolder,
 } from "vscode";
-import { fileExists } from "../../library/fileUtils";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { Logger } from "../../library/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
@@ -94,7 +94,7 @@ class MiseTaskProvider implements TaskProvider {
 
   @perfTimerifyMethod
   async getFolderTasks(folder: WorkspaceFolder): Promise<Task[]> {
-    const folderHasMisefile = await fileExists(
+    const folderHasMisefile = await exists(
       path.join(folder.uri.fsPath, "mise.toml"),
     );
     if (!folderHasMisefile) return [];

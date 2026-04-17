@@ -26,7 +26,7 @@ import {
   window,
   workspace,
 } from "vscode";
-import { fileExists } from "../../library/fileUtils";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { UserCommands } from "../../library/userCommands";
 import { lineIndentation } from "./documentUtils";
 import {
@@ -260,7 +260,7 @@ async function insertPathFromDialog() {
   let preSelected: Uri | undefined;
   if (!editor.selection.isEmpty) {
     const path = expandHome(editor.document.getText(editor.selection));
-    if (await fileExists(path)) preSelected = Uri.file(path);
+    if (await exists(path)) preSelected = Uri.file(path);
   }
   const uris = await window.showOpenDialog({
     canSelectFolders: true,

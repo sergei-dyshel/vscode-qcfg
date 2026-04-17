@@ -11,7 +11,7 @@ import {
   window,
   workspace,
 } from "vscode";
-import { realPath } from "../../library/fileUtils";
+import { realpath } from "node:fs/promises";
 import { logger } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { setTimeout } from "node:timers/promises";
@@ -77,7 +77,7 @@ async function showInFileManager() {
 
 async function openRealPath() {
   const editor = getActiveTextEditor();
-  const path = await realPath(editor.document.fileName);
+  const path = await realpath(editor.document.fileName);
   await window.showTextDocument(Uri.file(path), {
     selection: editor.selection,
   });
@@ -91,7 +91,7 @@ async function autoOpenRealPath(editor: TextEditor | undefined) {
     window.tabGroups.activeTabGroup.activeTab?.input instanceof TabInputTextDiff
   )
     return;
-  const path = await realPath(uri.fsPath);
+  const path = await realpath(uri.fsPath);
   if (path === uri.fsPath) return;
   // give some time to editor to jump to some location
   await setTimeout(200 /* ms */);
