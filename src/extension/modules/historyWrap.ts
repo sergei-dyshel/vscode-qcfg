@@ -1,56 +1,51 @@
-import { commands } from "vscode";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
+import * as builtinCommands from "@sergei-dyshel/vscode/builtin-commands";
+import { When } from "@sergei-dyshel/vscode/when";
 import { updateHistory } from "./history";
+import { baseCommandsMetadata } from "../common";
 
-function registerHistoryWrapCommands(
-  ...cmds: Array<
-    Omit<UserCommands.Command, "callback"> & {
-      wrapped: string;
-    }
-  >
-) {
-  UserCommands.register(
-    ...cmds.map((cmd) => ({
-      command: cmd.command,
-      title: cmd.title,
-      keybinding: cmd.keybinding,
-      callback: async () =>
-        updateHistory(
-          commands.executeCommand(cmd.wrapped).then(() => {}) as Promise<void>,
-        ),
-    })),
-  );
-}
-
-registerHistoryWrapCommands(
-  {
-    command: "qcfg.historyWrap.quickOpen",
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "historyWrap" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class HistoryWrapCommands {
+  @Commands.GlobalCommand({
     title: "Go to file...",
     keybinding: {
       key: "cmd+enter",
-      when: "!referenceSearchTreeFocused && !searchViewletFocus && !commentEditorFocused",
+      when: When.and(
+        When.not(When.referenceSearchTreeFocused),
+        When.not(When.searchViewletFocus),
+        When.not(When.commentEditorFocused),
+      ),
     },
-    wrapped: "workbench.action.quickOpen",
-  },
-  {
-    command: "qcfg.historyWrap.openPreviousEditorFromHistory",
+  })
+  static quickOpen() {
+    return updateHistory(builtinCommands.quickOpen());
+  }
+
+  @Commands.GlobalCommand({
     title: "Quick Open Previous Editor from History",
     keybinding: {
       key: "cmd+e",
-      when: "editorTextFocus && !inQuickOpen",
+      when: When.and(When.editorTextFocus, When.not(When.inQuickOpen)),
     },
-    wrapped: "workbench.action.openPreviousEditorFromHistory",
-  },
-  {
-    command: "qcfg.historyWrap.gotoSymbol",
+  })
+  static openPreviousEditorFromHistory() {
+    return updateHistory(builtinCommands.openPreviousEditorFromHistory());
+  }
+
+  @Commands.GlobalCommand({
     title: "Go to Symbol in File...",
     keybinding: "cmd+t",
-    wrapped: "workbench.action.gotoSymbol",
-  },
-  {
-    command: "qcfg.historyWrap.showAllSymbols",
+  })
+  static gotoSymbol() {
+    return updateHistory(builtinCommands.gotoSymbol());
+  }
+
+  @Commands.GlobalCommand({
     title: "Go to Symbol in Workspace...",
     keybinding: "cmd+shift+t",
-    wrapped: "workbench.action.showAllSymbols",
-  },
-);
+  })
+  static showAllSymbols() {
+    return updateHistory(builtinCommands.showAllSymbols());
+  }
+}

@@ -7,11 +7,11 @@ import { logger } from "../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { TreeSitter } from "../library/treeSitter";
 import { Modules } from "./modules/module";
-import { registerAllCommands } from "./utils/commands";
 import { setExtensionContext } from "./utils/extensionContext";
 
 import { pick } from "@sergei-dyshel/typescript/object";
 import {
+  Commands,
   ExtensionContext,
   ExtensionUpdateChecker,
   ProposedApi,
@@ -33,7 +33,7 @@ export async function activate(context: VscodeExtensionContext) {
   );
 
   await Modules.activateAll(context);
-  context.subscriptions.push(...registerAllCommands());
+  Commands.register();
 
   logger.info(str`Activated ${Modules.fileNames()}`);
 

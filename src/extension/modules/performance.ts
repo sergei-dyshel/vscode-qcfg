@@ -3,30 +3,26 @@ import {
   resetPerfHistograms,
   startPerfObserver,
 } from "../../library/performance";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import { showLog } from "./logging";
+import { baseCommandsMetadata } from "../common";
 
-UserCommands.register(
-  {
-    command: "qcfg.perf.dumpHistograms",
-    title: "Dump performance histograms",
-    callback: () => {
-      dumpPerfHistograms();
-      showLog();
-    },
-  },
-  {
-    command: "qcfg.perf.startObserver",
-    title: "Start performance observer",
-    callback: () => {
-      startPerfObserver();
-    },
-  },
-  {
-    command: "qcfg.perf.resetHistograms",
-    title: "Reset performance histograms",
-    callback: () => {
-      resetPerfHistograms();
-    },
-  },
-);
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "perf" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class PerformanceCommands {
+  @Commands.GlobalCommand({ title: "Dump performance histograms" })
+  static dumpHistograms() {
+    dumpPerfHistograms();
+    showLog();
+  }
+
+  @Commands.GlobalCommand({ title: "Start performance observer" })
+  static startObserver() {
+    startPerfObserver();
+  }
+
+  @Commands.GlobalCommand({ title: "Reset performance histograms" })
+  static resetHistograms() {
+    resetPerfHistograms();
+  }
+}

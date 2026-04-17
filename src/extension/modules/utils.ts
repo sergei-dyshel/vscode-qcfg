@@ -5,7 +5,7 @@ import type { VoidFunction } from "@sergei-dyshel/typescript/types";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 import { registerSyncCommandWrapped } from "./exception";
 
-// XXX: currently unused
+// REFACTOR: use `UserBooleanContext` instead
 export namespace WhenContext {
   const contexts = new Set<string>();
 

@@ -31,13 +31,14 @@ import {
 import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
 import { abbrevMatch } from "@sergei-dyshel/typescript/string";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import { getConfiguration } from "../utils/configuration";
 import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
 import { availableLanguageConfigs, getLanguageConfig } from "./language";
 import { Modules } from "./module";
+import { baseCommandsMetadata } from "../common";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,
@@ -291,58 +292,58 @@ function activate(context: ExtensionContext) {
   );
 }
 
-UserCommands.register(
-  {
-    command: "qcfg.search.showLastInView",
-    title: "Open last search in Find in Files view",
-    callback: openLastSearchInFilesInView,
-  },
-  {
-    command: "qcfg.search.definitions",
-    title: "Search definitions",
-    callback: async () =>
-      searchWithCommand("Definitions", executeDefinitionProvider),
-  },
-  {
-    command: "qcfg.search.references",
-    title: "Search references",
-    callback: async () =>
-      searchWithCommand("References", executeReferenceProvider),
-  },
-  {
-    command: "qcfg.search.properReferences",
-    title: "Search proper references",
-    callback: async () =>
-      searchWithCommand("Proper references", findProperReferences),
-  },
-  {
-    command: "qcfg.search.implementations",
-    title: "Search implementations",
-    callback: async () =>
-      searchWithCommand("Implementations", executeImplementationProvider),
-  },
-  {
-    command: "qcfg.search.declarations",
-    title: "Search declarations",
-    callback: async () =>
-      searchWithCommand("Declarations", executeDeclarationProvider),
-  },
-  {
-    command: "qcfg.showTypeHierarchy",
-    title: "Peek Type Hierarchy",
-    callback: async () => updateHistory(peekTypeHierarchy()),
-  },
-  {
-    command: "qcfg.showCallHierarchy",
-    title: "Peek Call Hierarchy",
-    callback: async () =>
-      updateHistory(commands.executeCommand("editor.showCallHierarchy")),
-  },
-  {
-    command: "qcfg.search.todos",
-    title: "search ToDos",
-    callback: searchTodos,
-  },
-);
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SearchCommands {
+  @Commands.GlobalCommand({ title: "Open last search in Find in Files view" })
+  static showLastInView() {
+    return openLastSearchInFilesInView();
+  }
+
+  @Commands.GlobalCommand({ title: "Search definitions" })
+  static async definitions() {
+    return searchWithCommand("Definitions", executeDefinitionProvider);
+  }
+
+  @Commands.GlobalCommand({ title: "Search references" })
+  static async references() {
+    return searchWithCommand("References", executeReferenceProvider);
+  }
+
+  @Commands.GlobalCommand({ title: "Search proper references" })
+  static async properReferences() {
+    return searchWithCommand("Proper references", findProperReferences);
+  }
+
+  @Commands.GlobalCommand({ title: "Search implementations" })
+  static async implementations() {
+    return searchWithCommand("Implementations", executeImplementationProvider);
+  }
+
+  @Commands.GlobalCommand({ title: "Search declarations" })
+  static async declarations() {
+    return searchWithCommand("Declarations", executeDeclarationProvider);
+  }
+
+  @Commands.GlobalCommand({ title: "search ToDos" })
+  static todos() {
+    return searchTodos();
+  }
+}
+
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SearchGlobalCommands {
+  @Commands.GlobalCommand({ title: "Peek Type Hierarchy" })
+  static showTypeHierarchy() {
+    return updateHistory(peekTypeHierarchy());
+  }
+
+  @Commands.GlobalCommand({ title: "Peek Call Hierarchy" })
+  static showCallHierarchy() {
+    return updateHistory(commands.executeCommand("editor.showCallHierarchy"));
+  }
+}
 
 Modules.register(activate);

@@ -9,8 +9,9 @@ import { fileMatch } from "@sergei-dyshel/node";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import { getConfiguration } from "../utils/configuration";
+import { baseCommandsMetadata } from "../common";
 import { getValidWorkspaceFolders } from "../utils/workspace";
 import { filterAsync, MAP_UNDEFINED, mapSomeAsync } from "./async";
 import { Modules } from "./module";
@@ -462,74 +463,56 @@ function fetchAllParams() {
   return allTasks;
 }
 
-function registerTaskCommand(
-  ...cmds: Array<
-    Omit<UserCommands.Command, "callback"> & {
-      task: {
-        name: string;
-        options?: TaskRunOptions;
-      };
-    }
-  >
-) {
-  UserCommands.register(
-    ...cmds.map((cmd) => ({
-      command: cmd.command,
-      title: cmd.title,
-      keybinding: cmd.keybinding,
-      callback: async () => runConfiguredTask(cmd.task.name, cmd.task.options),
-    })),
-  );
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "tasks" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class TaskCommands {
+  @Commands.GlobalCommand({
+    title: "Run last build task",
+    name: "qcfg.tasks.build.last",
+    keybinding: "cmd+k cmd+b",
+  })
+  static buildLast() {
+    return runLastBuildTask();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Show list of tasks",
+    keybinding: "alt+t",
+  })
+  static show() {
+    return showTasks();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Run default build task",
+    name: "qcfg.tasks.build.default",
+    keybinding: "cmd+k cmd+shift+b",
+  })
+  static buildDefault() {
+    return runDefaultBuildTask();
+  }
 }
 
-UserCommands.register(
-  {
-    command: "qcfg.tasks.build.last",
-    title: "Run last build task",
-    keybinding: {
-      key: "cmd+k cmd+b",
-    },
-    callback: runLastBuildTask,
-  },
-  {
-    command: "qcfg.tasks.show",
-    title: "Show list of tasks",
-    keybinding: {
-      key: "alt+t",
-    },
-    callback: showTasks,
-  },
-  {
-    command: "qcfg.tasks.build.default",
-    title: "Run default build task",
-    keybinding: {
-      key: "cmd+k cmd+shift+b",
-    },
-    callback: runDefaultBuildTask,
-  },
-);
-
-registerTaskCommand(
-  {
-    command: "qcfg.jump2line",
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class TaskGlobalCommands {
+  @Commands.GlobalCommand({
     title: "Jump to line",
     keybinding: "cmd+k cmd+l",
-    task: {
-      name: "jump2line",
-      options: {
-        folder: "all",
-      },
-    },
-  },
-  {
-    command: "qcfg.syg",
+  })
+  static jump2line() {
+    return runConfiguredTask("jump2line", { folder: "all" });
+  }
+
+  @Commands.GlobalCommand({
     title: "Syg",
     keybinding: "alt+s",
-    task: {
-      name: "syg",
-    },
-  },
-);
+  })
+  static syg() {
+    return runConfiguredTask("syg");
+  }
+}
 
 // eslint-disable-next-line @typescript-eslint/no-empty-function
 function activate(_context: ExtensionContext) {}

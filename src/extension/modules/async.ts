@@ -4,9 +4,10 @@ import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { zipArrays } from "@sergei-dyshel/typescript/array";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import { Modules } from "./module";
-import { WhenContext } from "./utils";
+import { baseCommandsMetadata } from "../common";
 
 type Callback = () => Promise<void>;
 type Resolve = () => void;
@@ -238,32 +239,33 @@ export function asyncRetry<T extends AsyncFunction>(
 }
 
 let sequentialAsyncByDefault = false;
-const ASYNC_IS_SEQUENTIAL = "qcfgAsyncIsSequential";
+const asyncIsSequential = new When.UserBooleanContext("qcfgAsyncIsSequential");
 
 function activate(_: ExtensionContext) {
   const seqStr = sequentialAsyncByDefault ? "SEQUENTIAL" : "PARALLEL";
   logger.info(`Async mapping is ${seqStr} by default`);
 }
 
-UserCommands.register(
-  {
-    command: "qcfg.debug.sequentialAsyncOn",
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "debug" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class AsyncCommands {
+  @Commands.GlobalCommand({
     title: "Make mapAsync SEQUENTIAL",
-    enablement: `!${ASYNC_IS_SEQUENTIAL}`,
-    callback: async () => {
-      sequentialAsyncByDefault = true;
-      await WhenContext.set(ASYNC_IS_SEQUENTIAL);
-    },
-  },
-  {
-    command: "qcfg.debug.sequentialAsyncOf",
+    enablement: When.not(asyncIsSequential),
+  })
+  static async sequentialAsyncOn() {
+    sequentialAsyncByDefault = true;
+    await asyncIsSequential.set();
+  }
+
+  @Commands.GlobalCommand({
     title: "Make mapAsync PARALLEL",
-    enablement: ASYNC_IS_SEQUENTIAL,
-    callback: async () => {
-      sequentialAsyncByDefault = false;
-      await WhenContext.clear(ASYNC_IS_SEQUENTIAL);
-    },
-  },
-);
+    enablement: asyncIsSequential,
+  })
+  static async sequentialAsyncOf() {
+    sequentialAsyncByDefault = false;
+    await asyncIsSequential.unset();
+  }
+}
 
 Modules.register(activate);

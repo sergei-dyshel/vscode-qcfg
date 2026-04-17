@@ -1,8 +1,15 @@
 /* eslint-disable unicorn/prefer-top-level-await */
-import { UserCommands } from "../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
+import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 
 import "../extension/allModules";
 
-export function generateCommands() {
-  return UserCommands.generateJson();
+export function generateCommands(): ExtensionPackageJson.Manifest {
+  const { commands, keybindings } = Commands.generatePackageJson();
+  return {
+    contributes: {
+      commands,
+      keybindings,
+    },
+  };
 }

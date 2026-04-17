@@ -128,7 +128,14 @@ export default tseslint.config(
       "no-restricted-globals": off,
       "no-nested-ternary": off,
       "arrow-function": off,
-      "new-cap": [warn, { newIsCapExceptions: ["default"] }],
+      "new-cap": [
+        warn,
+        {
+          newIsCapExceptions: ["default"],
+          // Commands decorators
+          capIsNewExceptionPattern: "^Commands\\.*",
+        },
+      ],
       indent: off,
 
       // conflicts with prettier (bracket-spacing)
@@ -166,6 +173,8 @@ export default tseslint.config(
         warn,
         {
           allowEmpty: true,
+          // "@Commands." decorator is used on class with static commands
+          allowWithDecorator: true,
         },
       ],
       "@typescript-eslint/no-magic-numbers": off,

@@ -16,8 +16,9 @@ import { logger } from "../../library/logging";
 import { dirname } from "node:path";
 import { spawn } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import { getDocumentRootThrowing } from "../utils/document";
+import { baseCommandsMetadata } from "../common";
 import {
   listenAsyncWrapped,
   registerAsyncCommandWrapped,
@@ -126,26 +127,26 @@ function activate(context: ExtensionContext) {
   );
 }
 
-async function goToCharacterPosition() {
-  const editor = getActiveTextEditor();
-  const offset = await window.showInputBox({
-    title: "Enter character offset",
-    prompt: "Enter number",
-    validateInput: (value) =>
-      Number.isNaN(Number.parseInt(value))
-        ? "Value is not a number"
-        : undefined,
-  });
-  if (!offset) return;
-  const cursor = editor.document.positionAt(Number.parseInt(offset));
-  editor.selection = new Selection(cursor, cursor);
-  editor.revealRange(editor.selection);
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class MiscCommands {
+  @Commands.GlobalCommand({ title: "Go to character position" })
+  static async goToCharacterPosition() {
+    const editor = getActiveTextEditor();
+    const offset = await window.showInputBox({
+      title: "Enter character offset",
+      prompt: "Enter number",
+      validateInput: (value) =>
+        Number.isNaN(Number.parseInt(value))
+          ? "Value is not a number"
+          : undefined,
+    });
+    if (!offset) return;
+    const cursor = editor.document.positionAt(Number.parseInt(offset));
+    editor.selection = new Selection(cursor, cursor);
+    editor.revealRange(editor.selection);
+  }
 }
-
-UserCommands.register({
-  command: "qcfg.goToCharacterPosition",
-  title: "Go to character position",
-  callback: goToCharacterPosition,
-});
 
 Modules.register(activate);

@@ -14,7 +14,7 @@ import { logger, Logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { realpathSync } from "node:fs";
 import { diffArrays } from "@sergei-dyshel/typescript/array";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import {
   Ccls,
   CclsCallHierarchyProvider,
@@ -23,6 +23,7 @@ import {
 import type { Clangd } from "../utils/clangd";
 import { ClangdTypeHierarchyProvider } from "../utils/clangd";
 import { getConfiguration } from "../utils/configuration";
+import { baseCommandsMetadata } from "../common";
 import { ConditionalResource } from "../utils/disposable";
 import {
   c2pConverter,
@@ -482,36 +483,40 @@ function activate(context: ExtensionContext) {
   );
 }
 
-UserCommands.register(
-  {
-    command: "qcfg.clangd.refresh",
-    title: "Refresh clangd",
-    callback: async () => clangdWrapper.refresh(),
-  },
-  {
-    command: "qcfg.langClient.rebuildIndex",
-    title: "Rebuild index for language clients",
-    callback: async () =>
-      mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.rebuildIndex()).then(
-        () => {},
-      ),
-  },
-  {
-    command: "qcfg.langClient.reindexVisibleFiles",
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "langClient" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class LangClientCommands {
+  @Commands.GlobalCommand({ title: "Rebuild index for language clients" })
+  static rebuildIndex() {
+    return mapAsync(ALL_CLIENTS, async (wrapper) =>
+      wrapper.rebuildIndex(),
+    ).then(() => {});
+  }
+
+  @Commands.GlobalCommand({
     title: "C/C++ language servers - reindex visible files",
-    callback: async () => {
-      const visibleDocuments = new Map(
-        window.visibleTextEditors.map((editor) => [editor.document, editor]),
-      );
-      await mapAsync(
-        [...visibleDocuments.entries()],
-        async ([document, editor]) => {
-          await touchDocument(editor);
-          await document.save();
-        },
-      );
-    },
-  },
-);
+  })
+  static async reindexVisibleFiles() {
+    const visibleDocuments = new Map(
+      window.visibleTextEditors.map((editor) => [editor.document, editor]),
+    );
+    await mapAsync(
+      [...visibleDocuments.entries()],
+      async ([document, editor]) => {
+        await touchDocument(editor);
+        await document.save();
+      },
+    );
+  }
+}
+
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "clangd" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class ClangdCommands {
+  @Commands.GlobalCommand({ title: "Refresh clangd" })
+  static refresh() {
+    return clangdWrapper.refresh();
+  }
+}
 
 Modules.register(activate);

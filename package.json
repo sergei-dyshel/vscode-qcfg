@@ -1945,30 +1945,25 @@
       },
       {
         "command": "qcfg.historyWrap.gotoSymbol",
-        "key": "ctrl+t",
-        "mac": "cmd+t"
+        "key": "cmd+t"
       },
       {
         "command": "qcfg.historyWrap.openPreviousEditorFromHistory",
-        "key": "ctrl+e",
-        "mac": "cmd+e",
+        "key": "cmd+e",
         "when": "editorTextFocus && !inQuickOpen"
       },
       {
         "command": "qcfg.historyWrap.quickOpen",
-        "key": "ctrl+enter",
-        "mac": "cmd+enter",
+        "key": "cmd+enter",
         "when": "!referenceSearchTreeFocused && !searchViewletFocus && !commentEditorFocused"
       },
       {
         "command": "qcfg.historyWrap.showAllSymbols",
-        "key": "ctrl+shift+t",
-        "mac": "cmd+shift+t"
+        "key": "cmd+shift+t"
       },
       {
         "command": "qcfg.jump2line",
-        "key": "ctrl+k ctrl+l",
-        "mac": "cmd+k cmd+l"
+        "key": "cmd+k cmd+l"
       },
       {
         "key": "down",
@@ -2168,8 +2163,7 @@
       },
       {
         "command": "qcfg.syg",
-        "key": "alt+s",
-        "mac": "alt+s"
+        "key": "alt+s"
       },
       {
         "key": "cmd+k cmd+shift+down",
@@ -2206,18 +2200,15 @@
       },
       {
         "command": "qcfg.tasks.build.default",
-        "key": "ctrl+k ctrl+shift+b",
-        "mac": "cmd+k cmd+shift+b"
+        "key": "cmd+k cmd+shift+b"
       },
       {
         "command": "qcfg.tasks.build.last",
-        "key": "ctrl+k ctrl+b",
-        "mac": "cmd+k cmd+b"
+        "key": "cmd+k cmd+b"
       },
       {
         "command": "qcfg.tasks.show",
-        "key": "alt+t",
-        "mac": "alt+t"
+        "key": "alt+t"
       },
       {
         "key": "cmd+k cmd+j",

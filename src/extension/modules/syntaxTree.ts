@@ -19,11 +19,12 @@ import type {
 } from "../../library/treeSitter";
 import { nodeCompare, TreeSitter } from "../../library/treeSitter";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import { mapAsync } from "./async";
 import { NumRange } from "./documentUtils";
 import { handleErrors, handleStd, listenWrapped } from "./exception";
 import { Modules } from "./module";
+import { baseCommandsMetadata } from "../common";
 
 const UPDATE_DELAY_MS = 1000;
 
@@ -252,12 +253,13 @@ function activate(context: ExtensionContext) {
   onDidChangeActiveTextEditor(window.activeTextEditor);
 }
 
-UserCommands.register({
-  command: "qcfg.syntaxTree.verify",
-  title: "Verify syntax tree",
-  callback: () => {
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "syntaxTree" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SyntaxTreeCommands {
+  @Commands.GlobalCommand({ title: "Verify syntax tree" })
+  static verify() {
     trees.get(getActiveTextEditor().document).verify();
-  },
-});
+  }
+}
 
 Modules.register(activate);

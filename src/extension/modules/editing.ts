@@ -27,8 +27,9 @@ import {
   workspace,
 } from "vscode";
 import { exists } from "@sergei-dyshel/node/filesystem";
-import { UserCommands } from "../../library/userCommands";
+import { Commands } from "@sergei-dyshel/vscode";
 import { lineIndentation } from "./documentUtils";
+import { baseCommandsMetadata } from "../common";
 import {
   registerAsyncCommandWrapped,
   registerSyncCommandWrapped,
@@ -285,24 +286,21 @@ async function executeCompletionItemProvider() {
   console.info(complList);
 }
 
-UserCommands.register(
-  {
-    command: "qcfg.editor.revealAtTop",
-    title: "Reveal selection at top",
-    callback: () => {
-      const editor = getActiveTextEditor();
-      editor.revealRange(editor.selection, TextEditorRevealType.AtTop);
-    },
-  },
-  {
-    command: "qcfg.editor.revealInCenter",
-    title: "Reveal selection in center",
-    callback: () => {
-      const editor = getActiveTextEditor();
-      editor.revealRange(editor.selection, TextEditorRevealType.InCenter);
-    },
-  },
-);
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "editor" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class EditingCommands {
+  @Commands.GlobalCommand({ title: "Reveal selection at top" })
+  static revealAtTop() {
+    const editor = getActiveTextEditor();
+    editor.revealRange(editor.selection, TextEditorRevealType.AtTop);
+  }
+
+  @Commands.GlobalCommand({ title: "Reveal selection in center" })
+  static revealInCenter() {
+    const editor = getActiveTextEditor();
+    editor.revealRange(editor.selection, TextEditorRevealType.InCenter);
+  }
+}
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
