@@ -4,8 +4,9 @@ import type {
   IdentifyResult,
   RemoteRouter,
 } from "../extension/modules/remoteServer";
+import { resolve as resolvePath } from "node:path";
+import { inspect, type InspectOptions } from "node:util";
 import { LogLevel, Logger, logger } from "./logging";
-import * as nodejs from "./nodejs";
 import { str } from "@sergei-dyshel/typescript";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { isSubPath } from "@sergei-dyshel/node/path";
@@ -75,11 +76,8 @@ export class IdentifiedClient extends RemoteClient {
     return `RemoteClient(port=${this.port})`;
   }
 
-  [nodejs.util.inspect.custom](
-    _depth: unknown,
-    options: nodejs.util.InspectOptions,
-  ) {
-    return nodejs.util.inspect({ port: this.port, ...this.info }, options);
+  [inspect.custom](_depth: unknown, options: InspectOptions) {
+    return inspect({ port: this.port, ...this.info }, options);
   }
 
   static async connect(
@@ -100,13 +98,13 @@ export class IdentifiedClient extends RemoteClient {
 export class MultiClient {
   private constructor(public clients: IdentifiedClient[]) {
     logger.info(
-      `Connected clients: ${nodejs.util.inspect(clients, { breakLength: 1024 })}`,
+      `Connected clients: ${inspect(clients, { breakLength: 1024 })}`,
     );
   }
 
   /** Safe version of {@link findByPath} */
   findByPathSafe(path: string): IdentifiedClient | undefined {
-    const absPath = nodejs.path.resolve(process.cwd(), path);
+    const absPath = resolvePath(process.cwd(), path);
     for (const client of this.clients)
       for (const wsFolder of client.info.workspaceFolders ?? [])
         if (isSubPath(wsFolder, absPath)) return client;

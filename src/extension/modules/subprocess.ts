@@ -1,6 +1,13 @@
 import * as vscode from "vscode";
 import { logger, Logger, LogLevel } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
+import {
+  exec,
+  execFile,
+  spawnSync,
+  type ChildProcess,
+  type SpawnSyncReturns,
+} from "node:child_process";
+import { promisify } from "node:util";
 
 const DEFAULT_LOG_LEVEL = LogLevel.TRACE;
 
@@ -46,14 +53,14 @@ export function runSubprocessSync(
   command: string | string[],
   options?: SubprocessOptions,
 ): ExecResult {
-  const returns: nodejs.child_process.SpawnSyncReturns<string> =
+  const returns: SpawnSyncReturns<string> =
     typeof command === "string"
-      ? nodejs.child_process.spawnSync(command, [], {
+      ? spawnSync(command, [], {
           shell: true,
           encoding: "utf8",
           ...options,
         })
-      : nodejs.child_process.spawnSync(command[0], command.slice(1), {
+      : spawnSync(command[0], command.slice(1), {
           encoding: "utf8",
           ...options,
         });
@@ -74,12 +81,8 @@ export class Subprocess {
     this.logLevel = options?.logLevel ?? DEFAULT_LOG_LEVEL;
     this.process =
       typeof command === "string"
-        ? nodejs.child_process.exec(
-            command,
-            options ?? {},
-            this.callback.bind(this),
-          )
-        : nodejs.child_process.execFile(
+        ? exec(command, options ?? {}, this.callback.bind(this))
+        : execFile(
             command[0],
             command.slice(1),
             options ?? {},
@@ -144,7 +147,7 @@ export class Subprocess {
     reject: (result: ExecResult | Error) => void;
   };
 
-  private readonly process: nodejs.child_process.ChildProcess;
+  private readonly process: ChildProcess;
   status?: vscode.StatusBarItem;
 }
 
@@ -155,10 +158,6 @@ export async function executeSubprocess(
   return new Subprocess(command, options).wait();
 }
 
-export const childProcessExec = nodejs.util.promisify(
-  nodejs.child_process.exec,
-);
+export const childProcessExec = promisify(exec);
 
-export const childProcessExecFile = nodejs.util.promisify(
-  nodejs.child_process.execFile,
-);
+export const childProcessExecFile = promisify(execFile);

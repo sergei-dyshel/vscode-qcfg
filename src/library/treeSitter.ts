@@ -10,8 +10,8 @@ import {
 } from "web-tree-sitter";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { readdir } from "node:fs/promises";
+import { join, parse } from "node:path";
 import { logger } from "./logging";
-import * as nodejs from "./nodejs";
 import { perfTimerify } from "./performance";
 
 export { SyntaxNode };
@@ -99,12 +99,12 @@ export namespace TreeSitter {
   export async function init(mainWasmDir: string, langRootDir: string) {
     await Parser.init({
       locateFile: (scriptName: string, _scriptDirectory: string) =>
-        nodejs.path.join(mainWasmDir, scriptName),
+        join(mainWasmDir, scriptName),
     });
     langRoot = langRootDir;
     const langFiles = await readdir(langRoot);
     for (const file of langFiles) {
-      const id = removePrefix(nodejs.path.parse(file).name, "tree-sitter-");
+      const id = removePrefix(parse(file).name, "tree-sitter-");
       languages[id] = new Language(id);
     }
   }
@@ -134,7 +134,7 @@ const languages: Record<string, TreeSitter.Language> = {};
 async function createParser(language: string) {
   const start = Date.now();
   const lang = await Language.load(
-    nodejs.path.join(langRoot!, `tree-sitter-${language}.wasm`),
+    join(langRoot!, `tree-sitter-${language}.wasm`),
   );
   logger.info(
     `Loading language "${language}" took ${

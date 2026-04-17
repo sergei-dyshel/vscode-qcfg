@@ -14,7 +14,7 @@ import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
-import * as nodejs from "../../library/nodejs";
+import { join } from "node:path";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
 import { handleAsyncStd, registerCommandWrapped } from "./exception";
@@ -59,16 +59,13 @@ function getBackupDir(scope: PersistentScope) {
   const DIR_NAME = "persistent-state";
   const storagePath = getStoragePath(scope);
   assertNotNull(storagePath);
-  return nodejs.path.join(storagePath, DIR_NAME);
+  return join(storagePath, DIR_NAME);
 }
 
 async function backupPersistentState(scope: PersistentScope) {
   const backupDir = getBackupDir(scope);
   await mkdir(backupDir, { recursive: true });
-  const filename = nodejs.path.join(
-    backupDir,
-    new Date().toISOString() + ".json",
-  );
+  const filename = join(backupDir, new Date().toISOString() + ".json");
   const backup = JSON.stringify(getBackupJson(scope), undefined, 4);
   await writeFile(filename, backup);
 
@@ -82,7 +79,7 @@ async function backupPersistentState(scope: PersistentScope) {
   const filesStat = await mapSomeAsyncAndZip(
     files.map(([name, _type]) => name),
     async (name) => {
-      const fullName = nodejs.path.join(backupDir, name);
+      const fullName = join(backupDir, name);
       return workspace.fs.stat(Uri.file(fullName));
     },
   );
@@ -94,9 +91,9 @@ async function backupPersistentState(scope: PersistentScope) {
   if (filesStat.length > BACKUP_COPIES_TO_KEEP) {
     const filesToDelete = filesStat
       .slice(0, filesStat.length - BACKUP_COPIES_TO_KEEP)
-      .map(([path, _]) => path);
-    await mapAsync(filesToDelete, async (path) =>
-      workspace.fs.delete(Uri.file(nodejs.path.join(backupDir, path))),
+      .map(([filePath, _]) => filePath);
+    await mapAsync(filesToDelete, async (filePath) =>
+      workspace.fs.delete(Uri.file(join(backupDir, filePath))),
     );
     logger.debug(str`Deleted old backups ${filesToDelete}`);
   }

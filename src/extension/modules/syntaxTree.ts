@@ -11,7 +11,7 @@ import type {
 import { EventEmitter, Position, Range, window, workspace } from "vscode";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { Logger } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
+import { parse } from "node:path";
 import type {
   SyntaxNode,
   SyntaxTree,
@@ -91,7 +91,7 @@ export const onSyntaxTreeUpdated: Event<SyntaxTreeUpdatedEvent> = emmiter.event;
 class DocumentContext {
   constructor(private readonly document: TextDocument) {
     this.logger = new Logger({
-      instance: nodejs.path.parse(document.fileName).name,
+      instance: parse(document.fileName).name,
     });
     this.language = TreeSitter.language(document.languageId);
   }

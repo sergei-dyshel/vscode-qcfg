@@ -2,7 +2,8 @@ import * as vscode from "vscode";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
-import * as nodejs from "../../library/nodejs";
+import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { parseJsonFileSync } from "./json";
 import { Modules } from "./module";
 
@@ -25,8 +26,8 @@ function fetchLangConfigs() {
     if (!json.contributes) continue;
     for (const themeData of json.contributes.themes ?? []) {
       const label = themeData.label!;
-      const fullPath = nodejs.path.join(ext.extensionPath, themeData.path);
-      if (!nodejs.fs.existsSync(fullPath)) continue;
+      const fullPath = join(ext.extensionPath, themeData.path);
+      if (!existsSync(fullPath)) continue;
       colorThemeFiles[label] = fullPath;
     }
     for (const langData of json.contributes.languages ?? []) {
@@ -34,11 +35,8 @@ function fetchLangConfigs() {
       if (!langData.configuration) {
         continue;
       }
-      const langFilePath = nodejs.path.join(
-        ext.extensionPath,
-        langData.configuration,
-      );
-      if (!nodejs.fs.existsSync(langFilePath)) continue;
+      const langFilePath = join(ext.extensionPath, langData.configuration);
+      if (!existsSync(langFilePath)) continue;
       const langConfig = parseJsonFileSync(
         langFilePath,
       ) as vscode.LanguageConfiguration;

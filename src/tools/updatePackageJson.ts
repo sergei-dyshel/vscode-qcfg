@@ -1,8 +1,8 @@
 import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import { JsoncEditor } from "@sergei-dyshel/typescript";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
+import { readFileSync, writeFileSync } from "node:fs";
 import { globSync } from "@sergei-dyshel/node/filesystem";
-import * as nodejs from "../library/nodejs";
 import { generateCommands } from "./generateCommands";
 import { generateConfig } from "./generateConfig";
 import { generateMacTermBindings } from "./generateMacTermBindings";
@@ -18,7 +18,7 @@ function main() {
   const manifests: ExtensionPackageJson.Manifest[] = [];
 
   for (const file of globSync("package/*.json")) {
-    const jsonText = nodejs.fs.readFileSync(file).toString();
+    const jsonText = readFileSync(file).toString();
     const json = JSON.parse(jsonText) as ExtensionPackageJson.Manifest;
     if (!json.contributes) {
       throw new Error(`No contribution points in ${file}`);
@@ -59,7 +59,7 @@ function main() {
     ),
   );
 
-  const oldText = nodejs.fs.readFileSync(PACKAGE_JSON).toString();
+  const oldText = readFileSync(PACKAGE_JSON).toString();
 
   const editor = new JsoncEditor(oldText);
   editor.options.formattingOptions = {
@@ -71,7 +71,7 @@ function main() {
   editor.modify(["contributes", "keybindings"], keybindings);
   editor.modify(["contributes", "configuration", "properties"], configuration);
 
-  nodejs.fs.writeFileSync(PACKAGE_JSON, editor.text);
+  writeFileSync(PACKAGE_JSON, editor.text);
 
   const oldJson = JSON.parse(oldText) as ExtensionPackageJson.Manifest;
   const newJson = JSON.parse(editor.text) as ExtensionPackageJson.Manifest;

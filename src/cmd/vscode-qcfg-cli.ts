@@ -1,8 +1,8 @@
 /* eslint-disable unicorn/filename-case */
 /* eslint-disable class-methods-use-this */
+import { existsSync } from "node:fs";
 import { LogLevel, registerLogHandler } from "../library/logging";
 import { StreamHandler } from "../library/loggingHandlers";
-import * as nodejs from "../library/nodejs";
 import { IdentifiedClient } from "../library/remoteClient";
 import { MultiClient } from "../library/remoteClient";
 import { parseNumber } from "@sergei-dyshel/typescript/string";
@@ -257,7 +257,7 @@ class CliApp {
   async openFile(args: opt.InferValue<typeof openFileCommand>) {
     const [path, line = undefined, col = undefined] = args.file.split(":");
     const client = await this.getClient(args.instance, path);
-    assert(nodejs.fs.existsSync(path), `File "${path}" does not exist`);
+    assert(existsSync(path), `File "${path}" does not exist`);
     return client.trpc.openFile.mutate({
       path,
       line: args.line ?? parseNumber(line),

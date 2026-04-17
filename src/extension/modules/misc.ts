@@ -13,7 +13,8 @@ import {
 } from "vscode";
 import { realpath } from "node:fs/promises";
 import { logger } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
+import { dirname } from "node:path";
+import { spawn } from "node:child_process";
 import { setTimeout } from "node:timers/promises";
 import { UserCommands } from "../../library/userCommands";
 import { getDocumentRootThrowing } from "../utils/document";
@@ -47,8 +48,8 @@ function terminalInWorkspaceFolder() {
 function terminalInFileFolder() {
   const document = getActiveTextEditor().document;
   const relPath = workspace.asRelativePath(document.fileName);
-  const name = nodejs.path.dirname(relPath);
-  openOrCreateTerminal(name, nodejs.path.dirname(document.fileName));
+  const name = dirname(relPath);
+  openOrCreateTerminal(name, dirname(document.fileName));
 }
 
 async function runCommand() {
@@ -102,7 +103,7 @@ async function autoOpenRealPath(editor: TextEditor | undefined) {
 
 function checkSpawnTime() {
   const start = Date.now();
-  nodejs.child_process.spawn("ls", ["."]);
+  spawn("ls", ["."]);
   logger.info(`spawn sync time: ${Date.now() - start}`);
 }
 

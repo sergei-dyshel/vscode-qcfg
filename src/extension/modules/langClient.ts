@@ -12,7 +12,7 @@ import * as client from "vscode-languageclient";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
-import * as nodejs from "../../library/nodejs";
+import { realpathSync } from "node:fs";
 import { diffArrays } from "@sergei-dyshel/typescript/array";
 import { UserCommands } from "../../library/userCommands";
 import {
@@ -315,7 +315,7 @@ async function compareOnType(
     const locs = await getter(wrapper, uri, pos);
     // some lang servers don't automatically resolve symlinks
     for (const loc of locs)
-      loc.uri = Uri.file(nodejs.fs.realpathSync.native(loc.uri.fsPath));
+      loc.uri = Uri.file(realpathSync.native(loc.uri.fsPath));
     locs.sort(locationCompare);
     arrayUniq(locs, locationEquals);
     wrlocs.push(

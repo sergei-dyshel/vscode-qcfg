@@ -1,7 +1,7 @@
 // Must not import any modules
 import { reverseIter } from "@sergei-dyshel/typescript/array";
 import type { ExtensionContext } from "vscode";
-import * as nodejs from "../../library/nodejs";
+import { parse } from "node:path";
 import { getCallsite } from "../../library/sourceMap";
 
 declare global {
@@ -16,12 +16,12 @@ export namespace Modules {
     activate: ActivationFunc,
     deactivate?: DeactivationFunc,
   ) {
-    const name = nodejs.path.parse(getCallsite(2).fileName).name;
+    const name = parse(getCallsite(2).fileName).name;
     modules.push({ name, activate, deactivate });
   }
 
   export function exportObject(obj: object) {
-    const name = nodejs.path.parse(getCallsite(2).fileName).name;
+    const name = parse(getCallsite(2).fileName).name;
     globalThis.qcfg[name] = obj;
   }
 

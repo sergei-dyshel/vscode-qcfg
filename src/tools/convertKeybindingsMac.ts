@@ -1,9 +1,9 @@
+import { readFileSync } from "node:fs";
 import * as jsonc from "jsonc-parser";
-import * as nodejs from "../library/nodejs";
 
 const path = process.argv[2];
 
-const text = nodejs.fs.readFileSync(path, "utf8");
+const text = readFileSync(path, "utf8");
 // const parsed = jsonc.parseTree(text);
 
 const origin = JSON.parse(jsonc.stripComments(text)) as KeyBinding[];

@@ -14,7 +14,8 @@ import type { default as Watcher } from "watcher" with { "resolution-mode": "req
 import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
 import { exists } from "@sergei-dyshel/node/filesystem";
 import { logger } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
+import { join } from "node:path";
+import { realpathSync } from "node:fs";
 import { documentRangePreview } from "../utils/document";
 import { setMapAsync } from "./async";
 
@@ -37,11 +38,11 @@ export function getTempFile() {
   return tempy.file();
 }
 
-export function expandHome(path: string): string {
-  if (path.startsWith("~/")) {
-    return nodejs.path.join(process.env["HOME"]!, path.slice(2));
+export function expandHome(filePath: string): string {
+  if (filePath.startsWith("~/")) {
+    return join(process.env["HOME"]!, filePath.slice(2));
   }
-  return path;
+  return filePath;
 }
 
 export function getWorkspaceFolderByName(
@@ -54,15 +55,15 @@ export function getWorkspaceFolderByName(
   return undefined;
 }
 
-export function realPathSync(path: string): string {
-  return nodejs.fs.realpathSync(path);
+export function realPathSync(filePath: string): string {
+  return realpathSync(filePath);
 }
 
 export async function existsInRoot(
   wsFolder: WorkspaceFolder,
   fileName: string,
 ) {
-  return exists(nodejs.path.join(wsFolder.uri.fsPath, fileName));
+  return exists(join(wsFolder.uri.fsPath, fileName));
 }
 
 /**

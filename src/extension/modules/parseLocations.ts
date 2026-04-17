@@ -2,7 +2,7 @@ import { searchFirst } from "@sergei-dyshel/typescript/string";
 import { positionAsRange } from "@sergei-dyshel/vscode";
 import type { TextDocument, WorkspaceFolder } from "vscode";
 import { Location, Position, Range, Uri, workspace } from "vscode";
-import * as nodejs from "../../library/nodejs";
+import { resolve } from "node:path";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { mapAsync } from "./async";
 import { Subprocess } from "./subprocess";
@@ -51,7 +51,7 @@ export function parseLocation(
   if (!groups["file"]) return;
   const column = groups["column"] ? Number(groups["column"]) : 1;
   return new Location(
-    Uri.file(nodejs.path.resolve(base, groups["file"])),
+    Uri.file(resolve(base, groups["file"])),
     new Position(Number(groups["line"]) - 1, column - 1),
   );
 }

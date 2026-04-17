@@ -1,6 +1,6 @@
 import type { WorkspaceFolder } from "vscode";
 import { FileSystemError, Uri, workspace } from "vscode";
-import * as nodejs from "../../library/nodejs";
+import { realpath } from "node:fs/promises";
 import { filterAsync } from "../modules/async";
 
 export async function uriExists(uri: Uri) {
@@ -39,7 +39,7 @@ export async function workspaceResolveSymlink(uri: Uri) {
   if (uri.scheme !== "file") return uri;
   if (!(await uriExists(uri))) return uri;
   let path = uri.fsPath;
-  path = await nodejs.fsPromises.realpath(path);
+  path = await realpath(path);
 
   const newUri = Uri.file(path);
   return workspace.getWorkspaceFolder(newUri) ? newUri : uri;

@@ -3,7 +3,7 @@ import type { ExtensionContext } from "vscode";
 import { RelativePattern, Uri, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { exists } from "@sergei-dyshel/node/filesystem";
-import * as nodejs from "../../library/nodejs";
+import { extname, relative } from "node:path";
 import { basename, stripExt } from "@sergei-dyshel/node/path";
 import { getConfiguration } from "../utils/configuration";
 import { getDocumentWorkspaceFolder } from "../utils/document";
@@ -15,7 +15,7 @@ async function switchToAlternate() {
   const document = editor.document;
   const filePath = document.fileName;
   const relPath = workspace.asRelativePath(document.fileName);
-  const ext = nodejs.path.extname(filePath);
+  const ext = extname(filePath);
   const mapping = getConfiguration().getNotNull("qcfg.alternate.mapping");
   const altExts = mapping[ext];
   assertNotNull(altExts, `No alternate mapping configured for ${ext}`);
@@ -45,7 +45,7 @@ async function switchToAlternate() {
     }
     const qp = new GenericQuickPick(
       (uri) => ({
-        label: nodejs.path.relative(folder.uri.fsPath, uri.fsPath),
+        label: relative(folder.uri.fsPath, uri.fsPath),
       }),
       files,
     );

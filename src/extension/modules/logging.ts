@@ -23,7 +23,8 @@ import {
   TextLogHandler,
 } from "../../library/logging";
 import { FileHandler } from "../../library/loggingHandlers";
-import * as nodejs from "../../library/nodejs";
+import { existsSync } from "node:fs";
+import { parse } from "node:path";
 import { registerStringifier, str } from "@sergei-dyshel/typescript";
 import type { SyntaxNode, TreeSitter } from "../../library/treeSitter";
 import { extensionDebug } from "../utils/extensionContext";
@@ -149,8 +150,8 @@ class OutputChannelHandler extends TextLogHandler {
 function getLogFileName() {
   const EXT = "vscode-qcfg.log";
   const wsFile = workspace.workspaceFile;
-  if (wsFile && nodejs.fs.existsSync(wsFile.fsPath)) {
-    const data = nodejs.path.parse(wsFile.fsPath);
+  if (wsFile && existsSync(wsFile.fsPath)) {
+    const data = parse(wsFile.fsPath);
     return `${data.dir}/.${data.name}.${EXT}`;
   }
   if (workspace.workspaceFolders) {

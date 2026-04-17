@@ -27,8 +27,7 @@ import {
 } from "vscode";
 import { Config } from "../../library/config";
 import { logger, LogLevel } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
-import { dirname as dirName } from "node:path";
+import { dirname as dirName, relative } from "node:path";
 import { basename as baseName, stripExt } from "@sergei-dyshel/node/path";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";
@@ -106,7 +105,7 @@ export class TaskContext {
       this.vars["dirName"] = dirName;
       if (this.workspaceFolder) {
         this.vars["workspaceFolder"] = this.workspaceFolder.uri.fsPath;
-        this.vars["relativeFile"] = nodejs.path.relative(
+        this.vars["relativeFile"] = relative(
           this.vars["workspaceFolder"],
           document.fileName,
         );

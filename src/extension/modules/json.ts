@@ -1,6 +1,6 @@
 import * as jsoncParser from "jsonc-parser";
 import { Selection, Uri, window, workspace } from "vscode";
-import * as nodejs from "../../library/nodejs";
+import { readFileSync } from "node:fs";
 import { documentText } from "./documentUtils";
 
 // eslint-disable-next-line import/namespace
@@ -30,7 +30,7 @@ export function parseJsonFileSync(
   path: string,
   options?: JsonParseOptions,
 ): unknown {
-  return parseJson(nodejs.fs.readFileSync(path).toString(), options);
+  return parseJson(readFileSync(path).toString(), options);
 }
 
 export async function parseJsonFileAsync(

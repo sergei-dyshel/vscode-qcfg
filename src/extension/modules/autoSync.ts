@@ -1,7 +1,7 @@
 import type { ExtensionContext, StatusBarItem } from "vscode";
 import { window } from "vscode";
 import { logger } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
+import { relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { getConfiguration } from "../utils/configuration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
@@ -57,9 +57,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
 
   const folder = docs.folder.uri.fsPath;
 
-  const docPaths = docs.documents.map((doc) =>
-    nodejs.path.relative(folder, doc.fileName),
-  );
+  const docPaths = docs.documents.map((doc) => relative(folder, doc.fileName));
   logger.debug(
     `Auto syncing ${docPaths} in ${docs.folder.name} (under ${folder})`,
   );

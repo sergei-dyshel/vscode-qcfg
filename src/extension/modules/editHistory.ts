@@ -23,7 +23,7 @@ import {
 } from "@sergei-dyshel/typescript/error";
 import { Logger } from "../../library/logging";
 import { str, stringify } from "@sergei-dyshel/typescript";
-import * as nodejs from "../../library/nodejs";
+import { parse } from "node:path";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { NumRange } from "./documentUtils";
 import { listenWrapped, registerSyncCommandWrapped } from "./exception";
@@ -47,7 +47,7 @@ class DocumentHistory {
   private lastEdit?: Location;
 
   constructor(private readonly document: TextDocument) {
-    const base = nodejs.path.parse(document.fileName).base;
+    const base = parse(document.fileName).base;
     this.logger = new Logger({ name: "DocumentHistory", instance: base });
   }
 

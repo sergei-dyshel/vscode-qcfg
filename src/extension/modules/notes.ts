@@ -2,7 +2,7 @@ import * as luxon from "luxon";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, Uri, ViewColumn, window, workspace } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import * as nodejs from "../../library/nodejs";
+import { join } from "node:path";
 import { getConfiguration } from "../utils/configuration";
 import { getWorkspaceRoot } from "../utils/workspace";
 import { ConfigSectionWatcher } from "./configWatcher";
@@ -49,11 +49,11 @@ async function newNote() {
     rootPath = folder.uri.fsPath;
   }
 
-  const path = config.get("qcfg.newNote.path");
-  assertNotNull(path, `"qcfg.newNote.path" not defined`);
+  const notePath = config.get("qcfg.newNote.path");
+  assertNotNull(notePath, `"qcfg.newNote.path" not defined`);
   const fileName = luxon.DateTime.now().toFormat("yyyy-MM-dd HH-mm");
   const newFile = Uri.parse(
-    "untitled:" + nodejs.path.join(rootPath, path, fileName + ".md"),
+    "untitled:" + join(rootPath, notePath, fileName + ".md"),
   );
   const document = await workspace.openTextDocument(newFile);
   await window.showTextDocument(document);

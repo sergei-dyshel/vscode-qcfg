@@ -1,5 +1,5 @@
 import { getActiveTextEditor } from "@sergei-dyshel/vscode";
-import * as readline from "node:readline";
+import { createInterface, type ReadLine } from "node:readline";
 import * as shellQuote from "shell-quote";
 import type {
   CancellationToken,
@@ -26,7 +26,12 @@ import { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { exists } from "@sergei-dyshel/node/filesystem";
 import { logger, Logger } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
+import { basename, dirname, join, relative } from "node:path";
+import {
+  spawn,
+  type ChildProcess,
+  type SpawnOptions,
+} from "node:child_process";
 import {
   buildAbbrevPattern,
   buildFuzzyPattern,
@@ -53,13 +58,13 @@ const GTAGS_CHECK = "gtags check";
 
 async function findGtagsDir(dir: string) {
   for (;;) {
-    if (await exists(nodejs.path.join(dir, "GTAGS"))) {
+    if (await exists(join(dir, "GTAGS"))) {
       return dir;
     }
     if (dir === "/") {
       return undefined;
     }
-    dir = nodejs.path.dirname(dir);
+    dir = dirname(dir);
   }
 }
 
@@ -72,7 +77,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   logger.debug(`Found GTAGS in ${gtagsDir}`);
 
   const docPaths = docs.documents.map((doc) =>
-    nodejs.path.relative(gtagsDir, doc.uri.fsPath),
+    relative(gtagsDir, doc.uri.fsPath),
   );
   const docPathsStr = shellQuote.quote(docPaths);
 
@@ -112,8 +117,8 @@ const rootLogger = logger;
 namespace WorkspaceGtags {
   const LIMIT = 1000;
   let quickPick: QuickPick<Item> | undefined;
-  let searchProcess: nodejs.child_process.ChildProcess | undefined;
-  let reader: readline.ReadLine;
+  let searchProcess: ChildProcess | undefined;
+  let reader: ReadLine;
   let gtagsDir: string;
   let searchResults: Item[];
   let searchedQuery: string;
@@ -149,7 +154,7 @@ namespace WorkspaceGtags {
 
   function onDidAccept() {
     const selected = quickPick!.selectedItems[0];
-    const absPath = nodejs.path.join(gtagsDir, selected.file);
+    const absPath = join(gtagsDir, selected.file);
     handleAsyncStd(
       openTagLocation(absPath, {
         line: selected.line,
@@ -195,15 +200,15 @@ namespace WorkspaceGtags {
     searchResults = [];
     currentItems = [];
     limitReached = false;
-    const spawnOptions: nodejs.child_process.SpawnOptions = { cwd: gtagsDir };
+    const spawnOptions: SpawnOptions = { cwd: gtagsDir };
     const pattern = buildFuzzyPattern(query);
     logger.debug(`Searching pattern "${pattern}"`);
-    searchProcess = nodejs.child_process.spawn(
+    searchProcess = spawn(
       "global",
       ["-i", "-n", "-x", "-d", pattern + ".*"],
       spawnOptions,
     );
-    reader = readline.createInterface(searchProcess.stdout!);
+    reader = createInterface(searchProcess.stdout!);
     reader.on("line", onLine);
     reader.on("close", () => {
       logger.debug(
@@ -247,9 +252,7 @@ namespace WorkspaceGtags {
     const tag = parseLine(line);
     return {
       label: tag.name,
-      description: `${nodejs.path.basename(tag.file)}   ${tag.line}  ${
-        tag.text
-      }`,
+      description: `${basename(tag.file)}   ${tag.line}  ${tag.text}`,
       ...tag,
     };
   }
@@ -264,7 +267,7 @@ interface TagInfo {
 
 function tagToLocation(tag: TagInfo, gtagsDir: string): Location {
   return new Location(
-    Uri.file(nodejs.path.join(gtagsDir, tag.file)),
+    Uri.file(join(gtagsDir, tag.file)),
     new Position(tag.line - 1, 0),
   );
 }
@@ -281,7 +284,7 @@ function parseLine(line: string): TagInfo {
 }
 
 function tag2Symbol(tag: TagInfo, gtagsDir: string): SymbolInformation {
-  const fullpath = Uri.file(nodejs.path.join(gtagsDir, tag.file));
+  const fullpath = Uri.file(join(gtagsDir, tag.file));
   const location = new Position(tag.line, 0);
   return new SymbolInformation(
     tag.name,
@@ -367,7 +370,7 @@ async function openDefinition() {
   assert(tags.length > 0, `No definitions found for ${word}`);
   if (tags.length === 1) {
     const tag = tags[0];
-    await openTagLocation(nodejs.path.join(gtagsDir, tag.file), {
+    await openTagLocation(join(gtagsDir, tag.file), {
       line: tag.line,
       tag: tag.name,
     });

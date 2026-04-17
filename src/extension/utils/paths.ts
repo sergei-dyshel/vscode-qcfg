@@ -1,10 +1,10 @@
 import type { WorkspaceFolder } from "vscode";
-import * as nodejs from "../../library/nodejs";
+import { resolve } from "node:path";
 import { extensionContext } from "./extensionContext";
 
 function getUserDir() {
   // taken from https://github.com/shanalikhan/code-settings-sync/blob/master/src/environmentPath.ts
-  return nodejs.path.resolve(
+  return resolve(
     extensionContext().globalStorageUri.fsPath,
     "..",
     "..",
@@ -14,11 +14,11 @@ function getUserDir() {
 }
 
 export function getGlobalSettingsPath() {
-  return nodejs.path.resolve(getUserDir(), SETTINGS_JSON);
+  return resolve(getUserDir(), SETTINGS_JSON);
 }
 
 export function getFolderSettingsPath(folder: WorkspaceFolder) {
-  return nodejs.path.resolve(folder.uri.fsPath, ".vscode", SETTINGS_JSON);
+  return resolve(folder.uri.fsPath, ".vscode", SETTINGS_JSON);
 }
 
 const SETTINGS_JSON = "settings.json";

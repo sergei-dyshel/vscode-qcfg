@@ -8,9 +8,10 @@ import {
   CommandLineAction,
   CommandLineParser,
 } from "@rushstack/ts-command-line";
+import { readFileSync } from "node:fs";
+import { extname } from "node:path";
 import { LogLevel, registerLogHandler } from "../library/logging";
 import { StreamHandler } from "../library/loggingHandlers";
-import * as nodejs from "../library/nodejs";
 import type { SyntaxTree } from "../library/treeSitter";
 import { nodeToObject, TreeSitter } from "../library/treeSitter";
 
@@ -99,14 +100,14 @@ class Cli extends CommandLineParser {
     this.filename = this.filenameParam.value!;
     this.language = this.languageParam.value ?? detectLanguage(this.filename);
     this.tree = TreeSitter.language(this.language).parse(
-      nodejs.fs.readFileSync(this.filename).toString(),
+      readFileSync(this.filename).toString(),
     ) as SyntaxTree;
     return super.onExecute();
   }
 }
 
 function detectLanguage(filename: string): string {
-  const ext = nodejs.path.extname(filename);
+  const ext = extname(filename);
   for (const language in KNOWN_EXTENSIONS) {
     if (KNOWN_EXTENSIONS[language].includes(ext)) {
       return language;

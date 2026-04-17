@@ -10,8 +10,7 @@ import { env, Uri, window } from "vscode";
 import type { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import * as nodejs from "../../library/nodejs";
-import { dirname as dirName } from "node:path";
+import { dirname as dirName, relative } from "node:path";
 import { isSubPath } from "@sergei-dyshel/node/path";
 import {
   expandTemplate,
@@ -62,7 +61,7 @@ async function getInfo(editor: TextEditor) {
   await git.cwd(workdir);
   const hash = await git.revparse("HEAD");
 
-  const file = nodejs.path.relative(workdir, document.fileName);
+  const file = relative(workdir, document.fileName);
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
   const info: Info = {
     workdir,

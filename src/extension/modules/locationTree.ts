@@ -5,7 +5,7 @@ import { URI } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
 import { assert, asInstanceOf } from "@sergei-dyshel/typescript/error";
-import * as nodejs from "../../library/nodejs";
+import { join, sep } from "node:path";
 import { stringify } from "@sergei-dyshel/typescript";
 import { documentRangePreview } from "../utils/document";
 import { mapSomeAsyncAndZip } from "./async";
@@ -198,8 +198,8 @@ namespace TreeBuilder {
 
   function build(files: FileInFolder[]): Forest {
     const forest = createForest();
-    for (const [path, node] of files) {
-      const components = path.split(nodejs.path.sep);
+    for (const [filePath, node] of files) {
+      const components = filePath.split(sep);
       // if (components[0] === "") components.shift();
       insert(forest, components, node);
     }
@@ -216,7 +216,7 @@ namespace TreeBuilder {
       const [subcomp, subtree] = tree.entries().next().value!;
       if (!(subtree instanceof Map)) continue;
       forest.delete(comp);
-      forest.set(nodejs.path.join(comp, subcomp), subtree);
+      forest.set(join(comp, subcomp), subtree);
     }
   }
 
@@ -227,14 +227,14 @@ namespace TreeBuilder {
     options: LocationTreeOptions,
   ): StaticTreeNode[] {
     const nodes: StaticTreeNode[] = [];
-    for (const [path, tree] of forest) {
+    for (const [filePath, tree] of forest) {
       if (tree instanceof FileNode) nodes.push(tree);
       else {
-        const fullPath = nodejs.path.join(prefix, path);
+        const fullPath = join(prefix, filePath);
         const dirNode = new DirNode(
           URI.appendPath(root, fullPath),
           // fix absolute paths to start with slash
-          prefix === "" && root.path === "/" ? "/" + path : path,
+          prefix === "" && root.path === "/" ? "/" + filePath : filePath,
           options,
         );
         dirNode.addChildren(convertToHierarchy(tree, fullPath, root, options));

@@ -1,16 +1,21 @@
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
+import {
+  createHistogram,
+  performance,
+  PerformanceObserver,
+  type RecordableHistogram,
+} from "node:perf_hooks";
 import { logger } from "./logging";
-import * as nodejs from "./nodejs";
 import type { AnyFunction } from "@sergei-dyshel/typescript/types";
 
-const histograms: Record<string, nodejs.perf_hooks.RecordableHistogram> = {};
+const histograms: Record<string, RecordableHistogram> = {};
 
 export function perfTimerify<T extends AnyFunction>(fn: T): T {
   // eslint-disable-next-line @typescript-eslint/ban-types
   const func = fn as Function;
-  const histogram = nodejs.perf_hooks.createHistogram();
+  const histogram = createHistogram();
   histograms[func.name] = histogram;
-  return nodejs.perf_hooks.performance.timerify(fn, { histogram });
+  return performance.timerify(fn, { histogram });
 }
 
 export function perfTimerifyMethod(
@@ -26,17 +31,17 @@ export function perfTimerifyMethod(
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
   const className: string = target.constructor.name;
   const methodName = property;
-  const histogram = nodejs.perf_hooks.createHistogram();
+  const histogram = createHistogram();
   histograms[`${className}.${methodName}`] = histogram;
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-  descriptor.value = nodejs.perf_hooks.performance.timerify(func, {
+  descriptor.value = performance.timerify(func, {
     histogram,
   });
 }
 
 export function startPerfObserver() {
   logger.info("Starting performance observer");
-  const obs = new nodejs.perf_hooks.PerformanceObserver((list) => {
+  const obs = new PerformanceObserver((list) => {
     const entry = list.getEntries()[0];
     logger.debug(
       `Function "${entry.name}" took ${entry.duration.toFixed(2)} ms`,

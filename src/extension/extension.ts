@@ -2,8 +2,8 @@
 import "./modules/logging";
 
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
+import { join } from "node:path";
 import { logger } from "../library/logging";
-import * as nodejs from "../library/nodejs";
 import { str } from "@sergei-dyshel/typescript";
 import { TreeSitter } from "../library/treeSitter";
 import { Modules } from "./modules/module";
@@ -28,8 +28,8 @@ export async function activate(context: VscodeExtensionContext) {
   await ProposedApi.detectStandard();
 
   await TreeSitter.init(
-    nodejs.path.join(context.extensionPath, "tree-sitter"),
-    nodejs.path.join(context.extensionPath, "tree-sitter"),
+    join(context.extensionPath, "tree-sitter"),
+    join(context.extensionPath, "tree-sitter"),
   );
 
   await Modules.activateAll(context);
