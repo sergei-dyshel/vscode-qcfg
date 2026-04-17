@@ -3,7 +3,7 @@ import { positionAsRange } from "@sergei-dyshel/vscode";
 import type { TextDocument, WorkspaceFolder } from "vscode";
 import { Location, Position, Range, Uri, workspace } from "vscode";
 import * as nodejs from "../../library/nodejs";
-import { concatArrays, filterNonNull } from "../../library/tsUtils";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { mapAsync } from "./async";
 import { Subprocess } from "./subprocess";
 import { offsetPosition } from "./textUtils";
@@ -136,5 +136,5 @@ export async function gatherLocationsFromWorkspace(
       gatherLocationsFromFolder(cmd, folder, format),
     ),
   );
-  return concatArrays<Location>(...locations);
+  return locations.flat();
 }

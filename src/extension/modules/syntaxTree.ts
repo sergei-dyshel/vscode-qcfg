@@ -18,7 +18,7 @@ import type {
   SyntaxTreeEdit,
 } from "../../library/treeSitter";
 import { nodeCompare, TreeSitter } from "../../library/treeSitter";
-import { DefaultMap } from "../../library/tsUtils";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { UserCommands } from "../../library/userCommands";
 import { mapAsync } from "./async";
 import { NumRange } from "./documentUtils";

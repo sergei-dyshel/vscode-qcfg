@@ -9,7 +9,7 @@ import {
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, env, Range, ThemeColor, workspace } from "vscode";
 import { check } from "@sergei-dyshel/typescript/error";
-import { lazyValue } from "../../library/tsUtils";
+import { lazyValue } from "@sergei-dyshel/typescript";
 import { RangeDecorator } from "../utils/decoration";
 import { expandSelectionLinewise, replaceText } from "./editing";
 import { listenWrapped, registerAsyncCommandWrapped } from "./exception";

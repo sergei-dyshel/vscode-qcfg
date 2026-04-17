@@ -14,7 +14,8 @@ import { commands, window, workspace } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
-import { DefaultMap, propagateUndefined } from "../../library/tsUtils";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { liftOptional } from "@sergei-dyshel/typescript";
 import { getBesideViewColumn } from "../utils/window";
 import { listenWrapped, registerAsyncCommandWrapped } from "./exception";
 import { LiveLocationArray, LivePosition } from "./liveLocation";
@@ -42,13 +43,13 @@ export async function updateHistory<T>(
     column = window.activeTextEditor?.viewColumn;
     if (!column) return jump;
   }
-  const before = propagateUndefined(LivePosition.fromEditor)(
+  const before = liftOptional(LivePosition.fromEditor)(
     getVisibleEditor(column),
   );
   try {
     return await jump;
   } finally {
-    const after = propagateUndefined(LivePosition.fromEditor)(
+    const after = liftOptional(LivePosition.fromEditor)(
       getVisibleEditor(column),
     );
     if (

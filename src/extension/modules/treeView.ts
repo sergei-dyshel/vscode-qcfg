@@ -18,7 +18,6 @@ import {
 } from "vscode";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import { callIfNonNull } from "../../library/tsUtils";
 import {
   handleErrorsAsync,
   listenWrapped,
@@ -42,33 +41,27 @@ export function activate(context: ExtensionContext) {
     listenWrapped(
       treeView.onDidExpandElement,
       (event: TreeViewExpansionEvent<TreeNode>) => {
-        callIfNonNull(event.element.onDidExpand, event.element);
+        event.element.onDidExpand?.();
       },
     ),
     listenWrapped(
       treeView.onDidCollapseElement,
       (event: TreeViewExpansionEvent<TreeNode>) => {
-        callIfNonNull(event.element.onDidCollapse, event.element);
+        event.element.onDidCollapse?.();
       },
     ),
     listenWrapped(
       treeView.onDidChangeSelection,
       (event: TreeViewSelectionChangeEvent<TreeNode>) => {
         if (currentProvider)
-          callIfNonNull(
-            currentProvider.onDidChangeSelection?.bind(currentProvider),
-            event.selection,
-          );
+          currentProvider.onDidChangeSelection?.(event.selection);
       },
     ),
     listenWrapped(
       treeView.onDidChangeVisibility,
       (event: TreeViewVisibilityChangeEvent) => {
         if (currentProvider)
-          callIfNonNull(
-            currentProvider.onDidChangeVisibility?.bind(currentProvider),
-            event.visible,
-          );
+          currentProvider.onDidChangeVisibility?.(event.visible);
       },
     ),
   );

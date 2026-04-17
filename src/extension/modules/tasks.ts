@@ -9,7 +9,6 @@ import { fileMatch } from "@sergei-dyshel/node";
 import { logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
-import { concatArrays, mapObjectToArray } from "../../library/tsUtils";
 import { UserCommands } from "../../library/userCommands";
 import { getConfiguration } from "../utils/configuration";
 import { getValidWorkspaceFolders } from "../utils/workspace";
@@ -316,7 +315,7 @@ async function fetchQcfgTasks(options?: FetchOptions): Promise<BaseQcfgTask[]> {
     },
   );
 
-  return concatArrays(...tasks);
+  return tasks.flat();
 }
 
 const fetchQcfgTasksTimed = perfTimerify(fetchQcfgTasks);
@@ -331,7 +330,7 @@ async function runDefaultBuildTask() {
     if (task.group === TaskGroup.Build)
       return commands
         .executeCommand("workbench.action.tasks.build")
-        .ignoreResult();
+        .then(() => {});
 }
 
 async function runLastBuildTask() {
@@ -433,7 +432,7 @@ function combineParamsWithSource(
   source: ParamsSource,
 ): FetchedParams[] {
   if (!tasks) return [];
-  return mapObjectToArray(tasks, (label, paramsOrCmd) => ({
+  return Object.entries(tasks).map(([label, paramsOrCmd]) => ({
     fetchInfo: { label, source },
     params: expandParamsOrCmd(paramsOrCmd),
   }));

@@ -13,7 +13,7 @@ import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
-import { diffArrays } from "../../library/tsUtils";
+import { diffArrays } from "@sergei-dyshel/typescript/array";
 import { UserCommands } from "../../library/userCommands";
 import {
   Ccls,
@@ -215,12 +215,12 @@ class CclsWrapper extends LanguageClientWrapper {
 
   // eslint-disable-next-line class-methods-use-this
   override async runRefreshCmd() {
-    return commands.executeCommand("ccls.reload").ignoreResult();
+    return commands.executeCommand("ccls.reload").then(() => {});
   }
 
   // eslint-disable-next-line class-methods-use-this
   override async runRestartCmd() {
-    return commands.executeCommand("ccls.restart").ignoreResult();
+    return commands.executeCommand("ccls.restart").then(() => {});
   }
 
   async searchAssignments(uri: Uri, position: Position) {
@@ -251,14 +251,14 @@ class ClangdWrapper extends LanguageClientWrapper {
     if (cmd.length > 0) {
       return executeSubprocess(cmd, {
         cwd: currentWorkspaceFolder()?.uri.fsPath,
-      }).ignoreResult();
+      }).then(() => {});
     }
     return this.runRestartCmd();
   }
 
   // eslint-disable-next-line class-methods-use-this
   protected override async runRestartCmd() {
-    return commands.executeCommand("clangd.restart").ignoreResult();
+    return commands.executeCommand("clangd.restart").then(() => {});
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -492,9 +492,9 @@ UserCommands.register(
     command: "qcfg.langClient.rebuildIndex",
     title: "Rebuild index for language clients",
     callback: async () =>
-      mapAsync(ALL_CLIENTS, async (wrapper) =>
-        wrapper.rebuildIndex(),
-      ).ignoreResult(),
+      mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.rebuildIndex()).then(
+        () => {},
+      ),
   },
   {
     command: "qcfg.langClient.reindexVisibleFiles",

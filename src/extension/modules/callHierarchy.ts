@@ -30,7 +30,7 @@ import {
   workspace,
 } from "vscode";
 import { basename as baseName } from "@sergei-dyshel/node/path";
-import { concatArrays, filterNonNull } from "../../library/tsUtils";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { CclsCallHierarchyProvider } from "../utils/ccls";
 import { getContainingSymbol, qualifiedName } from "../utils/symbol";
 import { mapAsync } from "./async";
@@ -111,7 +111,7 @@ class AdhocCallHierarchyProvider implements CallHierarchyProvider {
       (calls) =>
         new CallHierarchyIncomingCall(
           calls[0].from,
-          concatArrays(...calls.map((call) => call.fromRanges)),
+          calls.flatMap((call) => call.fromRanges),
         ),
     );
   };

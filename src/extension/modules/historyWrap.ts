@@ -15,7 +15,9 @@ function registerHistoryWrapCommands(
       title: cmd.title,
       keybinding: cmd.keybinding,
       callback: async () =>
-        updateHistory(commands.executeCommand(cmd.wrapped).ignoreResult()),
+        updateHistory(
+          commands.executeCommand(cmd.wrapped).then(() => {}) as Promise<void>,
+        ),
     })),
   );
 }

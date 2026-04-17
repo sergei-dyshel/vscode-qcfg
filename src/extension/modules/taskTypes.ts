@@ -30,7 +30,6 @@ import { logger, LogLevel } from "../../library/logging";
 import * as nodejs from "../../library/nodejs";
 import { dirname as dirName } from "node:path";
 import { basename as baseName, stripExt } from "@sergei-dyshel/node/path";
-import { concatArrays } from "../../library/tsUtils";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";
 import { mapAsync, mapAsyncSequential } from "./async";
@@ -463,9 +462,9 @@ export class TerminalMultiTask extends BaseQcfgTask {
   }
 
   async run() {
-    await mapAsyncSequential(this.folderTasks, async (task) =>
-      task.run(),
-    ).ignoreResult();
+    await mapAsyncSequential(this.folderTasks, async (task) => task.run()).then(
+      () => {},
+    );
     if (this.params.flags?.includes(Cfg.Flag.REINDEX)) {
       // avoid circular dependency
       executeCommandHandled("qcfg.langClient.refresh");
@@ -579,7 +578,7 @@ export class ProcessMultiTask extends BaseQcfgTask {
     const locsPerFolder = await mapAsync(this.folderTasks, async (task) =>
       task.getLocations(),
     );
-    return concatArrays(...locsPerFolder);
+    return locsPerFolder.flat();
   }
 
   async run() {

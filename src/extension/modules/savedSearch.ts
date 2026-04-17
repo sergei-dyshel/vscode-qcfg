@@ -36,7 +36,7 @@ export function dedupeLocations(locations: Location[]): Location[] {
 export async function resolveLocations(locations: Location[]) {
   return mapAsync(locations, async (loc) => {
     loc.uri = await workspaceResolveSymlink(loc.uri);
-  }).ignoreResult();
+  }).then(() => {});
 }
 
 export async function saveAndPeekSearch(

@@ -3,7 +3,7 @@ import type { ExtensionContext } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger, Logger } from "../../library/logging";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
-import { concatArrays, zipArrays } from "../../library/tsUtils";
+import { zipArrays } from "@sergei-dyshel/typescript/array";
 import { UserCommands } from "../../library/userCommands";
 import { Modules } from "./module";
 import { WhenContext } from "./utils";
@@ -220,7 +220,7 @@ export async function concatArraysAsync<T>(
   ...promises: Array<Promise<T[]>>
 ): Promise<T[]> {
   if (promises.length === 0) return [];
-  return concatArrays(...(await Promise.all(promises)));
+  return (await Promise.all(promises)).flat();
 }
 
 /**

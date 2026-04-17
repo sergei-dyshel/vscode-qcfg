@@ -7,7 +7,7 @@ import type {
 import { LogLevel, Logger, logger } from "./logging";
 import * as nodejs from "./nodejs";
 import { str } from "@sergei-dyshel/typescript";
-import { filterNonNull } from "./tsUtils";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { isSubPath } from "@sergei-dyshel/node/path";
 import {
   TRPCClient,

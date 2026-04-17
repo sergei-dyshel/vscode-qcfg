@@ -16,7 +16,7 @@ import type {
 } from "vscode";
 import { Location, workspace } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { DefaultMap } from "../../library/tsUtils";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { NumRange, offsetToRange } from "./documentUtils";
 import { listenWrapped } from "./exception";
 import { Modules } from "./module";

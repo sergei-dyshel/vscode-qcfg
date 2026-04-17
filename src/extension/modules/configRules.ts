@@ -2,7 +2,7 @@ import type { TextDocument } from "vscode";
 import { Uri, workspace } from "vscode";
 import { Config } from "../../library/config";
 import { fileMatch } from "@sergei-dyshel/node";
-import { mapNonNull } from "../../library/tsUtils";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 
 import Cfg = Config.ConfigRules;
 
@@ -22,10 +22,12 @@ export class ConfigRules {
   }
 
   allDefined<K extends keyof Cfg.RuleConfig>(key: K): Array<Cfg.RuleConfig[K]> {
-    return mapNonNull(this.rules, (rule) => {
-      if (rule[key] !== undefined) return rule[key];
-      return undefined;
-    });
+    return filterNonNull(
+      this.rules.map((rule) => {
+        if (rule[key] !== undefined) return rule[key];
+        return undefined;
+      }),
+    );
   }
 
   get all(): Cfg.RuleConfig[] {

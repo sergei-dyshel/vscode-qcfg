@@ -3,7 +3,6 @@ import { Uri } from "vscode";
 import * as client from "vscode-languageclient";
 import { createConverter as createCodeConverter } from "vscode-languageclient/lib/codeConverter";
 import { createConverter as createProtocolConverter } from "vscode-languageclient/lib/protocolConverter";
-import { unionizeArrays } from "../../library/tsUtils";
 import { resolveLocationLinks } from "./document";
 
 /** Converter from vscode types to LSP client */
@@ -33,7 +32,7 @@ export function p2cAnyLocations(
 ): Location[] {
   if (Array.isArray(rsp))
     return resolveLocationLinks(
-      unionizeArrays<client.Location, client.LocationLink>(rsp).map((loc) => {
+      rsp.map((loc) => {
         if ("targetRange" in loc) return p2cLocationLink(loc);
         return p2cConverter.asLocation(loc);
       }),

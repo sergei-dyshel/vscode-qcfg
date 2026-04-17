@@ -20,7 +20,7 @@ import {
 } from "@sergei-dyshel/typescript/error";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
-import { lazyValue } from "../../library/tsUtils";
+import { lazyValue } from "@sergei-dyshel/typescript";
 import { RangeDecorator } from "../utils/decoration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
 import {

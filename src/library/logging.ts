@@ -1,6 +1,6 @@
 import { enumUtil } from "@sergei-dyshel/typescript/enum";
 import { getCallsite } from "./sourceMap";
-import { filterNonNull } from "./tsUtils";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 
 export enum LogLevel {
   TRACE = 1,

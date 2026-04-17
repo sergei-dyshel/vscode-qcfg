@@ -24,7 +24,7 @@ import {
 import { Logger } from "../../library/logging";
 import { str, stringify } from "@sergei-dyshel/typescript";
 import * as nodejs from "../../library/nodejs";
-import { DefaultMap } from "../../library/tsUtils";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { NumRange } from "./documentUtils";
 import { listenWrapped, registerSyncCommandWrapped } from "./exception";
 import { LiveRange } from "./liveLocation";

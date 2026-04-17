@@ -26,12 +26,8 @@ import {
   workspace,
   WorkspaceEdit,
 } from "vscode";
-import {
-  concatArrays,
-  concatNonNullArrays,
-  DefaultMap,
-  mapNonNull,
-} from "../../library/tsUtils";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { mapAsync } from "./async";
 import { ConfigRules } from "./configRules";
 import {
@@ -74,9 +70,9 @@ function filterByConfig(
   actions: Array<{ action: CodeAction; uri: Uri; range: Range }>,
 ) {
   const configRules = new ConfigRules(uri);
-  const rules = concatNonNullArrays(
-    ...configRules.allDefined("quickFixCodeActions"),
-  );
+  const rules = filterNonNull(
+    configRules.allDefined("quickFixCodeActions"),
+  ).flat();
 
   // extract priority or apply default priority
   const fullRules = rules.map((rule) => {
@@ -87,13 +83,15 @@ function filterByConfig(
   });
 
   // filter by matching against regexes
-  const filteredActions = mapNonNull(actions, (action) => {
-    for (const rule of fullRules) {
-      if (rule.regex.test(action.action.title))
-        return { action, priority: rule.priority };
-    }
-    return undefined;
-  });
+  const filteredActions = filterNonNull(
+    actions.map((action) => {
+      for (const rule of fullRules) {
+        if (rule.regex.test(action.action.title))
+          return { action, priority: rule.priority };
+      }
+      return undefined;
+    }),
+  );
 
   // sort by range (to ensure fixes for same diagnostic stay together), then by priority
   return arraySorted(
@@ -156,14 +154,12 @@ async function getFileCodeActions(uri: Uri): Promise<DiagnosticWithActions[]> {
 async function getFileFixes(uri: Uri) {
   const actionsByDiag = await getFileCodeActions(uri);
   // filter only quick fix type, augument with additional data
-  const actions = concatArrays(
-    ...actionsByDiag.map((actionRange) =>
-      filterQuickFixActions(actionRange).map((action) => ({
-        action,
-        uri,
-        range: actionRange.diagnostic.range,
-      })),
-    ),
+  const actions = actionsByDiag.flatMap((actionRange) =>
+    filterQuickFixActions(actionRange).map((action) => ({
+      action,
+      uri,
+      range: actionRange.diagnostic.range,
+    })),
   );
   // dedupe by comparing edits
   const dedupedActions = arrayUniq(actions, (act1, act2) =>
@@ -202,9 +198,7 @@ function filterQuickFixActions(diag: DiagnosticWithActions) {
 /** Extract code actions from all files in workspace */
 async function getWorkspaceFixes() {
   const uris = languages.getDiagnostics().map(([uri, _]) => uri);
-  return concatArrays(
-    ...(await mapAsync(uris, async (uri) => getFileFixes(uri))),
-  );
+  return (await mapAsync(uris, async (uri) => getFileFixes(uri))).flat();
 }
 
 /** Select with quick pick */

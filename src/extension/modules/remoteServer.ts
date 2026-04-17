@@ -79,7 +79,7 @@ const remoteRouter = trpc.router({
       await focusWindow();
       await window
         .showTextDocument(Uri.file(input.path), { selection })
-        .ignoreResult();
+        .then(() => {});
     }),
 
   openSsh: procedure.input(zod.string()).mutation(async ({ input: path }) => {
@@ -96,7 +96,7 @@ const remoteRouter = trpc.router({
   openFolder: procedure
     .input(zod.string())
     .mutation(async ({ input: path }) => {
-      return openFolder(path, true /* newWindow */).ignoreResult();
+      return openFolder(path, true /* newWindow */).then(() => {});
     }),
 
   // eslint-disable-next-line @typescript-eslint/require-await

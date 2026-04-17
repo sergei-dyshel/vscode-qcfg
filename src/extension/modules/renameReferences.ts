@@ -7,7 +7,7 @@ import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { logger } from "../../library/logging";
-import { mapNonNull } from "../../library/tsUtils";
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 import { dedupeLocations, resolveLocations } from "./savedSearch";
@@ -64,8 +64,8 @@ async function selectReferences() {
     uri,
     editor.selection.active,
   );
-  const ranges = mapNonNull(locations, (loc) =>
-    URI.equals(loc.uri, uri) ? loc.range : undefined,
+  const ranges = filterNonNull(
+    locations.map((loc) => (URI.equals(loc.uri, uri) ? loc.range : undefined)),
   );
   assert(ranges.length > 0, "No references found");
   check(ranges.length > 1, "Only one occurence");

@@ -13,7 +13,8 @@ import {
   StatusBarAlignment,
   window,
 } from "vscode";
-import { DefaultMap, isEmptyRegExp, mapModify } from "../../library/tsUtils";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { isEmptyRegExp } from "@sergei-dyshel/typescript";
 import { setStatusBarBackground } from "../utils/statusBar";
 import { ConfigurationWatcher } from "./configWatcher";
 import { registerDocumentUriDict } from "./documentCache";
@@ -83,7 +84,7 @@ function countDiags(document: TextDocument) {
           : diag.code.value;
       if (excludeCodes.includes(code)) continue;
     }
-    mapModify(diagsBySev, diag.severity, (n) => n + 1);
+    diagsBySev.set(diag.severity, diagsBySev.get(diag.severity) + 1);
   }
 
   return {

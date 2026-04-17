@@ -10,8 +10,20 @@ import type {
 import { commands, Position, Range } from "vscode";
 import { logger } from "../../library/logging";
 import { stringify } from "@sergei-dyshel/typescript";
-import { arraySlice, numberToBitArray } from "../../library/tsUtils";
 import { registerAsyncCommandWrapped } from "./exception";
+
+/**
+ * Convert integer to array of bits starting with LSB
+ */
+function numberToBitArray(x: number): Array<0 | 1> {
+  return [...x.toString(2)].reverse().map((bit) => {
+    if (bit === "0") return 0;
+    if (bit === "1") return 1;
+    throw new Error(
+      `Invalid character in binary representation of ${x}: ${bit}`,
+    );
+  });
+}
 import { showLog } from "./logging";
 import { Modules } from "./module";
 
@@ -43,11 +55,8 @@ function decodeToken(
   legend: SemanticTokensLegend,
   prevToken?: DecodedToken,
 ): DecodedToken {
-  const [deltaLine, deltaChar, length, tokenType, tokenModifiers] = arraySlice(
-    tokens.data,
-    index,
-    index + 5,
-  );
+  const [deltaLine, deltaChar, length, tokenType, tokenModifiers] =
+    tokens.data.slice(index, index + 5);
 
   let line = prevToken?.range.start.line ?? 0;
   let char = prevToken?.range.start.character ?? 0;
