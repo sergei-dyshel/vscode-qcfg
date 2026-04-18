@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import type { DisposableLike } from "@sergei-dyshel/vscode";
+import { type DisposableLike, Message } from "@sergei-dyshel/vscode";
 import type {
   Event,
   ExtensionContext,
@@ -20,7 +20,6 @@ import type {
 } from "@sergei-dyshel/typescript/types";
 import { extensionContext } from "../utils/extensionContext";
 import { Modules } from "./module";
-import { showNotificationMessage } from "./notificationMessage";
 
 let errorMessagesEnabled = true;
 
@@ -36,7 +35,7 @@ export function stdErrorHandler(
 ): never {
   if (error instanceof NonCriticalError) {
     logger.info(`${prefix}Check failed: ${error.message}`);
-    showNotificationMessage(error.message);
+    Message.short(error.message);
   } else {
     logger.error(`${prefix}${String(error)}`);
     console.error(error);

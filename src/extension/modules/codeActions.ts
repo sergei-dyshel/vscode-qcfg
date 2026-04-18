@@ -6,6 +6,7 @@ import {
 import {
   GenericQuickPick,
   getActiveTextEditor,
+  Message,
   rangeCompare,
   URI,
 } from "@sergei-dyshel/vscode";
@@ -36,7 +37,6 @@ import {
   registerCommandWrapped,
 } from "./exception";
 import { Modules } from "./module";
-import { showNotificationMessage } from "./notificationMessage";
 import { preserveActiveLocation } from "./windowUtils";
 
 const DEFAULT_PRIORITY = 5;
@@ -271,7 +271,7 @@ async function dumpFileCodeActions() {
   const editor = getActiveTextEditor();
   const actions = await getFileCodeActions(editor.document.uri);
   console.log(actions);
-  showNotificationMessage("Now look in dev tools console or debug console");
+  Message.short("Now look in dev tools console or debug console");
 }
 
 function activate(context: ExtensionContext) {

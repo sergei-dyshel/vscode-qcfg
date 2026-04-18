@@ -2684,11 +2684,6 @@
           "type": "string",
           "description": "Path of notes directory relative to workspace folder root"
         },
-        "qcfg.notification.timeoutMs": {
-          "type": "number",
-          "default": 3000,
-          "description": "Default timeout (in milliseconds) for notifications"
-        },
         "qcfg.remote.setDefault": {
           "type": "boolean",
           "default": false,

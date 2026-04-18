@@ -348,10 +348,6 @@ export namespace Config {
       .boolean()
       .default(false)
       .describe("Use gtags hover symbol provider"),
-    "qcfg.notification.timeoutMs": zod
-      .number()
-      .default(3000)
-      .describe("Default timeout (in milliseconds) for notifications"),
     "qcfg.configDir.global": zod
       .string()
       .default("~")
