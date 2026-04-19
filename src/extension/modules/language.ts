@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { str } from "@sergei-dyshel/typescript";
 import { join } from "node:path";
 import { existsSync } from "node:fs";

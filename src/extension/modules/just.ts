@@ -27,7 +27,7 @@ import {
   WorkspaceFolder,
 } from "vscode";
 import { exists } from "@sergei-dyshel/node/filesystem";
-import { Logger } from "../../library/logging";
+import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
 import { handleAsyncStd, listenWrapped } from "./exception";
@@ -36,7 +36,7 @@ import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
 
 const justfileNames = ["Justfile", "justfile", "JUSTFILE", ".justfile"];
 
-const logger = new Logger({ name: "just" });
+const logger = new ModuleLogger({ name: "just" });
 
 const parameterSchema = zod.object({
   kind: zod.enum(["singular", "star", "plus"]),

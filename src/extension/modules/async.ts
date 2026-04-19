@@ -1,7 +1,7 @@
 import { Iterator } from "@sergei-dyshel/typescript";
 import type { ExtensionContext } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { logger, Logger } from "../../library/logging";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { zipArrays } from "@sergei-dyshel/typescript/array";
 import { Commands } from "@sergei-dyshel/vscode";
@@ -13,14 +13,13 @@ type Callback = () => Promise<void>;
 type Resolve = () => void;
 type Reject = (err: unknown) => void;
 
+const logger = new ModuleLogger({ name: "PromiseQueue" });
+
 export class PromiseQueue {
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
 
   constructor(name: string) {
-    this.logger = new Logger({
-      name: "PromiseQueue",
-      instance: name,
-    });
+    this.logger = new InstanceLogger(name, { parent: logger });
   }
 
   async add(cb: Callback, name: string): Promise<void> {

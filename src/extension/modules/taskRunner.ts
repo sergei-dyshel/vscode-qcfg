@@ -1,4 +1,7 @@
 import { Dictionary } from "@buzz-dee/typescript-collections";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { str } from "@sergei-dyshel/typescript";
+import { assert } from "@sergei-dyshel/typescript/error";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
@@ -11,14 +14,13 @@ import type {
   Terminal,
 } from "vscode";
 import { tasks, TaskScope, window } from "vscode";
-import { assert } from "@sergei-dyshel/typescript/error";
-import { logger, Logger } from "../../library/logging";
-import { str } from "@sergei-dyshel/typescript";
 import { MessageDialog } from "../utils/messageDialog";
+import { PromiseContextHolder } from "./async";
 import { executeCommandHandled, listenWrapped } from "./exception";
 import { Modules } from "./module";
 import { registerSyncTemporaryCommand } from "./utils";
-import { PromiseContextHolder } from "./async";
+
+const logger = new ModuleLogger({ name: "taskRun" });
 
 export enum State {
   INITIALIZED,
@@ -80,11 +82,7 @@ export class TaskRun {
 
   constructor(public task: Task) {
     this.state = State.INITIALIZED;
-    this.logger = new Logger({
-      name: "taskRun",
-      parent: logger,
-      instance: task.name,
-    });
+    this.logger = new InstanceLogger(task.name, { parent: logger });
     this.desc = new TaskDescriptor(task);
   }
 
@@ -232,7 +230,7 @@ export class TaskRun {
     allRuns.remove(self.desc);
   }
 
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
   // REFACTOR: use PromiseContext
   private waitingPromise?: Promise<void>;
   private waitingContext?: {

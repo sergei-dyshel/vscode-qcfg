@@ -6,7 +6,11 @@ import type {
 } from "../extension/modules/remoteServer";
 import { resolve as resolvePath } from "node:path";
 import { inspect, type InspectOptions } from "node:util";
-import { LogLevel, Logger, logger } from "./logging";
+import {
+  InstanceLogger,
+  LogLevel,
+  ModuleLogger,
+} from "@sergei-dyshel/node/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { isSubPath } from "@sergei-dyshel/node/path";
@@ -24,19 +28,23 @@ import {
  */
 const START_PORT = 9999;
 
+const logger = new ModuleLogger({ name: "RemoteClient" });
+
 export const PORT_RANGE = [...Array.from({ length: 10 }).keys()].map(
   (i) => i + START_PORT,
 );
 
 export class RemoteClient {
   readonly trpc: TRPCClient<RemoteRouter>;
-  protected logger: Logger;
+  protected logger: InstanceLogger;
 
   protected constructor(
     readonly port: number,
     ignoreErrors = false,
   ) {
-    this.logger = new Logger({ instance: "port=" + port.toString() });
+    this.logger = new InstanceLogger("port=" + port.toString(), {
+      parent: logger,
+    });
     this.trpc = createTRPCClient<RemoteRouter>({
       links: [
         loggerLink({

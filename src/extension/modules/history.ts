@@ -12,7 +12,7 @@ import type {
 } from "vscode";
 import { commands, window, workspace } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { logger, Logger } from "../../library/logging";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { liftOptional } from "@sergei-dyshel/typescript";
@@ -91,14 +91,14 @@ async function goForward() {
   await histories.get(getActiveColumn()).goForward(editor);
 }
 
+const logger = new ModuleLogger({ name: "viewColumnHistory" });
+
 class History {
   constructor(private readonly viewColumn: ViewColumn) {
     const editor = getVisibleEditor(viewColumn);
     assertNotNull(editor);
-    this.logger = new Logger({
-      name: "viewColumnHistory",
+    this.logger = new InstanceLogger(viewColumn.toString(), {
       parent: logger,
-      instance: viewColumn.toString(),
     });
   }
 
@@ -159,7 +159,7 @@ class History {
     }
   }
 
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
   private readonly backward = new LiveLocationArray();
   private readonly forward = new LiveLocationArray();
 }

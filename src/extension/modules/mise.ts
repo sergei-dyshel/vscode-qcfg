@@ -28,14 +28,14 @@ import {
   WorkspaceFolder,
 } from "vscode";
 import { exists } from "@sergei-dyshel/node/filesystem";
-import { Logger } from "../../library/logging";
+import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
 import { handleAsyncStd, listenWrapped } from "./exception";
 import { Modules } from "./module";
 import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
 
-const logger = new Logger({ name: "mise" });
+const logger = new ModuleLogger({ name: "mise" });
 
 const taskSchema = zod.object({
   name: zod.string(),

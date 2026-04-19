@@ -1,5 +1,9 @@
 import * as vscode from "vscode";
-import { logger, Logger, LogLevel } from "../../library/logging";
+import {
+  InstanceLogger,
+  LogLevel,
+  ModuleLogger,
+} from "@sergei-dyshel/node/logging";
 import {
   exec,
   execFile,
@@ -10,6 +14,8 @@ import {
 import { promisify } from "node:util";
 
 const DEFAULT_LOG_LEVEL = LogLevel.TRACE;
+
+const logger = new ModuleLogger({ name: "subprocess" });
 
 export class ExecResult extends Error {
   constructor(
@@ -88,9 +94,8 @@ export class Subprocess {
             options ?? {},
             this.callback.bind(this),
           );
-    this.logger = new Logger({
+    this.logger = new InstanceLogger(`pid=${this.process.pid}`, {
       parent: logger,
-      instance: `pid=${this.process.pid}`,
     });
     const cwd = options?.cwd ?? process.cwd();
     this.logger.log(
@@ -140,7 +145,7 @@ export class Subprocess {
 
   private readonly logLevel: LogLevel;
   private result?: ExecResult;
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
   private readonly promise: Promise<ExecResult>;
   private waitingContext: {
     resolve: (result: ExecResult) => void;

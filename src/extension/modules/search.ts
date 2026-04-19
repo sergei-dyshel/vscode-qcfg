@@ -29,7 +29,7 @@ import {
   workspace,
 } from "vscode";
 import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import { Commands } from "@sergei-dyshel/vscode";
 import { getConfiguration } from "../utils/configuration";

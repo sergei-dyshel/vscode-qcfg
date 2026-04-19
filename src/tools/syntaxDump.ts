@@ -10,8 +10,11 @@ import {
 } from "@rushstack/ts-command-line";
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
-import { LogLevel, registerLogHandler } from "../library/logging";
-import { StreamHandler } from "../library/loggingHandlers";
+import {
+  configureLogging,
+  LogLevel,
+  LogLevels,
+} from "@sergei-dyshel/node/logging";
 import type { SyntaxTree } from "../library/treeSitter";
 import { nodeToObject, TreeSitter } from "../library/treeSitter";
 
@@ -92,10 +95,11 @@ class Cli extends CommandLineParser {
   }
 
   protected override async onExecute() {
-    const handler = new StreamHandler("stderr", process.stderr);
-    handler.level = LogLevel.WARNING - this.verbose.value!;
-    handler.formatOptions = { preset: "short" };
-    registerLogHandler(handler);
+    configureLogging({
+      handler: {
+        level: LogLevels.addVerbosity(LogLevel.WARN, this.verbose.value!),
+      },
+    });
 
     this.filename = this.filenameParam.value!;
     this.language = this.languageParam.value ?? detectLanguage(this.filename);

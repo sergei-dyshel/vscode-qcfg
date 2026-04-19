@@ -1,5 +1,9 @@
 import { TimeoutTimer } from "@sergei-dyshel/node";
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { parse } from "node:path";
 import type * as vscode from "vscode";
 import type {
   Event,
@@ -9,24 +13,21 @@ import type {
   TextEditor,
 } from "vscode";
 import { EventEmitter, Position, Range, window, workspace } from "vscode";
-import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { Logger } from "../../library/logging";
-import { parse } from "node:path";
 import type {
   SyntaxNode,
   SyntaxTree,
   SyntaxTreeEdit,
 } from "../../library/treeSitter";
 import { nodeCompare, TreeSitter } from "../../library/treeSitter";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
-import { Commands } from "@sergei-dyshel/vscode";
+import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { NumRange } from "./documentUtils";
 import { handleErrors, handleStd, listenWrapped } from "./exception";
 import { Modules } from "./module";
-import { baseCommandsMetadata } from "../common";
 
 const UPDATE_DELAY_MS = 1000;
+
+const logger = new ModuleLogger({ name: "syntaxTree" });
 
 export function nodeOffsetRange(node: SyntaxNode): NumRange {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
@@ -91,15 +92,15 @@ export const onSyntaxTreeUpdated: Event<SyntaxTreeUpdatedEvent> = emmiter.event;
 
 class DocumentContext {
   constructor(private readonly document: TextDocument) {
-    this.logger = new Logger({
-      instance: parse(document.fileName).name,
+    this.logger = new InstanceLogger(parse(document.fileName).name, {
+      parent: logger,
     });
     this.language = TreeSitter.language(document.languageId);
   }
 
   private tree?: SyntaxTree;
   private readonly timer = new TimeoutTimer();
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
   private readonly language: TreeSitter.Language;
 
   get isUpToDate() {

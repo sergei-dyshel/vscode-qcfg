@@ -26,7 +26,8 @@ import {
   workspace,
 } from "vscode";
 import { Config } from "../../library/config";
-import { logger, LogLevel } from "../../library/logging";
+import { LogLevel } from "@sergei-dyshel/node/logging";
+import { logger } from "../logging";
 import { dirname as dirName, relative } from "node:path";
 import { basename as baseName, stripExt } from "@sergei-dyshel/node/path";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";

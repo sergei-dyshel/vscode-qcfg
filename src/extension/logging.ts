@@ -1,33 +1,87 @@
-import { AnsiColor } from "@sergei-dyshel/node/ansi-color";
+import { RootLogger } from "@sergei-dyshel/node/logging";
+import { registerStringifier, str } from "@sergei-dyshel/typescript";
 import {
-  ConsoleAppender,
-  LogFormat,
-  RootLogger,
-  configureLogging,
-} from "@sergei-dyshel/node/logging";
+  configureLogging as configureVscodeLogging,
+  defineCommonLoggingCommands,
+} from "@sergei-dyshel/vscode";
+import type {
+  TextDocument,
+  TextDocumentContentChangeEvent,
+  TextEditor,
+} from "vscode";
+import { Location, Position, Range, Selection, Uri, workspace } from "vscode";
+import type { SyntaxNode, TreeSitter } from "../library/treeSitter";
+import { baseSharedCommandsMetadata } from "./common";
 
-export const newLogger = RootLogger.get();
+export const logger = RootLogger.get();
 
-export function setupLogging() {
-  configureLogging({
-    handler: {
-      formatter: {
-        template: [
-          AnsiColor.magenta("qcfg-ws"),
-          LogFormat.level,
-          LogFormat.instance,
-          LogFormat.message,
-        ],
-        format: {
-          level: {
-            warn: { colorizeLevel: AnsiColor.yellow },
-            error: { colorizeLevel: AnsiColor.red },
-          },
-        },
-      },
-      // overriding console.stdout to stderr causes all messages to appear red
-      // in DevTools
-      appenders: [new ConsoleAppender({ default: true })],
-    },
-  });
+export async function setupLogging() {
+  await configureVscodeLogging("qcfg-ws");
 }
+
+defineCommonLoggingCommands({ ...baseSharedCommandsMetadata });
+
+// VSCode-specific stringifiers
+
+function stringifyTextEditor(editor: TextEditor) {
+  const doc = editor.document;
+  const relpath = workspace.asRelativePath(doc.fileName);
+  if (editor.viewColumn) {
+    return `<${relpath}(${editor.viewColumn})}>`;
+  }
+  return `<${relpath}>`;
+}
+
+// eslint-disable-next-line @typescript-eslint/ban-types
+function stringifyVscode(x: object): string | undefined {
+  if (x instanceof Uri) {
+    if (x.scheme === "file") return workspace.asRelativePath(x);
+    return x.toString(true /* skip encoding */);
+  }
+  if ("fileName" in x && "uri" in x) {
+    // TextDocument
+    const doc = x as TextDocument;
+    const relpath = stringifyVscode(doc.uri);
+    return `<${relpath}>`;
+  }
+  if ("document" in x && "viewColumn" in x) {
+    // TextEditor
+    return stringifyTextEditor(x as TextEditor);
+  }
+  if (x instanceof Location) {
+    return str`<${x.uri}${x.range}>`;
+  }
+  if (x instanceof Position) {
+    return `(${x.line},${x.character})`;
+  }
+  if (x instanceof Selection) {
+    const sel = x;
+    if (sel.anchor.isEqual(sel.active)) return stringifyVscode(sel.anchor);
+    if (sel.anchor.isBefore(sel.active))
+      return str`${sel.anchor}->${sel.active}`;
+    return str`${sel.active}<-${sel.anchor}`;
+  }
+  if (x instanceof Range) {
+    if (x.start.isEqual(x.end)) return stringifyVscode(x.start);
+    return str`[${x.start}..${x.end}]`;
+  }
+  if ("range" in x && "rangeOffset" in x && "rangeLength" in x && "text" in x) {
+    const event = x as TextDocumentContentChangeEvent;
+    return str`${event.range},${event.rangeOffset},${event.rangeLength}:${JSON.stringify(event.text)}`;
+  }
+  if ("row" in x && "column" in x) {
+    // treeSitter.Point
+    const point = x as TreeSitter.Point;
+    return `(${point.row},${point.column})`;
+  }
+  if ("type" in x && "startPosition" in x && "endPosition" in x) {
+    // treeSitter.SyntaxNode
+    const node = x as SyntaxNode;
+    const start = node.startPosition;
+    const end = node.endPosition;
+    return `<${node.type} [${start.row}:${start.column}..${end.row}:${end.column}]>`;
+  }
+  return undefined;
+}
+
+registerStringifier(stringifyVscode);

@@ -1,6 +1,19 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { type DisposableLike, Message } from "@sergei-dyshel/vscode";
+import {
+  NonCriticalError,
+  wrapWithCatch,
+} from "@sergei-dyshel/typescript/error";
+import type {
+  AnyFunction,
+  AsyncFunction,
+  VoidFunction,
+} from "@sergei-dyshel/typescript/types";
+import {
+  type DisposableLike,
+  Message,
+  showLogChannel,
+} from "@sergei-dyshel/vscode";
 import type {
   Event,
   ExtensionContext,
@@ -8,16 +21,7 @@ import type {
   TextEditorEdit,
 } from "vscode";
 import { commands, window } from "vscode";
-import {
-  NonCriticalError,
-  wrapWithCatch,
-} from "@sergei-dyshel/typescript/error";
-import { logger } from "../../library/logging";
-import type {
-  AnyFunction,
-  AsyncFunction,
-  VoidFunction,
-} from "@sergei-dyshel/typescript/types";
+import { logger } from "../logging";
 import { extensionContext } from "../utils/extensionContext";
 import { Modules } from "./module";
 
@@ -54,7 +58,7 @@ export function stdErrorHandler(
         .then((item: string | undefined) => {
           if (SHOW_OUTPUT === item) {
             // avoid circular dependency
-            executeCommandHandled("qcfg.log.show");
+            showLogChannel();
           }
         });
     }

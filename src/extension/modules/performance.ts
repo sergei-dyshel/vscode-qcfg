@@ -3,8 +3,7 @@ import {
   resetPerfHistograms,
   startPerfObserver,
 } from "../../library/performance";
-import { Commands } from "@sergei-dyshel/vscode";
-import { showLog } from "./logging";
+import { Commands, showLogChannel } from "@sergei-dyshel/vscode";
 import { baseCommandsMetadata } from "../common";
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "perf" })
@@ -13,7 +12,7 @@ export class PerformanceCommands {
   @Commands.GlobalCommand({ title: "Dump performance histograms" })
   static dumpHistograms() {
     dumpPerfHistograms();
-    showLog();
+    showLogChannel();
   }
 
   @Commands.GlobalCommand({ title: "Start performance observer" })

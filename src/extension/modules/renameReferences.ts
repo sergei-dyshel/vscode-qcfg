@@ -6,7 +6,7 @@ import {
 import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";

@@ -1,6 +1,6 @@
 import type { ExtensionContext, WindowState } from "vscode";
 import { window } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { asyncWait } from "@sergei-dyshel/node/async";
 import {
   handleAsyncStd,

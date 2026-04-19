@@ -2,7 +2,7 @@ import { StringQuickPick } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import {
   handleAsyncStd,
   listenAsyncWrapped,

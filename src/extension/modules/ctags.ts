@@ -5,7 +5,7 @@ import type {
   TextDocument,
 } from "vscode";
 import { DocumentSymbol, languages, Location, SymbolKind } from "vscode";
-import { Logger } from "../../library/logging";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { getDocumentRoot } from "../utils/document";
 import { registerAsyncCommandWrapped, stdErrorHandler } from "./exception";
 import { getGtagsDefinitionsInWorkspace } from "./gtags";
@@ -80,12 +80,16 @@ interface TagInfo {
   end: number;
 }
 
+const logger = new ModuleLogger({ name: "ctags" });
+
 async function getTags(
   document: TextDocument,
   token?: CancellationToken,
 ): Promise<TagInfo[]> {
   const langConfig = languageConfigs[document.languageId];
-  const logger = new Logger({ instance: document.fileName });
+  const log = new InstanceLogger(document.fileName, {
+    parent: logger,
+  });
   if (!langConfig) return [];
   const docRoot = getDocumentRoot(document.fileName);
   if (!docRoot) return [];
@@ -106,17 +110,17 @@ async function getTags(
     ],
     { cwd: workspaceFolder.uri.fsPath, maxBuffer: 1 * 1024 * 1024 },
   );
-  logger.trace("Started");
+  log.trace("Started");
   if (token)
     token.onCancellationRequested(() => {
-      logger.trace("Cancelled");
+      log.trace("Cancelled");
       proc.kill();
     });
   const result = await proc.wait();
   if (token?.isCancellationRequested) return [];
   const lines = result.stdout.split("\n");
   const tags = lines.filter((line) => line !== "").map(parseLine);
-  logger.trace(`Returned ${lines.length} results`);
+  log.trace(`Returned ${lines.length} results`);
   return tags;
 }
 

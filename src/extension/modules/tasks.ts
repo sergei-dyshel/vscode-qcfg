@@ -6,7 +6,7 @@ import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
 import { Config } from "../../library/config";
 import { globAsync } from "@sergei-dyshel/node/filesystem";
 import { fileMatch } from "@sergei-dyshel/node";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { str } from "@sergei-dyshel/typescript";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
 import { Commands } from "@sergei-dyshel/vscode";

@@ -3,10 +3,10 @@ import { Extensions } from "@sergei-dyshel/vscode";
 import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { str } from "@sergei-dyshel/typescript";
 import { registerCommandWrapped } from "./exception";
-import { showLog } from "./logging";
+import { showLogChannel } from "@sergei-dyshel/vscode";
 import { Modules } from "./module";
 
 async function dumpContext() {
@@ -22,7 +22,7 @@ async function dumpExtensions() {
     const info = { id, extensionPath, version, time };
     logger.info(str`Extension: ${info}`);
   }
-  showLog();
+  showLogChannel();
 }
 
 function activate(context: ExtensionContext) {

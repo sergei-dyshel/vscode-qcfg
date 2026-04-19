@@ -168,15 +168,6 @@
     ],
     "languages": [
       {
-        "id": "qcfg-log",
-        "aliases": [
-          "vscode-qcfg log"
-        ],
-        "extensions": [
-          ".vscode-qcfg.log"
-        ]
-      },
-      {
         "id": "plist-old",
         "filenames": [
           "DefaultKeyBinding.Dict"
@@ -185,11 +176,6 @@
       }
     ],
     "grammars": [
-      {
-        "language": "qcfg-log",
-        "scopeName": "text.log.qcfg-log",
-        "path": "./syntaxes/qcfg-log.tmLanguage.json"
-      },
       {
         "language": "plist-old",
         "scopeName": "source.plist",
@@ -243,6 +229,26 @@
       ]
     },
     "commands": [
+      {
+        "category": "qcfg-ws",
+        "command": "qcfg-ws.revealLogFile",
+        "title": "Reveal log file"
+      },
+      {
+        "category": "qcfg-ws",
+        "command": "qcfg-ws.setConsoleLogLevel",
+        "title": "Set console log level"
+      },
+      {
+        "category": "qcfg-ws",
+        "command": "qcfg-ws.setFileLogLevel",
+        "title": "Set file log level"
+      },
+      {
+        "category": "qcfg-ws",
+        "command": "qcfg-ws.showLogPanel",
+        "title": "Show log panel"
+      },
       {
         "command": "qcfg.alternate.switch",
         "title": "qcfg: Switch to alternate file"
@@ -349,10 +355,6 @@
         "category": "qcfg",
         "command": "qcfg.editor.revealInCenter",
         "title": "Reveal selection in center"
-      },
-      {
-        "command": "qcfg.errors.toggleMessages",
-        "title": "qcfg: Toggle displaying qcfg errors as messages"
       },
       {
         "command": "qcfg.expandSelectionFaster",
@@ -471,22 +473,6 @@
       {
         "command": "qcfg.langClient.stop",
         "title": "qcfg: Stop language clients"
-      },
-      {
-        "command": "qcfg.log.setHandlerLevel.console",
-        "title": "qcfg: Select log level for CONSOLE handler"
-      },
-      {
-        "command": "qcfg.log.setHandlerLevel.file",
-        "title": "qcfg: Select log level for FILE handler"
-      },
-      {
-        "command": "qcfg.log.setHandlerLevel.output",
-        "title": "qcfg: Select log level for OUTPUT PANEL handler"
-      },
-      {
-        "command": "qcfg.log.show",
-        "title": "qcfg: Show output panel with log"
       },
       {
         "command": "qcfg.multipleSelection.moveMarkDown",

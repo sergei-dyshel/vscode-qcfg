@@ -1,6 +1,6 @@
 import type { ExtensionContext } from "vscode";
 import { commands } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { MessageDialog } from "../utils/messageDialog";
 import { handleAsyncStd } from "./exception";
 import { Modules } from "./module";

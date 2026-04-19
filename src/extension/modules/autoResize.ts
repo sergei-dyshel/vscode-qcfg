@@ -1,6 +1,6 @@
 import type { ExtensionContext, TextEditor, ViewColumn } from "vscode";
 import { commands, window } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { ConfigurationWatcher } from "./configWatcher";
 import { listenAsyncWrapped, registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";

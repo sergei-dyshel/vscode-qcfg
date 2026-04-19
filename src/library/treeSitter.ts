@@ -11,8 +11,10 @@ import {
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { readdir } from "node:fs/promises";
 import { join, parse } from "node:path";
-import { logger } from "./logging";
+import { RootLogger } from "@sergei-dyshel/node/logging";
 import { perfTimerify } from "./performance";
+
+const logger = RootLogger.get();
 
 export { SyntaxNode };
 

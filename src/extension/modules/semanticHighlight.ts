@@ -1,5 +1,6 @@
+import { stringify } from "@sergei-dyshel/typescript";
 import { allIndexesOf } from "@sergei-dyshel/typescript/array";
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { getActiveTextEditor, showLogChannel } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   SemanticTokens,
@@ -8,9 +9,9 @@ import type {
   Uri,
 } from "vscode";
 import { commands, Position, Range } from "vscode";
-import { logger } from "../../library/logging";
-import { stringify } from "@sergei-dyshel/typescript";
+import { logger } from "../logging";
 import { registerAsyncCommandWrapped } from "./exception";
+import { Modules } from "./module";
 
 /**
  * Convert integer to array of bits starting with LSB
@@ -24,8 +25,6 @@ function numberToBitArray(x: number): Array<0 | 1> {
     );
   });
 }
-import { showLog } from "./logging";
-import { Modules } from "./module";
 
 async function provideDocumentSemanticTokensLegend(uri: Uri) {
   return commands.executeCommand<SemanticTokensLegend>(
@@ -96,7 +95,7 @@ async function dumpSemanticTokens() {
     const { text, type, modifiers } = token;
     logger.info(stringify({ text, type, modifiers }));
   }
-  showLog();
+  showLogChannel();
 }
 
 function decodeAllTokens(

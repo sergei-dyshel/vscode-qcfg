@@ -1,9 +1,11 @@
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { extensions, workspace } from "vscode";
-import { Logger } from "../../library/logging";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { listenWrapped } from "../modules/exception";
 import type { ConfigSection } from "./configuration";
+
+const logger = new ModuleLogger({ name: "ConditionalResource" });
 
 /**
  * Automatically create/dispose resorcuce when on configuration/ changes,
@@ -13,7 +15,7 @@ export class ConditionalResource implements DisposableLike {
   private readonly extListener?: DisposableLike;
   private readonly configListener?: DisposableLike;
   private resource?: DisposableLike;
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
 
   constructor(
     name: string,
@@ -23,7 +25,7 @@ export class ConditionalResource implements DisposableLike {
       configSection?: ConfigSection;
     },
   ) {
-    this.logger = new Logger({ instance: name });
+    this.logger = new InstanceLogger(name, { parent: logger });
     if (options.extensionId)
       this.extListener = listenWrapped(extensions.onDidChange, () => {
         this.checkResource();

@@ -17,7 +17,7 @@ import {
   window,
 } from "vscode";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import {
   handleErrorsAsync,
   listenWrapped,

@@ -35,7 +35,6 @@ import "./modules/langClient";
 import "./modules/language";
 import "./modules/liveLocation";
 import "./modules/locationTree";
-import "./modules/logging";
 import "./modules/misc";
 import "./modules/mise";
 import "./modules/module";

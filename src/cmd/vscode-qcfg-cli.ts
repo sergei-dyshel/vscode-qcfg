@@ -1,8 +1,11 @@
 /* eslint-disable unicorn/filename-case */
 /* eslint-disable class-methods-use-this */
 import { existsSync } from "node:fs";
-import { LogLevel, registerLogHandler } from "../library/logging";
-import { StreamHandler } from "../library/loggingHandlers";
+import {
+  configureLogging,
+  LogLevel,
+  LogLevels,
+} from "@sergei-dyshel/node/logging";
 import { IdentifiedClient } from "../library/remoteClient";
 import { MultiClient } from "../library/remoteClient";
 import { parseNumber } from "@sergei-dyshel/typescript/string";
@@ -202,10 +205,11 @@ class CliApp {
   }
 
   setup() {
-    const handler = new StreamHandler("stderr", process.stderr);
-    handler.level = LogLevel.WARNING - this.args.verbose;
-    handler.formatOptions = { preset: "short" };
-    registerLogHandler(handler);
+    configureLogging({
+      handler: {
+        level: LogLevels.addVerbosity(LogLevel.WARN, this.args.verbose),
+      },
+    });
   }
 
   async run() {

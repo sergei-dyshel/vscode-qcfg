@@ -12,7 +12,7 @@ import {
   workspace,
 } from "vscode";
 import { realpath } from "node:fs/promises";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { dirname } from "node:path";
 import { spawn } from "node:child_process";
 import { setTimeout } from "node:timers/promises";

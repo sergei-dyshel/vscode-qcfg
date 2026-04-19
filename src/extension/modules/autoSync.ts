@@ -1,6 +1,6 @@
 import type { ExtensionContext, StatusBarItem } from "vscode";
 import { window } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import { getConfiguration } from "../utils/configuration";

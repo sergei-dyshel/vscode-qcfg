@@ -1,6 +1,6 @@
 import type { ExtensionContext, SourceControlResourceState, Uri } from "vscode";
 import { commands, window } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 

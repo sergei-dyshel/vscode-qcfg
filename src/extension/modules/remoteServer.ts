@@ -8,7 +8,7 @@ import {
 } from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
 import { commands, Position, Uri, window, workspace } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { str } from "@sergei-dyshel/typescript";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { ConfigSectionWatcher } from "./configWatcher";

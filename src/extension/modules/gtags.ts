@@ -25,7 +25,7 @@ import {
 import { Config } from "../../library/config";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { exists } from "@sergei-dyshel/node/filesystem";
-import { logger, Logger } from "../../library/logging";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { basename, dirname, join, relative } from "node:path";
 import {
   spawn,
@@ -56,6 +56,8 @@ import { runTaskAndGetLocations } from "./tasks";
 
 const GTAGS_CHECK = "gtags check";
 
+const moduleLogger = new ModuleLogger({ name: "gtags" });
+
 async function findGtagsDir(dir: string) {
   for (;;) {
     if (await exists(join(dir, "GTAGS"))) {
@@ -71,22 +73,22 @@ async function findGtagsDir(dir: string) {
 async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   const gtagsDir = await findGtagsDir(docs.folder.uri.fsPath);
   if (!gtagsDir) {
-    logger.debug(`No GTAGS in ${docs.folder.name}`);
+    moduleLogger.debug(`No GTAGS in ${docs.folder.name}`);
     return;
   }
-  logger.debug(`Found GTAGS in ${gtagsDir}`);
+  moduleLogger.debug(`Found GTAGS in ${gtagsDir}`);
 
   const docPaths = docs.documents.map((doc) =>
     relative(gtagsDir, doc.uri.fsPath),
   );
   const docPathsStr = shellQuote.quote(docPaths);
 
-  logger.debug(`Gtags on ${docPathsStr} in "${docs.folder.name}"`);
+  moduleLogger.debug(`Gtags on ${docPathsStr} in "${docs.folder.name}"`);
   const cmd = "gtags-update.sh " + docPathsStr;
   try {
     await subprocess.executeSubprocess(cmd, { cwd: gtagsDir });
   } catch (err: unknown) {
-    logger.error(`gtags update failed: ${err}`);
+    moduleLogger.error(`gtags update failed: ${err}`);
   }
 }
 
@@ -112,8 +114,6 @@ async function updateDB() {
   }
 }
 
-const rootLogger = logger;
-
 namespace WorkspaceGtags {
   const LIMIT = 1000;
   let quickPick: QuickPick<Item> | undefined;
@@ -125,7 +125,7 @@ namespace WorkspaceGtags {
   let currentQeury: string;
   let currentItems: Item[];
   let limitReached = false;
-  const logger = new Logger({ name: "workspaceGtags", parent: rootLogger });
+  const logger = new ModuleLogger({ name: "workspace", parent: moduleLogger });
   let regexp: RegExp;
 
   export async function run() {
@@ -325,10 +325,8 @@ async function searchGtags(
     `global -d -x -n "${regex}.*" | head -n100`,
     { cwd: gtagsDir, maxBuffer: 1 * 1024 * 1024 },
   );
-  const logger = new Logger({
-    name: source,
-    parent: rootLogger,
-    instance: query,
+  const logger = new InstanceLogger(`${source}/${query})`, {
+    parent: moduleLogger,
   });
   logger.debug("Started");
   token.onCancellationRequested(() => {

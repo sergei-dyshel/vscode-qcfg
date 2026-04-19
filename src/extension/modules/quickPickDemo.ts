@@ -6,19 +6,19 @@ import {
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
-import { Logger } from "../../library/logging";
+import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { str } from "@sergei-dyshel/typescript";
 import {
   registerAsyncCommandWrapped,
   registerSyncCommandWrapped,
 } from "./exception";
-import { showLog } from "./logging";
+import { showLogChannel } from "@sergei-dyshel/vscode";
 import { Modules } from "./module";
 
-const logger = new Logger({ name: "quickPickDemo" });
+const logger = new ModuleLogger({ name: "quickPickDemo" });
 
 async function demoOrigShowQuickPick() {
-  showLog();
+  showLogChannel();
   const selected = await window.showQuickPick(["one", "two", "three"], {
     // canPickMany: true,
     onDidSelectItem: (item: string) => {
@@ -41,7 +41,7 @@ async function demoPersistentStringQuickPick() {
 }
 
 function demoOrigQuickPick() {
-  showLog();
+  showLogChannel();
   const qp = window.createQuickPick();
   qp.items = createSeparatedQuickPickItems({
     small: ["one", "two", "tree"].map((label) => ({ label })),

@@ -1,9 +1,5 @@
-// must be imported first
-import "./modules/logging";
-
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
 import { join } from "node:path";
-import { logger } from "../library/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { TreeSitter } from "../library/treeSitter";
 import { Modules } from "./modules/module";
@@ -17,14 +13,13 @@ import {
   ProposedApi,
 } from "@sergei-dyshel/vscode";
 import "./allModules";
-import { newLogger, setupLogging } from "./logging";
+import { logger, setupLogging } from "./logging";
 
 export async function activate(context: VscodeExtensionContext) {
-  setupLogging();
-  newLogger.info("Extension activating");
-
   setExtensionContext(context);
   ExtensionContext.set(context);
+  await setupLogging();
+  logger.info("Extension activating");
   await ProposedApi.detectStandard();
 
   await TreeSitter.init(

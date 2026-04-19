@@ -21,7 +21,7 @@ import {
   NonCriticalError,
   checkNotNull,
 } from "@sergei-dyshel/typescript/error";
-import { Logger } from "../../library/logging";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { str, stringify } from "@sergei-dyshel/typescript";
 import { parse } from "node:path";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
@@ -30,11 +30,12 @@ import { listenWrapped, registerSyncCommandWrapped } from "./exception";
 import { LiveRange } from "./liveLocation";
 import { Modules } from "./module";
 import { offsetPosition } from "./textUtils";
-
 const HISTORY_SIZE = 20;
 
 let status: StatusBarItem;
 let lastDocHistory: DocumentHistory | undefined;
+
+const logger = new ModuleLogger({ name: "DocumentHistory" });
 
 function changeToOffsetRange(change: TextDocumentContentChangeEvent) {
   return NumRange.withLength(change.rangeOffset, change.text.length);
@@ -48,7 +49,7 @@ class DocumentHistory {
 
   constructor(private readonly document: TextDocument) {
     const base = parse(document.fileName).base;
-    this.logger = new Logger({ name: "DocumentHistory", instance: base });
+    this.logger = new InstanceLogger(base, { parent: logger });
   }
 
   get length() {
@@ -123,7 +124,7 @@ class DocumentHistory {
     return this.currentSelection()!;
   }
 
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
 }
 
 const history = new DefaultMap<TextDocument, DocumentHistory>(

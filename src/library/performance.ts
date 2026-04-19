@@ -5,8 +5,10 @@ import {
   PerformanceObserver,
   type RecordableHistogram,
 } from "node:perf_hooks";
-import { logger } from "./logging";
+import { RootLogger } from "@sergei-dyshel/node/logging";
 import type { AnyFunction } from "@sergei-dyshel/typescript/types";
+
+const logger = RootLogger.get();
 
 const histograms: Record<string, RecordableHistogram> = {};
 

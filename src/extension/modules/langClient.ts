@@ -1,20 +1,20 @@
-import { arrayUniq } from "@sergei-dyshel/typescript/array";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { str } from "@sergei-dyshel/typescript";
+import { arrayUniq, diffArrays } from "@sergei-dyshel/typescript/array";
+import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import {
+  Commands,
   getActiveTextEditor,
   locationCompare,
   locationEquals,
   PersistentStringQuickPick,
   URI,
 } from "@sergei-dyshel/vscode";
+import { realpathSync } from "node:fs";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { commands, extensions, languages, Location, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
-import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { logger, Logger } from "../../library/logging";
-import { str } from "@sergei-dyshel/typescript";
-import { realpathSync } from "node:fs";
-import { diffArrays } from "@sergei-dyshel/typescript/array";
-import { Commands } from "@sergei-dyshel/vscode";
+import { baseCommandsMetadata } from "../common";
 import {
   Ccls,
   CclsCallHierarchyProvider,
@@ -23,7 +23,6 @@ import {
 import type { Clangd } from "../utils/clangd";
 import { ClangdTypeHierarchyProvider } from "../utils/clangd";
 import { getConfiguration } from "../utils/configuration";
-import { baseCommandsMetadata } from "../common";
 import { ConditionalResource } from "../utils/disposable";
 import {
   c2pConverter,
@@ -59,18 +58,16 @@ interface LanguageClientAPI {
   isRunning: () => boolean;
 }
 
+const logger = new ModuleLogger({ name: "langClient" });
+
 abstract class LanguageClientWrapper {
-  private readonly logger: Logger;
+  private readonly logger: InstanceLogger;
 
   constructor(
     public name: string,
     readonly extentsionId: string,
   ) {
-    this.logger = new Logger({
-      name: "LanguageClient",
-      instance: name,
-      parent: logger,
-    });
+    this.logger = new InstanceLogger(name, { parent: logger });
   }
 
   protected get extension() {
@@ -366,7 +363,6 @@ async function compareOnType(
     groups.push([`${name} in common`, common]);
   }
 
-  // if (!only0.isEmpty || !only1.isEmpty) executeCommandHandled('qcfg.log.show');
   return groups;
 }
 

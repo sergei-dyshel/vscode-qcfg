@@ -8,7 +8,7 @@ import type {
 import { TypeHierarchyItem } from "vscode";
 import * as vsclc from "vscode-languageclient";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { handleErrorsAsync } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";
 import { c2pConverter, p2cConverter } from "./langClientConv";

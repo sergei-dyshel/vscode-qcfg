@@ -1,7 +1,7 @@
 import { Dictionary } from "@buzz-dee/typescript-collections";
 import type { ExtensionContext, TextDocument, Uri } from "vscode";
 import { workspace } from "vscode";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { str } from "@sergei-dyshel/typescript";
 import { listenWrapped } from "./exception";
 import { Modules } from "./module";

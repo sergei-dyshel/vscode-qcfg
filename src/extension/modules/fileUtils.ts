@@ -13,7 +13,7 @@ import {
 import type { default as Watcher } from "watcher" with { "resolution-mode": "require" };
 import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
 import { exists } from "@sergei-dyshel/node/filesystem";
-import { logger } from "../../library/logging";
+import { logger } from "../logging";
 import { join } from "node:path";
 import { realpathSync } from "node:fs";
 import { documentRangePreview } from "../utils/document";
