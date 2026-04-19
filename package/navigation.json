@@ -1,30 +1,6 @@
 {
   "contributes": {
-    "commands": [
-      {
-        "command": "qcfg.history.wrapCmd",
-        "title": "qcfg: Update history after running command (passed as argument)"
-      },
-      {
-        "command": "qcfg.history.backward",
-        "title": "qcfg: Go backward in history"
-      },
-      {
-        "command": "qcfg.history.forward",
-        "title": "qcfg: Go forward in history"
-      }
-    ],
     "keybindings": [
-      {
-        "key": "ctrl+i",
-        "mac": "cmd+i",
-        "command": "qcfg.history.forward"
-      },
-      {
-        "key": "ctrl+o",
-        "mac": "cmd+o",
-        "command": "qcfg.history.backward"
-      },
       {
         "key": "ctrl+shift+o",
         "mac": "cmd+shift+o",
@@ -34,16 +10,6 @@
         "key": "ctrl+shift+i",
         "mac": "cmd+shift+i",
         "command": "workbench.action.navigateForward"
-      },
-      {
-        "key": "cmd+enter",
-        "command": "qcfg.peek.openReferenceToSide",
-        "when": "listFocus && referenceSearchVisible && !inputFocus && !treeElementCanCollapse && !treeElementCanExpand"
-      },
-      {
-        "key": "enter",
-        "command": "qcfg.peek.openReference",
-        "when": "listFocus && referenceSearchVisible && !inputFocus && !treeElementCanCollapse && !treeElementCanExpand"
       }
     ]
   }

@@ -1,5 +1,6 @@
 import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import { JsoncEditor } from "@sergei-dyshel/typescript";
+import { sortObjectKeys } from "@sergei-dyshel/typescript/object";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import { readFileSync, writeFileSync } from "node:fs";
 import { globSync } from "@sergei-dyshel/node/filesystem";
@@ -13,6 +14,7 @@ const PACKAGE_JSON = "package.json";
 function main() {
   const commands: ExtensionPackageJson.Command[] = [];
   const keybindings: ExtensionPackageJson.KeyBinding[] = [];
+  const menus: ExtensionPackageJson.Menus = {};
   let configuration: Record<string, unknown> = {};
 
   const manifests: ExtensionPackageJson.Manifest[] = [];
@@ -24,7 +26,9 @@ function main() {
       throw new Error(`No contribution points in ${file}`);
     }
     for (const key of Object.keys(json.contributes)) {
-      if (!["keybindings", "commands", "configuration"].includes(key)) {
+      if (
+        !["keybindings", "commands", "configuration", "menus"].includes(key)
+      ) {
         throw new Error(`Unexpected contribution point "${key}" in ${file}`);
       }
     }
@@ -48,6 +52,12 @@ function main() {
     if (json.contributes?.configuration) {
       Object.assign(configuration, json.contributes.configuration.properties);
     }
+    if (json.contributes?.menus) {
+      for (const [menu, items] of Object.entries(json.contributes.menus)) {
+        if (!(menu in menus)) menus[menu] = [];
+        menus[menu].push(...items);
+      }
+    }
   }
 
   commands.sort((cmd1, cmd2) => defaultCompare(cmd1.command, cmd2.command));
@@ -69,6 +79,7 @@ function main() {
 
   editor.modify(["contributes", "commands"], commands);
   editor.modify(["contributes", "keybindings"], keybindings);
+  editor.modify(["contributes", "menus"], sortObjectKeys(menus));
   editor.modify(["contributes", "configuration", "properties"], configuration);
 
   writeFileSync(PACKAGE_JSON, editor.text);

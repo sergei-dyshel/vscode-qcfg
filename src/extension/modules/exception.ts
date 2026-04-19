@@ -22,6 +22,8 @@ import type {
 } from "vscode";
 import { commands, window } from "vscode";
 import { logger } from "../logging";
+import { Commands } from "@sergei-dyshel/vscode";
+import { baseCommandsMetadata } from "../common";
 import { extensionContext } from "../utils/extensionContext";
 import { Modules } from "./module";
 
@@ -203,20 +205,21 @@ function handleErrorDuringEvent(error: any) {
   stdErrorHandler(error, "Event: ");
 }
 
-async function toggleErrorMessages() {
-  errorMessagesEnabled = !errorMessagesEnabled;
-  const text = errorMessagesEnabled ? "ENABLED" : "DISABLED";
-  return window.showInformationMessage("qcfg: Error messages " + text);
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "errors" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class ErrorCommands {
+  @Commands.GlobalCommand({
+    title: "Toggle displaying qcfg errors as messages",
+  })
+  static async toggleMessages() {
+    errorMessagesEnabled = !errorMessagesEnabled;
+    const text = errorMessagesEnabled ? "ENABLED" : "DISABLED";
+    return window.showInformationMessage("qcfg: Error messages " + text);
+  }
 }
 
 function activate(context: ExtensionContext) {
   console.info("Extension path: " + context.extensionPath);
-  context.subscriptions.push(
-    registerAsyncCommandWrapped(
-      "qcfg.errors.toggleMessages",
-      toggleErrorMessages,
-    ),
-  );
 }
 
 Modules.register(activate);

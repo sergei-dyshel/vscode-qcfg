@@ -1,8 +1,17 @@
+import { lazyValue } from "@sergei-dyshel/typescript";
 import {
+  assert,
+  assertNotNull,
+  check,
+  checkNotNull,
+} from "@sergei-dyshel/typescript/error";
+import {
+  Commands,
   getActiveTextEditor,
   rangeAsSelection,
   reverseSelection,
 } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type {
   ExtensionContext,
   Selection,
@@ -12,28 +21,15 @@ import type {
   TextEditorSelectionChangeEvent,
 } from "vscode";
 import { Range, window, workspace } from "vscode";
-import {
-  assert,
-  assertNotNull,
-  check,
-  checkNotNull,
-} from "@sergei-dyshel/typescript/error";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
-import { lazyValue } from "@sergei-dyshel/typescript";
+import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
-import {
-  listenAsyncWrapped,
-  registerAsyncCommandWrapped,
-  registerSyncCommandWrapped,
-} from "./exception";
+import { listenAsyncWrapped } from "./exception";
 import { Modules } from "./module";
 import { nodeEnd, nodeRange, nodeStart, SyntaxTrees } from "./syntaxTree";
 import { revealSelection, swapRanges } from "./textUtils";
-import { WhenContext } from "./utils";
-
-const WHEN_CLAUSE = "qcfgTreeMode";
 
 const siblingDecorator = lazyValue(() =>
   RangeDecorator.bracketStyle({
@@ -181,41 +177,6 @@ function parseDirection(direction: string): {
   }
 }
 
-function selectSibling(direction: string) {
-  const { reversed, terminal } = parseDirection(direction);
-  validateContext(context);
-  const { selectedNodes, history } = context;
-  const { single, start, end } = selectedNodes;
-  if (single) {
-    const sibling = getSibling(single, reversed, terminal);
-    check(sibling !== single, "Can not go in this direction");
-    selectedNodes.start = sibling;
-    selectedNodes.end = sibling;
-    history.length = 0;
-    updateSelection();
-    return;
-  }
-
-  // if multiple nodes selected, select first/last one
-  const node = reversed ? start : end;
-  selectedNodes.start = node;
-  selectedNodes.end = node;
-  history.length = 0;
-  updateSelection();
-}
-
-async function moveSelection(direction: string) {
-  const reversed = direction === "left";
-  validateContext(context);
-  const { editor, selectedNodes } = context;
-  const active = reversed ? selectedNodes.start : selectedNodes.end;
-  const sibling = adjacentSibling(active, reversed);
-  check(sibling !== active, "Can not move in this direction");
-  await exitMode();
-  await swapRanges(editor, nodeRange(sibling), selectedNodes.range);
-  await enterMode();
-}
-
 function adjacentSibling(node: SyntaxNode, reversed: boolean) {
   const adj = reversed ? node.previousNamedSibling : node.nextNamedSibling;
   return adj ?? node;
@@ -236,20 +197,6 @@ function getSibling(node: SyntaxNode, reversed: boolean, terminal: boolean) {
   return terminal
     ? terminalSibling(node, reversed)
     : adjacentSibling(node, reversed);
-}
-
-function extendSelection(direction: string) {
-  const { reversed, terminal } = parseDirection(direction);
-  assertNotNull(context?.selectedNodes);
-  const { selectedNodes, history } = context;
-  const newActive = getSibling(selectedNodes.active, reversed, terminal);
-  check(newActive !== selectedNodes.active, "Can not extend in this direction");
-  context.selectedNodes = SelectedNodes.directed(
-    selectedNodes.anchor,
-    newActive,
-  );
-  history.length = 0;
-  updateSelection();
 }
 
 const LIST_PARENT_TYPES = new Set([
@@ -302,7 +249,7 @@ export async function enterMode() {
   };
   updateSelection();
   updateDecorations();
-  await WhenContext.set(WHEN_CLAUSE);
+  await qcfgTreeMode.set();
   status!.show();
 }
 
@@ -349,7 +296,7 @@ export async function exitMode() {
   siblingDecorator().clear(context.editor);
   context = undefined;
   status!.hide();
-  await WhenContext.clear(WHEN_CLAUSE);
+  await qcfgTreeMode.unset();
 }
 
 function selectNodesAndDecorate(selection: SelectedNodes) {
@@ -362,51 +309,162 @@ function selectNodeAndDecorate(node: SyntaxNode) {
   selectNodesAndDecorate(new SelectedNodes(node, node));
 }
 
-function selectParent() {
-  validateContext(context);
-  check(
-    context.selectedNodes.parent !== context.tree.rootNode,
-    "Can not select root node",
-  );
-  context.history.push(context.selectedNodes);
-  selectNodeAndDecorate(context.selectedNodes.parent);
-}
-
-/** Find predecessor list item and select it */
-function selectParentListItem() {
-  validateContext(context);
-  let node: SyntaxNode | null = context.selectedNodes.parent;
-  while (node && !isListItem(node)) {
-    node = node.parent;
-  }
-  checkNotNull(node, "Could not find parent list item");
-  context.history.push(context.selectedNodes);
-  selectNodeAndDecorate(node);
-}
-
-function shrink() {
-  validateContext(context);
-  const prevSelection = context.history.pop();
-  if (prevSelection) {
-    selectNodesAndDecorate(prevSelection);
-    return;
-  }
-  const node = context.selectedNodes.single;
-  checkNotNull(node, "Multiple nodes selected");
-  const firstChild = node.firstNamedChild;
-  checkNotNull(firstChild, "Selected node has no children");
-  selectNodeAndDecorate(firstChild);
-}
-
-function reverseSelected() {
-  validateContext(context);
-  const { editor, selectedNodes: selection } = context;
-  selection.reverse();
-  editor.selection = reverseSelection(editor.selection);
-  revealSelection(editor);
-}
-
 let status: StatusBarItem | undefined;
+
+const qcfgTreeMode = new When.UserBooleanContext("qcfgTreeMode");
+const treeModeWhen = When.and(When.editorTextFocus, qcfgTreeMode);
+
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "treeMode" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class TreeModeCommands {
+  @Commands.GlobalCommand({
+    title: "Tree mode - enter",
+    keybinding: {
+      key: "cmd+k cmd+j",
+      when: When.and(When.editorTextFocus, When.not(qcfgTreeMode)),
+    },
+  })
+  static async enter() {
+    return enterMode();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - exit",
+    commandPalette: treeModeWhen,
+    keybinding: { key: "escape", when: treeModeWhen },
+  })
+  static async exit() {
+    return exitMode();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - reverse selection",
+    commandPalette: false,
+    keybinding: { key: "alt+enter", when: treeModeWhen },
+  })
+  static reverseSelection() {
+    validateContext(context);
+    const { editor, selectedNodes: selection } = context;
+    selection.reverse();
+    editor.selection = reverseSelection(editor.selection);
+    revealSelection(editor);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - select parent node",
+    commandPalette: false,
+    keybinding: { key: "up", when: treeModeWhen },
+  })
+  static selectParent() {
+    validateContext(context);
+    check(
+      context.selectedNodes.parent !== context.tree.rootNode,
+      "Can not select root node",
+    );
+    context.history.push(context.selectedNodes);
+    selectNodeAndDecorate(context.selectedNodes.parent);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - shrink selection",
+    commandPalette: false,
+    keybinding: { key: "down", when: treeModeWhen },
+  })
+  static shrink() {
+    validateContext(context);
+    const prevSelection = context.history.pop();
+    if (prevSelection) {
+      selectNodesAndDecorate(prevSelection);
+      return;
+    }
+    const node = context.selectedNodes.single;
+    checkNotNull(node, "Multiple nodes selected");
+    const firstChild = node.firstNamedChild;
+    checkNotNull(firstChild, "Selected node has no children");
+    selectNodeAndDecorate(firstChild);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - select parent list item",
+    commandPalette: false,
+    keybinding: { key: "cmd+up", when: treeModeWhen },
+  })
+  static selectParentListItem() {
+    validateContext(context);
+    let node: SyntaxNode | null = context.selectedNodes.parent;
+    while (node && !isListItem(node)) {
+      node = node.parent;
+    }
+    checkNotNull(node, "Could not find parent list item");
+    context.history.push(context.selectedNodes);
+    selectNodeAndDecorate(node);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - select sibling node (left/right/first/last)",
+    commandPalette: false,
+  })
+  static selectSibling(direction: string) {
+    const { reversed, terminal } = parseDirection(direction);
+    validateContext(context);
+    const { selectedNodes, history } = context;
+    const { single, start, end } = selectedNodes;
+    if (single) {
+      const sibling = getSibling(single, reversed, terminal);
+      check(sibling !== single, "Can not go in this direction");
+      selectedNodes.start = sibling;
+      selectedNodes.end = sibling;
+      history.length = 0;
+      updateSelection();
+      return;
+    }
+
+    // if multiple nodes selected, select first/last one
+    const node = reversed ? start : end;
+    selectedNodes.start = node;
+    selectedNodes.end = node;
+    history.length = 0;
+    updateSelection();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Tree mode - swap selected nodes left/right",
+    commandPalette: false,
+  })
+  static async moveSelection(direction: string) {
+    const reversed = direction === "left";
+    validateContext(context);
+    const { editor, selectedNodes } = context;
+    const active = reversed ? selectedNodes.start : selectedNodes.end;
+    const sibling = adjacentSibling(active, reversed);
+    check(sibling !== active, "Can not move in this direction");
+    await exitMode();
+    await swapRanges(editor, nodeRange(sibling), selectedNodes.range);
+    await enterMode();
+  }
+
+  @Commands.GlobalCommand({
+    title:
+      "Tree mode - extend selection to sibling node (left/right/first/last)",
+    commandPalette: false,
+  })
+  static extendSelection(direction: string) {
+    const { reversed, terminal } = parseDirection(direction);
+    assertNotNull(context?.selectedNodes);
+    const { selectedNodes, history } = context;
+    const newActive = getSibling(selectedNodes.active, reversed, terminal);
+    check(
+      newActive !== selectedNodes.active,
+      "Can not extend in this direction",
+    );
+    context.selectedNodes = SelectedNodes.directed(
+      selectedNodes.anchor,
+      newActive,
+    );
+    history.length = 0;
+    updateSelection();
+  }
+}
 
 function activate(extContext: ExtensionContext) {
   status = window.createStatusBarItem("qcfgTreeMode");
@@ -423,24 +481,6 @@ function activate(extContext: ExtensionContext) {
       workspace.onDidChangeTextDocument,
       async (_: TextDocumentChangeEvent) => exitMode(),
     ),
-    registerAsyncCommandWrapped("qcfg.treeMode.enter", enterMode),
-    registerSyncCommandWrapped(
-      "qcfg.treeMode.reverseSelection",
-      reverseSelected,
-    ),
-    registerAsyncCommandWrapped("qcfg.treeMode.exit", exitMode),
-    registerSyncCommandWrapped("qcfg.treeMode.selectParent", selectParent),
-    registerSyncCommandWrapped("qcfg.treeMode.shrink", shrink),
-    registerSyncCommandWrapped(
-      "qcfg.treeMode.selectParentListItem",
-      selectParentListItem,
-    ),
-    registerSyncCommandWrapped("qcfg.treeMode.selectSibling", selectSibling),
-    registerSyncCommandWrapped(
-      "qcfg.treeMode.extendSelection",
-      extendSelection,
-    ),
-    registerAsyncCommandWrapped("qcfg.treeMode.moveSelection", moveSelection),
   );
 }
 

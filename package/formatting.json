@@ -15,6 +15,21 @@
         "command": "qcfg.scm.format",
         "title": "Format selected files"
       }
-    ]
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "qcfg.explorer.format"
+        },
+        {
+          "command": "qcfg.explorer.organizeImports"
+        }
+      ],
+      "scm/resourceState/context": [
+        {
+          "command": "qcfg.scm.format"
+        }
+      ]
+    }
   }
 }

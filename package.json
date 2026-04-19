@@ -202,16 +202,66 @@
       ]
     },
     "menus": {
-      "view/item/context": [
+      "commandPalette": [
         {
-          "command": "qcfg.treeView.removeNode",
-          "when": "view == qcfgTreeView && viewItem == removable",
-          "group": "inline"
+          "command": "qcfg.history.wrapCmd",
+          "when": "false"
         },
         {
-          "command": "qcfg.treeView.expandNode",
-          "when": "view == qcfgTreeView",
-          "group": "inline"
+          "command": "qcfg.multipleSelection.moveMarkDown",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.multipleSelection.moveMarkUp",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.multipleSelection.resetToMark",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.multipleSelection.unselectMarked",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.peek.openReference",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.peek.openReferenceToSide",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.exit",
+          "when": "editorTextFocus && qcfgTreeMode"
+        },
+        {
+          "command": "qcfg.treeMode.extendSelection",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.moveSelection",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.reverseSelection",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.selectParent",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.selectParentListItem",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.selectSibling",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeMode.shrink",
+          "when": "false"
         }
       ],
       "explorer/context": [
@@ -225,6 +275,18 @@
       "scm/resourceState/context": [
         {
           "command": "qcfg.scm.format"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "qcfg.treeView.removeNode",
+          "when": "view == qcfgTreeView && viewItem == removable",
+          "group": "inline"
+        },
+        {
+          "command": "qcfg.treeView.expandNode",
+          "when": "view == qcfgTreeView",
+          "group": "inline"
         }
       ]
     },
@@ -372,6 +434,11 @@
         "title": "Reveal selection in center"
       },
       {
+        "category": "qcfg",
+        "command": "qcfg.errors.toggleMessages",
+        "title": "Toggle displaying qcfg errors as messages"
+      },
+      {
         "command": "qcfg.expandSelectionFaster",
         "title": "qcfg: Expand selection faster"
       },
@@ -419,16 +486,19 @@
         "title": "qcfg: Show gtags for entire workspace"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.history.backward",
-        "title": "qcfg: Go backward in history"
+        "title": "Go backward in history"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.history.forward",
-        "title": "qcfg: Go forward in history"
+        "title": "Go forward in history"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.history.wrapCmd",
-        "title": "qcfg: Update history after running command (passed as argument)"
+        "title": "Update history after running command (passed as argument)"
       },
       {
         "category": "qcfg",
@@ -490,20 +560,24 @@
         "title": "qcfg: Stop language clients"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.multipleSelection.moveMarkDown",
-        "title": "qcfg: Multiple selections - mark next"
+        "title": "Multiple selections - mark next"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.multipleSelection.moveMarkUp",
-        "title": "qcfg: Multiple selections - mark prev"
+        "title": "Multiple selections - mark prev"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.multipleSelection.resetToMark",
-        "title": "qcfg: Multiple selections - reset selection to mark"
+        "title": "Multiple selections - reset selection to mark"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.multipleSelection.unselectMarked",
-        "title": "qcfg: Multiple selections - unselect marked"
+        "title": "Multiple selections - unselect marked"
       },
       {
         "command": "qcfg.navigateBackToPreviousFile",
@@ -520,6 +594,16 @@
       {
         "command": "qcfg.openRealPath",
         "title": "qcfg: Open current file with its real path"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.peek.openReference",
+        "title": "Open reference"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.peek.openReferenceToSide",
+        "title": "Open reference to side"
       },
       {
         "command": "qcfg.peekFlatOutline",
@@ -775,40 +859,49 @@
         "title": "qcfg: Toggle relative line numbers"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeMode.enter",
-        "title": "qcfg: Tree mode - enter"
+        "title": "Tree mode - enter"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeMode.exit",
-        "title": "qcfg: Tree mode - exit"
+        "title": "Tree mode - exit"
       },
       {
-        "command": "qcfg.treeMode.extentSelection",
-        "title": "qcfg: Tree mode - extend selection to sibling node (left/right/first/last)"
+        "category": "qcfg",
+        "command": "qcfg.treeMode.extendSelection",
+        "title": "Tree mode - extend selection to sibling node (left/right/first/last)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeMode.moveSelection",
-        "title": "qcfg: Tree mode - swap selected nodes left/right"
+        "title": "Tree mode - swap selected nodes left/right"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeMode.reverseSelection",
-        "title": "qcfg: Tree mode - reverse selection"
+        "title": "Tree mode - reverse selection"
       },
       {
-        "command": "qcfg.treeMode.selectAdjacent",
-        "title": "qcfg: Tree mode - select sibling node (left/right/first/last)"
-      },
-      {
+        "category": "qcfg",
         "command": "qcfg.treeMode.selectParent",
-        "title": "qcfg: Tree mode - select parent node"
+        "title": "Tree mode - select parent node"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeMode.selectParentListItem",
-        "title": "qcfg: Tree mode - select parent list item"
+        "title": "Tree mode - select parent list item"
       },
       {
+        "category": "qcfg",
+        "command": "qcfg.treeMode.selectSibling",
+        "title": "Tree mode - select sibling node (left/right/first/last)"
+      },
+      {
+        "category": "qcfg",
         "command": "qcfg.treeMode.shrink",
-        "title": "qcfg: Tree mode - shrink selection"
+        "title": "Tree mode - shrink selection"
       },
       {
         "command": "qcfg.treeView.expandNode",
@@ -1935,14 +2028,12 @@
         "command": "qcfg.gtags.workspace"
       },
       {
-        "key": "ctrl+o",
-        "mac": "cmd+o",
-        "command": "qcfg.history.backward"
+        "command": "qcfg.history.backward",
+        "key": "cmd+o"
       },
       {
-        "key": "ctrl+i",
-        "mac": "cmd+i",
-        "command": "qcfg.history.forward"
+        "command": "qcfg.history.forward",
+        "key": "cmd+i"
       },
       {
         "command": "qcfg.historyWrap.gotoSymbol",
@@ -1967,23 +2058,23 @@
         "key": "cmd+k cmd+l"
       },
       {
-        "key": "down",
         "command": "qcfg.multipleSelection.moveMarkDown",
+        "key": "down",
         "when": "editorTextFocus && editorHasMultipleSelections && !suggestWidgetVisible"
       },
       {
-        "key": "up",
         "command": "qcfg.multipleSelection.moveMarkUp",
+        "key": "up",
         "when": "editorTextFocus && editorHasMultipleSelections && !suggestWidgetVisible"
       },
       {
-        "key": "escape",
         "command": "qcfg.multipleSelection.resetToMark",
+        "key": "escape",
         "when": "editorTextFocus && editorHasMultipleSelections && !suggestWidgetVisible && qcfgMultipleSelectionsMarker"
       },
       {
-        "key": "tab",
         "command": "qcfg.multipleSelection.unselectMarked",
+        "key": "tab",
         "when": "editorTextFocus && editorHasMultipleSelections && !suggestWidgetVisible"
       },
       {
@@ -1997,13 +2088,13 @@
         "command": "qcfg.openRecent.sameWindow"
       },
       {
-        "key": "enter",
         "command": "qcfg.peek.openReference",
+        "key": "enter",
         "when": "listFocus && referenceSearchVisible && !inputFocus && !treeElementCanCollapse && !treeElementCanExpand"
       },
       {
-        "key": "cmd+enter",
         "command": "qcfg.peek.openReferenceToSide",
+        "key": "cmd+enter",
         "when": "listFocus && referenceSearchVisible && !inputFocus && !treeElementCanCollapse && !treeElementCanExpand"
       },
       {
@@ -2212,13 +2303,13 @@
         "key": "alt+t"
       },
       {
-        "key": "cmd+k cmd+j",
         "command": "qcfg.treeMode.enter",
+        "key": "cmd+k cmd+j",
         "when": "editorTextFocus && !qcfgTreeMode"
       },
       {
-        "key": "escape",
         "command": "qcfg.treeMode.exit",
+        "key": "escape",
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
@@ -2258,18 +2349,18 @@
         "args": "right"
       },
       {
-        "key": "alt+enter",
         "command": "qcfg.treeMode.reverseSelection",
+        "key": "alt+enter",
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
-        "key": "up",
         "command": "qcfg.treeMode.selectParent",
+        "key": "up",
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
-        "key": "cmd+up",
         "command": "qcfg.treeMode.selectParentListItem",
+        "key": "cmd+up",
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
@@ -2297,8 +2388,8 @@
         "args": "right"
       },
       {
-        "key": "down",
         "command": "qcfg.treeMode.shrink",
+        "key": "down",
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {

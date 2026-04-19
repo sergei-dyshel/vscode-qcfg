@@ -13,6 +13,20 @@
         "enablement": "view == qcfgTreeView",
         "icon": "$(expand-all)"
       }
-    ]
+    ],
+    "menus": {
+      "view/item/context": [
+        {
+          "command": "qcfg.treeView.removeNode",
+          "when": "view == qcfgTreeView && viewItem == removable",
+          "group": "inline"
+        },
+        {
+          "command": "qcfg.treeView.expandNode",
+          "when": "view == qcfgTreeView",
+          "group": "inline"
+        }
+      ]
+    }
   }
 }

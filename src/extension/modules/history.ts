@@ -4,6 +4,8 @@ import {
   locationToString,
   showLocation,
 } from "@sergei-dyshel/vscode";
+import { Commands } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type {
   ExtensionContext,
   TextDocumentChangeEvent,
@@ -16,8 +18,9 @@ import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { liftOptional } from "@sergei-dyshel/typescript";
+import { baseCommandsMetadata } from "../common";
 import { getBesideViewColumn } from "../utils/window";
-import { listenWrapped, registerAsyncCommandWrapped } from "./exception";
+import { listenWrapped } from "./exception";
 import { LiveLocationArray, LivePosition } from "./liveLocation";
 import { Modules } from "./module";
 import { getVisibleEditor } from "./windowUtils";
@@ -79,16 +82,6 @@ function getActiveColumn() {
   const viewCol = editor.viewColumn;
   assertNotNull(viewCol, "Current text editor has no view column");
   return viewCol;
-}
-
-async function goBackward() {
-  const editor = getActiveTextEditor();
-  await histories.get(getActiveColumn()).goBackward(editor);
-}
-
-async function goForward() {
-  const editor = getActiveTextEditor();
-  await histories.get(getActiveColumn()).goForward(editor);
 }
 
 const logger = new ModuleLogger({ name: "viewColumnHistory" });
@@ -168,10 +161,6 @@ const histories = new DefaultMap<ViewColumn, History>(
   (col) => new History(col),
 );
 
-async function updateHistoryOnCommand(cmd: string) {
-  await updateHistory(commands.executeCommand(cmd));
-}
-
 function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   const editor = window.activeTextEditor;
   if (!editor) return;
@@ -183,28 +172,71 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   history.pushOrReplace(pos);
 }
 
-async function peekOpenReference() {
-  return updateHistory(commands.executeCommand("openReference"));
+const peekWhen = When.and(
+  When.listFocus,
+  When.referenceSearchVisible,
+  When.not(When.inputFocus),
+  When.not(When.treeElementCanCollapse),
+  When.not(When.treeElementCanExpand),
+);
+
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "history" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class HistoryCommands {
+  @Commands.GlobalCommand({
+    title: "Update history after running command (passed as argument)",
+    commandPalette: false,
+  })
+  static async wrapCmd(cmd: string) {
+    await updateHistory(commands.executeCommand(cmd));
+  }
+
+  @Commands.GlobalCommand({
+    title: "Go backward in history",
+    keybinding: "cmd+o",
+  })
+  static async backward() {
+    const editor = getActiveTextEditor();
+    await histories.get(getActiveColumn()).goBackward(editor);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Go forward in history",
+    keybinding: "cmd+i",
+  })
+  static async forward() {
+    const editor = getActiveTextEditor();
+    await histories.get(getActiveColumn()).goForward(editor);
+  }
 }
 
-async function peekOpenReferenceToSide() {
-  return updateHistory(commands.executeCommand("openReferenceToSide"), {
-    column: getBesideViewColumn(),
-  });
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "peek" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class PeekCommands {
+  @Commands.GlobalCommand({
+    title: "Open reference",
+    commandPalette: false,
+    keybinding: { key: "enter", when: peekWhen },
+  })
+  static async openReference() {
+    return updateHistory(commands.executeCommand("openReference"));
+  }
+
+  @Commands.GlobalCommand({
+    title: "Open reference to side",
+    commandPalette: false,
+    keybinding: { key: "cmd+enter", when: peekWhen },
+  })
+  static async openReferenceToSide() {
+    return updateHistory(commands.executeCommand("openReferenceToSide"), {
+      column: getBesideViewColumn(),
+    });
+  }
 }
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
-
-    registerAsyncCommandWrapped("qcfg.history.wrapCmd", updateHistoryOnCommand),
-    registerAsyncCommandWrapped("qcfg.history.backward", goBackward),
-    registerAsyncCommandWrapped("qcfg.history.forward", goForward),
-    registerAsyncCommandWrapped("qcfg.peek.openReference", peekOpenReference),
-    registerAsyncCommandWrapped(
-      "qcfg.peek.openReferenceToSide",
-      peekOpenReferenceToSide,
-    ),
   );
 }
 

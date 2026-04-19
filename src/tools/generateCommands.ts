@@ -5,11 +5,12 @@ import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import "../extension/allModules";
 
 export function generateCommands(): ExtensionPackageJson.Manifest {
-  const { commands, keybindings } = Commands.generatePackageJson();
+  const { commands, keybindings, menus } = Commands.generatePackageJson();
   return {
     contributes: {
       commands,
       keybindings,
+      menus,
     },
   };
 }
