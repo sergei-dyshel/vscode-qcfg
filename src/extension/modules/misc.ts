@@ -1,7 +1,13 @@
 import {
+  Commands,
+  defineCommonDebugCommands,
   getActiveTextEditor,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
+import { spawn } from "node:child_process";
+import { realpath } from "node:fs/promises";
+import { dirname } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import type { ExtensionContext, TextEditor } from "vscode";
 import {
   commands,
@@ -11,14 +17,9 @@ import {
   window,
   workspace,
 } from "vscode";
-import { realpath } from "node:fs/promises";
+import { baseCommandsMetadata, baseSharedCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { dirname } from "node:path";
-import { spawn } from "node:child_process";
-import { setTimeout } from "node:timers/promises";
-import { Commands } from "@sergei-dyshel/vscode";
 import { getDocumentRootThrowing } from "../utils/document";
-import { baseCommandsMetadata } from "../common";
 import {
   listenAsyncWrapped,
   registerAsyncCommandWrapped,
@@ -148,5 +149,7 @@ export class MiscCommands {
     editor.revealRange(editor.selection);
   }
 }
+
+defineCommonDebugCommands(baseSharedCommandsMetadata);
 
 Modules.register(activate);

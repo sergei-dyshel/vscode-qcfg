@@ -231,6 +231,16 @@
     "commands": [
       {
         "category": "qcfg-ws",
+        "command": "qcfg-ws.openExtensionGlobalDataDir",
+        "title": "Open extension workspace data directory"
+      },
+      {
+        "category": "qcfg-ws",
+        "command": "qcfg-ws.openExtensionWorkspaceDataDir",
+        "title": "Open extension global data directory"
+      },
+      {
+        "category": "qcfg-ws",
         "command": "qcfg-ws.revealLogFile",
         "title": "Reveal log file"
       },
@@ -248,6 +258,11 @@
         "category": "qcfg-ws",
         "command": "qcfg-ws.showLogPanel",
         "title": "Show log panel"
+      },
+      {
+        "category": "qcfg-ws",
+        "command": "qcfg-ws.toggleErrorMessages",
+        "title": "Toggle error messages"
       },
       {
         "command": "qcfg.alternate.switch",
