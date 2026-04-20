@@ -1097,16 +1097,6 @@
     ],
     "keybindings": [
       {
-        "key": "cmd+j",
-        "command": "editor.action.smartSelect.expand",
-        "when": "editorTextFocus"
-      },
-      {
-        "key": "cmd+shift+j",
-        "command": "editor.action.smartSelect.shrink",
-        "when": "editorTextFocus"
-      },
-      {
         "command": "qcfg.alternate.switch",
         "key": "alt+a"
       },
@@ -2551,24 +2541,6 @@
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
-        "key": "shift+cmd+w",
-        "command": "workbench.action.closeAllEditors"
-      },
-      {
-        "key": "cmd+w",
-        "command": "workbench.action.closeEditorInAllGroups"
-      },
-      {
-        "key": "ctrl+shift+o",
-        "mac": "cmd+shift+o",
-        "command": "workbench.action.navigateBack"
-      },
-      {
-        "key": "ctrl+shift+i",
-        "mac": "cmd+shift+i",
-        "command": "workbench.action.navigateForward"
-      },
-      {
         "key": "alt+b",
         "command": "workbench.action.terminal.sendSequence",
         "when": "terminalFocus && isMac",
@@ -2655,18 +2627,6 @@
         "args": {
           "text": "\u0017"
         }
-      },
-      {
-        "key": "alt+e",
-        "command": "workbench.action.toggleAuxiliaryBar"
-      },
-      {
-        "key": "alt+w",
-        "command": "workbench.action.togglePanel"
-      },
-      {
-        "key": "alt+q",
-        "command": "workbench.action.toggleSidebarVisibility"
       }
     ],
     "configuration": {

@@ -2,26 +2,6 @@
   "contributes": {
     "keybindings": [
       {
-        "key": "alt+q",
-        "command": "workbench.action.toggleSidebarVisibility"
-      },
-      {
-        "key": "alt+w",
-        "command": "workbench.action.togglePanel"
-      },
-      {
-        "key": "alt+e",
-        "command": "workbench.action.toggleAuxiliaryBar"
-      },
-      {
-        "key": "cmd+w",
-        "command": "workbench.action.closeEditorInAllGroups"
-      },
-      {
-        "key": "shift+cmd+w",
-        "command": "workbench.action.closeAllEditors"
-      },
-      {
         "key": "ctrl+k ctrl+o",
         "mac": "cmd+k cmd+o",
         "command": "qcfg.openRecent.sameWindow"
