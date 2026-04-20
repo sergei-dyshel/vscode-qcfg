@@ -1,9 +1,8 @@
-import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import { JsoncEditor } from "@sergei-dyshel/typescript";
+import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import { sortObjectKeys } from "@sergei-dyshel/typescript/object";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import { readFileSync, writeFileSync } from "node:fs";
-import { globSync } from "@sergei-dyshel/node/filesystem";
 import { generateCommands } from "./generateCommands";
 import { generateConfig } from "./generateConfig";
 import { generateMacTermBindings } from "./generateMacTermBindings";
@@ -18,22 +17,6 @@ function main() {
   let configuration: Record<string, unknown> = {};
 
   const manifests: ExtensionPackageJson.Manifest[] = [];
-
-  for (const file of globSync("package/*.json")) {
-    const jsonText = readFileSync(file).toString();
-    const json = JSON.parse(jsonText) as ExtensionPackageJson.Manifest;
-    if (!json.contributes) {
-      throw new Error(`No contribution points in ${file}`);
-    }
-    for (const key of Object.keys(json.contributes)) {
-      if (
-        !["keybindings", "commands", "configuration", "menus"].includes(key)
-      ) {
-        throw new Error(`Unexpected contribution point "${key}" in ${file}`);
-      }
-    }
-    manifests.push(json);
-  }
 
   manifests.push(
     generateCommands(),
