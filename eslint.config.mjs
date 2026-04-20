@@ -281,6 +281,9 @@ export default tseslint.config(
       // will refactor this one day
       "unicorn/no-array-reduce": off,
 
+      // we do use `null` with meaning different from `undefined`
+      "unicorn/no-null": off,
+
       // do not require sorted character classes
       "unicorn/better-regex": [warn, { sortCharacterClasses: false }],
 
