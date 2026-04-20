@@ -314,6 +314,14 @@
         {
           "command": "qcfg.treeMode.shrink",
           "when": "false"
+        },
+        {
+          "command": "qcfg.treeView.expandNode",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.treeView.removeNode",
+          "when": "false"
         }
       ],
       "explorer/context": [
@@ -331,14 +339,14 @@
       ],
       "view/item/context": [
         {
-          "command": "qcfg.treeView.removeNode",
-          "when": "view == qcfgTreeView && viewItem == removable",
-          "group": "inline"
+          "command": "qcfg.treeView.expandNode",
+          "group": "inline@1",
+          "when": "view == qcfgTreeView"
         },
         {
-          "command": "qcfg.treeView.expandNode",
-          "when": "view == qcfgTreeView",
-          "group": "inline"
+          "command": "qcfg.treeView.removeNode",
+          "group": "inline@0",
+          "when": "view == qcfgTreeView && viewItem == removable"
         }
       ]
     },
@@ -1086,12 +1094,14 @@
         "title": "Tree mode - shrink selection"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeView.expandNode",
         "title": "Expand",
         "enablement": "view == qcfgTreeView",
         "icon": "$(expand-all)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.treeView.removeNode",
         "title": "Remove",
         "enablement": "view == qcfgTreeView && viewItem == removable",

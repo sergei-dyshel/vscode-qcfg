@@ -1,6 +1,9 @@
 import { removeFirst } from "@sergei-dyshel/typescript/array";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
+import { Commands } from "@sergei-dyshel/vscode";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
+import { BuiltinIcon } from "@sergei-dyshel/vscode/icon";
+import { When } from "@sergei-dyshel/vscode/when";
 import type {
   ExtensionContext,
   ProviderResult,
@@ -18,13 +21,12 @@ import {
   TreeItemCollapsibleState,
   window,
 } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import {
-  handleErrorsAsync,
-  registerAsyncCommandWrapped,
-  registerSyncCommandWrapped,
-} from "./exception";
+import { handleErrorsAsync } from "./exception";
 import { Modules } from "./module";
+
+const VIEW_ID = "qcfgTreeView";
 
 export const TREE_ITEM_REMOVABLE_CONTEXT = "removable";
 
@@ -33,11 +35,9 @@ export function activate(context: ExtensionContext) {
     treeDataProvider,
     showCollapseAll: true,
   };
-  treeView = window.createTreeView("qcfgTreeView", opts);
+  treeView = window.createTreeView(VIEW_ID, opts);
   context.subscriptions.push(
     treeView,
-    registerSyncCommandWrapped("qcfg.treeView.removeNode", removeNode),
-    registerAsyncCommandWrapped("qcfg.treeView.expandNode", expandNode),
     listen(
       treeView.onDidExpandElement,
       (event: TreeViewExpansionEvent<TreeNode>) => {
@@ -139,6 +139,10 @@ export namespace QcfgTreeView {
   }
 }
 
+@Commands.ViewItem({
+  ...baseCommandsMetadata,
+  viewId: VIEW_ID,
+})
 export class StaticTreeNode implements TreeNode {
   constructor(label?: TreeItemLabel | string) {
     if (label) {
@@ -237,6 +241,35 @@ export class StaticTreeNode implements TreeNode {
     return this.parent;
   }
 
+  @Commands.ViewItemCommand({
+    title: "Remove",
+    name: "qcfg.treeView.removeNode",
+    icon: BuiltinIcon.CLOSE,
+    when: When.viewItem.equals(TREE_ITEM_REMOVABLE_CONTEXT),
+    enablement: When.and(
+      When.view.equals(VIEW_ID),
+      When.viewItem.equals(TREE_ITEM_REMOVABLE_CONTEXT),
+    ),
+  })
+  removeNode() {
+    assertNotNull(currentProvider);
+    if (!currentProvider.removeNode)
+      throw new Error(
+        "TreeProvider with removable nodes must provide removeNode method",
+      );
+    currentProvider.removeNode(this);
+  }
+
+  @Commands.ViewItemCommand({
+    title: "Expand",
+    name: "qcfg.treeView.expandNode",
+    icon: BuiltinIcon.EXPAND_ALL,
+    enablement: When.view.equals(VIEW_ID),
+  })
+  async expandNode() {
+    await treeView.reveal(this, { expand: 3 });
+  }
+
   protected children_: StaticTreeNode[] = [];
   private parent_?: StaticTreeNode;
   provider?: TreeProvider;
@@ -294,24 +327,6 @@ const treeDataProvider: TreeDataProvider<TreeNode> = {
   }),
   getParent: handleErrorsAsync(async (node: TreeNode) => node.getParent()),
 };
-
-function removeNode(...args: any[]) {
-  const node = args[0] as TreeNode;
-  assertNotNull(node);
-  assertNotNull(currentProvider);
-
-  if (!currentProvider.removeNode)
-    throw new Error(
-      "TreeProvider with removable nodes must provide removeNode method",
-    );
-  currentProvider.removeNode(node);
-}
-
-async function expandNode(...args: any[]) {
-  const node = args[0] as TreeNode;
-  assertNotNull(args[0]);
-  await treeView.reveal(node, { expand: 3 });
-}
 
 let treeView: TreeView<TreeNode>;
 let currentProvider: TreeProvider | undefined;
