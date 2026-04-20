@@ -85,23 +85,6 @@ function decodeToken(
   };
 }
 
-async function dumpSemanticTokens() {
-  const editor = getActiveTextEditor();
-  const uri = editor.document.uri;
-  const legend = await provideDocumentSemanticTokensLegend(uri);
-  const tokens = await provideDocumentSemanticTokens(uri);
-  for (const token of decodeAllTokens(
-    editor.document,
-    tokens,
-    legend,
-    editor.selection,
-  )) {
-    const { text, type, modifiers } = token;
-    logger.info(stringify({ text, type, modifiers }));
-  }
-  showLogChannel();
-}
-
 function decodeAllTokens(
   document: TextDocument,
   tokens: SemanticTokens,
@@ -126,7 +109,20 @@ function decodeAllTokens(
 export class SemanticHighlightCommands {
   @Commands.GlobalCommand({ title: "Dump semantic tokens on selection" })
   static async dump() {
-    return dumpSemanticTokens();
+    const editor = getActiveTextEditor();
+    const uri = editor.document.uri;
+    const legend = await provideDocumentSemanticTokensLegend(uri);
+    const tokens = await provideDocumentSemanticTokens(uri);
+    for (const token of decodeAllTokens(
+      editor.document,
+      tokens,
+      legend,
+      editor.selection,
+    )) {
+      const { text, type, modifiers } = token;
+      logger.info(stringify({ text, type, modifiers }));
+    }
+    showLogChannel();
   }
 }
 

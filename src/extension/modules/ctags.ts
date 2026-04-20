@@ -184,22 +184,6 @@ async function getCtagsDefinitions(document: TextDocument, word: string) {
     .map((symbol) => new Location(document.uri, symbol.selectionRange));
 }
 
-async function getGtagsCtagsDefinitions() {
-  const ctx = getCursorWordContext()!;
-  const { word, editor, location } = ctx;
-  return saveAndPeekSearch(
-    `ctags/gtags for ${word}`,
-    async () => {
-      const [gtagsDefs, ctagsDefs] = await Promise.all([
-        getGtagsDefinitionsInWorkspace(),
-        getCtagsDefinitions(editor.document, word),
-      ]);
-      return [...gtagsDefs, ...ctagsDefs];
-    },
-    location,
-  );
-}
-
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CtagsCommands {
@@ -208,7 +192,19 @@ export class CtagsCommands {
     keybinding: "alt+d",
   })
   static async GtagsCtagsDefinition() {
-    return getGtagsCtagsDefinitions();
+    const ctx = getCursorWordContext()!;
+    const { word, editor, location } = ctx;
+    return saveAndPeekSearch(
+      `ctags/gtags for ${word}`,
+      async () => {
+        const [gtagsDefs, ctagsDefs] = await Promise.all([
+          getGtagsDefinitionsInWorkspace(),
+          getCtagsDefinitions(editor.document, word),
+        ]);
+        return [...gtagsDefs, ...ctagsDefs];
+      },
+      location,
+    );
   }
 }
 

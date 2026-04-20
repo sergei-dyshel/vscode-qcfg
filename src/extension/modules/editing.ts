@@ -104,30 +104,6 @@ function swapCursorAndAnchor(editor: TextEditor) {
   editor.selections = editor.selections.map((sel) => reverseSelection(sel));
 }
 
-async function navigateBackToPreviousFile() {
-  const firstEditor = window.activeTextEditor;
-  if (!firstEditor) return;
-  let editor = firstEditor;
-  let selection: Selection | undefined;
-  while (
-    editor.document === firstEditor.document &&
-    editor.selection !== selection
-  ) {
-    selection = editor.selection;
-    await commands.executeCommand("workbench.action.navigateBack");
-    if (!window.activeTextEditor) return;
-    editor = window.activeTextEditor;
-  }
-}
-
-async function goToDefinition() {
-  await commands.executeCommand("editor.action.goToDeclaration");
-}
-
-async function peekReferences() {
-  await commands.executeCommand("editor.action.referenceSearch.trigger");
-}
-
 function gotoLineRelative(delta: number) {
   const editor = getActiveTextEditor();
   const active = editor.selection.active;
@@ -175,49 +151,7 @@ export async function replaceText(
   return newRange;
 }
 
-async function stripBrackets() {
-  const editor = getActiveTextEditor();
-  const selection = editor.selection;
-  const strippedRange = trimBrackets(editor.document, selection);
-  if (strippedRange.isEqual(selection)) return;
-  const strippedText = editor.document.getText(strippedRange);
-  const start = selection.start;
-  const reversed = selection.isReversed;
-  await editor.edit((builder) => {
-    builder.replace(selection, strippedText);
-  });
-  const end = offsetPosition(editor.document, start, strippedText.length);
-  editor.selection = reversed
-    ? new Selection(end, start)
-    : new Selection(start, end);
-}
-
-function selectWordUnderCursor() {
-  const word = getCursorWordContext();
-  if (!word) throw new Error("No word under cursor");
-  word.editor.selection = rangeAsSelection(word.range);
-}
-
 type LineNumberConf = "on" | "off" | "interval" | "relative";
-
-async function toggleRelativeNumbers() {
-  const SECTION = "editor.lineNumbers";
-  const conf = workspace.getConfiguration();
-  const info = conf.inspect<string>(SECTION)!;
-  if (!!info.workspaceFolderValue || info.workspaceValue)
-    throw new Error(`"${SECTION}" is overriden on workspace/folder level`);
-  const value = (info.globalValue ?? info.defaultValue) as LineNumberConf;
-  switch (value) {
-    case "on":
-      await conf.update(SECTION, "relative", ConfigurationTarget.Global);
-      break;
-    case "relative":
-      await conf.update(SECTION, "on", ConfigurationTarget.Global);
-      break;
-    default:
-      throw new Error(`"${SECTION} has value of '${value}`);
-  }
-}
 
 function getBlockStart(
   document: TextDocument,
@@ -255,36 +189,6 @@ function goToBlockStart(up: boolean, select: boolean) {
   editor.revealRange(
     new Range(editor.selection.active, editor.selection.active),
   );
-}
-
-async function insertPathFromDialog() {
-  const editor = getActiveTextEditor();
-  let preSelected: Uri | undefined;
-  if (!editor.selection.isEmpty) {
-    const path = expandHome(editor.document.getText(editor.selection));
-    if (await exists(path)) preSelected = Uri.file(path);
-  }
-  const uris = await window.showOpenDialog({
-    canSelectFolders: true,
-    canSelectMany: true,
-    defaultUri: preSelected,
-  });
-  if (!uris || uris.length === 0) return;
-  const result =
-    uris.length === 1
-      ? uris[0].fsPath
-      : uris.map((uri) => uri.fsPath).join(" ");
-  await replaceText(editor, editor.selection, result);
-}
-
-async function executeCompletionItemProvider() {
-  const editor = getActiveTextEditor();
-  const complList: CompletionList | undefined = await commands.executeCommand(
-    "vscode.executeCompletionItemProvider",
-    editor.document.uri,
-    editor.selection.active,
-  );
-  console.info(complList);
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "editor" })
@@ -361,24 +265,42 @@ export class EditingGlobalCommands {
 
   @Commands.GlobalCommand({ title: "Select word under cursor" })
   static selectWordUnderCursor() {
-    selectWordUnderCursor();
+    const word = getCursorWordContext();
+    if (!word) throw new Error("No word under cursor");
+    word.editor.selection = rangeAsSelection(word.range);
   }
 
   @Commands.GlobalCommand({
     title: "Show open file dialog and insert resulting path",
   })
   static async insertPath() {
-    return insertPathFromDialog();
+    const editor = getActiveTextEditor();
+    let preSelected: Uri | undefined;
+    if (!editor.selection.isEmpty) {
+      const path = expandHome(editor.document.getText(editor.selection));
+      if (await exists(path)) preSelected = Uri.file(path);
+    }
+    const uris = await window.showOpenDialog({
+      canSelectFolders: true,
+      canSelectMany: true,
+      defaultUri: preSelected,
+    });
+    if (!uris || uris.length === 0) return;
+    const result =
+      uris.length === 1
+        ? uris[0].fsPath
+        : uris.map((uri) => uri.fsPath).join(" ");
+    await replaceText(editor, editor.selection, result);
   }
 
   @Commands.GlobalCommand({ title: "Go to definition" })
   static async goToDefinition() {
-    return goToDefinition();
+    await commands.executeCommand("editor.action.goToDeclaration");
   }
 
   @Commands.GlobalCommand({ title: "Peek references" })
   static async peekReferences() {
-    return peekReferences();
+    await commands.executeCommand("editor.action.referenceSearch.trigger");
   }
 
   @Commands.GlobalCommand({
@@ -389,7 +311,20 @@ export class EditingGlobalCommands {
     },
   })
   static async stripBrackets() {
-    return stripBrackets();
+    const editor = getActiveTextEditor();
+    const selection = editor.selection;
+    const strippedRange = trimBrackets(editor.document, selection);
+    if (strippedRange.isEqual(selection)) return;
+    const strippedText = editor.document.getText(strippedRange);
+    const start = selection.start;
+    const reversed = selection.isReversed;
+    await editor.edit((builder) => {
+      builder.replace(selection, strippedText);
+    });
+    const end = offsetPosition(editor.document, start, strippedText.length);
+    editor.selection = reversed
+      ? new Selection(end, start)
+      : new Selection(start, end);
   }
 
   @Commands.GlobalCommand({ title: "Wrap with brackets (if/for...)" })
@@ -399,19 +334,52 @@ export class EditingGlobalCommands {
 
   @Commands.GlobalCommand({ title: "Navigate back to previous file" })
   static async navigateBackToPreviousFile() {
-    return navigateBackToPreviousFile();
+    const firstEditor = window.activeTextEditor;
+    if (!firstEditor) return;
+    let editor = firstEditor;
+    let selection: Selection | undefined;
+    while (
+      editor.document === firstEditor.document &&
+      editor.selection !== selection
+    ) {
+      selection = editor.selection;
+      await commands.executeCommand("workbench.action.navigateBack");
+      if (!window.activeTextEditor) return;
+      editor = window.activeTextEditor;
+    }
   }
 
   @Commands.GlobalCommand({ title: "Toggle relative line numbers" })
   static async toggleRelativeLineNumbers() {
-    return toggleRelativeNumbers();
+    const SECTION = "editor.lineNumbers";
+    const conf = workspace.getConfiguration();
+    const info = conf.inspect<string>(SECTION)!;
+    if (!!info.workspaceFolderValue || info.workspaceValue)
+      throw new Error(`"${SECTION}" is overriden on workspace/folder level`);
+    const value = (info.globalValue ?? info.defaultValue) as LineNumberConf;
+    switch (value) {
+      case "on":
+        await conf.update(SECTION, "relative", ConfigurationTarget.Global);
+        break;
+      case "relative":
+        await conf.update(SECTION, "on", ConfigurationTarget.Global);
+        break;
+      default:
+        throw new Error(`"${SECTION} has value of '${value}`);
+    }
   }
 
   @Commands.GlobalCommand({
     title: "Resolve completions (and dump to console)",
   })
   static async resolveCompletions() {
-    return executeCompletionItemProvider();
+    const editor = getActiveTextEditor();
+    const complList: CompletionList | undefined = await commands.executeCommand(
+      "vscode.executeCompletionItemProvider",
+      editor.document.uri,
+      editor.selection.active,
+    );
+    console.info(complList);
   }
 }
 

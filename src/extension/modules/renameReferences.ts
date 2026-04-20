@@ -59,22 +59,6 @@ async function renameReferences(needsConfirmation: boolean) {
   assert(await workspace.applyEdit(edit), "Rename failed");
 }
 
-async function selectReferences() {
-  const editor = getActiveTextEditor();
-  const uri = editor.document.uri;
-  const locations = await executeReferenceProvider(
-    uri,
-    editor.selection.active,
-  );
-  const ranges = filterNonNull(
-    locations.map((loc) => (URI.equals(loc.uri, uri) ? loc.range : undefined)),
-  );
-  assert(ranges.length > 0, "No references found");
-  check(ranges.length > 1, "Only one occurence");
-  editor.selections = ranges.map((range) => rangeAsSelection(range));
-  revealSelection(editor);
-}
-
 // eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
@@ -101,7 +85,21 @@ export class RenameReferencesCommands {
     keybinding: { key: "alt+f2", when: When.editorTextFocus },
   })
   static async selectReferences() {
-    return selectReferences();
+    const editor = getActiveTextEditor();
+    const uri = editor.document.uri;
+    const locations = await executeReferenceProvider(
+      uri,
+      editor.selection.active,
+    );
+    const ranges = filterNonNull(
+      locations.map((loc) =>
+        URI.equals(loc.uri, uri) ? loc.range : undefined,
+      ),
+    );
+    assert(ranges.length > 0, "No references found");
+    check(ranges.length > 1, "Only one occurence");
+    editor.selections = ranges.map((range) => rangeAsSelection(range));
+    revealSelection(editor);
   }
 }
 

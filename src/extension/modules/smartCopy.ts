@@ -86,47 +86,6 @@ async function isMarkValid() {
   return result;
 }
 
-async function smartCopy() {
-  const editor = getActiveTextEditor();
-  const document = editor.document;
-
-  if (editor.selections.length > 1) return normalCopy();
-
-  const selection = editor.selection;
-  if (selection.isEmpty) {
-    if (document.lineAt(selection.active.line).isEmptyOrWhitespace) {
-      return;
-    }
-    if (await isMarked(editor, rangeExpandLinewise(selection))) {
-      await commands.executeCommand("editor.action.smartSelect.expand");
-      return markAndCopySelection();
-    }
-    return markAndCopy(editor, rangeExpandLinewise(selection));
-  }
-
-  if (!(await isMarked(editor, selection))) {
-    return markAndCopySelection();
-  }
-
-  if (rangeIsLinewise(selection)) {
-    editor.selection = rangeAsSelection(
-      trimWhitespace(document, selection),
-      selection.isReversed,
-    );
-    return markAndCopySelection();
-  }
-
-  if (selection.isSingleLine) {
-    await commands.executeCommand("editor.action.smartSelect.expand");
-    return markAndCopySelection();
-  }
-  editor.selection = rangeAsSelection(
-    rangeExpandLinewise(selection),
-    selection.isReversed,
-  );
-  return markAndCopySelection();
-}
-
 async function normalPaste() {
   await commands.executeCommand("editor.action.clipboardPasteAction");
 }
@@ -136,47 +95,6 @@ async function pasteAndMark(editor: TextEditor, text: string) {
   const range = editor.selection;
   await markAndCopy(editor, range);
   editor.selection = rangeAsSelection(positionAsRange(range.end));
-}
-
-async function smartPaste() {
-  const editor = getActiveTextEditor();
-  if (editor.selections.length > 1) {
-    return normalPaste();
-  }
-  const text = await env.clipboard.readText();
-  if (!text.endsWith("\n")) {
-    return pasteAndMark(editor, text);
-  }
-
-  // selection is linewise
-  const selection = editor.selection;
-  if (selection.isEmpty) {
-    editor.selection = rangeAsSelection(
-      rangeFromPosition(
-        selection.active.with(undefined /* line */, 0 /* character */),
-      ),
-    );
-  } else if (!rangeIsLinewise(selection)) {
-    expandSelectionLinewise();
-  }
-  return pasteAndMark(editor, text);
-}
-
-async function swapWithMark() {
-  const editor = getActiveTextEditor();
-  check(mark !== undefined && (await isMarkValid()), "No text marked");
-  check(editor.selections.length === 1, "Multiple ranges selected");
-
-  if (mark.editor.document === editor.document) {
-    await swapRanges(
-      editor,
-      mark.range,
-      editor.selection,
-      2 /* select second range */,
-    );
-    return markAndCopySelection();
-  }
-  return undefined;
 }
 
 function invalidateMark() {
@@ -193,7 +111,44 @@ export class SmartCopyCommands {
     keybinding: { key: "cmd+c", when: When.editorTextFocus },
   })
   static async smartCopy() {
-    return smartCopy();
+    const editor = getActiveTextEditor();
+    const document = editor.document;
+
+    if (editor.selections.length > 1) return normalCopy();
+
+    const selection = editor.selection;
+    if (selection.isEmpty) {
+      if (document.lineAt(selection.active.line).isEmptyOrWhitespace) {
+        return;
+      }
+      if (await isMarked(editor, rangeExpandLinewise(selection))) {
+        await commands.executeCommand("editor.action.smartSelect.expand");
+        return markAndCopySelection();
+      }
+      return markAndCopy(editor, rangeExpandLinewise(selection));
+    }
+
+    if (!(await isMarked(editor, selection))) {
+      return markAndCopySelection();
+    }
+
+    if (rangeIsLinewise(selection)) {
+      editor.selection = rangeAsSelection(
+        trimWhitespace(document, selection),
+        selection.isReversed,
+      );
+      return markAndCopySelection();
+    }
+
+    if (selection.isSingleLine) {
+      await commands.executeCommand("editor.action.smartSelect.expand");
+      return markAndCopySelection();
+    }
+    editor.selection = rangeAsSelection(
+      rangeExpandLinewise(selection),
+      selection.isReversed,
+    );
+    return markAndCopySelection();
   }
 
   @Commands.GlobalCommand({
@@ -204,7 +159,27 @@ export class SmartCopyCommands {
     },
   })
   static async smartPaste() {
-    return smartPaste();
+    const editor = getActiveTextEditor();
+    if (editor.selections.length > 1) {
+      return normalPaste();
+    }
+    const text = await env.clipboard.readText();
+    if (!text.endsWith("\n")) {
+      return pasteAndMark(editor, text);
+    }
+
+    // selection is linewise
+    const selection = editor.selection;
+    if (selection.isEmpty) {
+      editor.selection = rangeAsSelection(
+        rangeFromPosition(
+          selection.active.with(undefined /* line */, 0 /* character */),
+        ),
+      );
+    } else if (!rangeIsLinewise(selection)) {
+      expandSelectionLinewise();
+    }
+    return pasteAndMark(editor, text);
   }
 
   @Commands.GlobalCommand({
@@ -215,7 +190,20 @@ export class SmartCopyCommands {
     },
   })
   static async swapWithMark() {
-    return swapWithMark();
+    const editor = getActiveTextEditor();
+    check(mark !== undefined && (await isMarkValid()), "No text marked");
+    check(editor.selections.length === 1, "Multiple ranges selected");
+
+    if (mark.editor.document === editor.document) {
+      await swapRanges(
+        editor,
+        mark.range,
+        editor.selection,
+        2 /* select second range */,
+      );
+      return markAndCopySelection();
+    }
+    return undefined;
   }
 }
 

@@ -103,100 +103,98 @@ async function getInfo(editor: TextEditor) {
   return info;
 }
 
-async function dump() {
-  const editor = getActiveTextEditor();
-  const info = await getInfo(editor);
-  const infoStr = JSON.stringify(info, undefined /* replacer */, 4 /* space */);
-  logger.info(infoStr);
-  await window.showInformationMessage(infoStr);
-}
-
-async function showWebLinks() {
-  const config = getConfiguration().getNotNull("qcfg.git.web");
-  assert(config.length > 0, "Git web links not configured");
-
-  const editor = getActiveTextEditor();
-  const document = editor.document;
-  const filename = document.fileName;
-  const info = await getInfo(editor);
-  const remote = info.branch?.upstream?.remote ?? info.origin;
-  assertNotNull(remote, 'No tracking branch and no "origin" remote found');
-
-  assert(
-    isSubPath(info.workdir, filename),
-    `Expected file ${filename} to be relative to Git working dir ${info.workdir}`,
-  );
-  const subs = {
-    hash: info.hash,
-    shortHash: info.shortHash,
-    branch: info.branch?.upstream?.name ?? info.branch?.name,
-    file: info.file,
-    line: info.line.toString(),
-  };
-  const remoteUrl = remote.url;
-  const links: Link[] = [];
-  for (const cfgEntry of config) {
-    try {
-      for (const cfgRemote of cfgEntry.remotes) {
-        const regexp = new RegExp(cfgRemote);
-        if (!regexp.test(remoteUrl)) continue;
-        for (const linkCfg of cfgEntry.links) {
-          try {
-            const title = expandTemplate(
-              remoteUrl.replace(regexp, linkCfg.title),
-              subs,
-              true /* throwWhenNotExist */,
-            );
-            const url = expandTemplate(
-              remoteUrl.replace(regexp, linkCfg.url),
-              subs,
-              true /* throwWhenNotExist */,
-            );
-            const tag = linkCfg.title;
-            links.push({ title, url, tag });
-          } catch (err: unknown) {
-            logger.debug(
-              `Error processing config Git web link config entry link ${linkCfg.title}: ${err}`,
-            );
-          }
-        }
-        break;
-      }
-    } catch (err: unknown) {
-      logger.debug(`Error processing config Git web link config entry: ${err}`);
-    }
-  }
-
-  assert(links.length > 0, `No Git web links found`);
-
-  const uniqLinks = arrayUniq(links, (x, y) => x.url === y.url);
-
-  const qp = new PersistentGenericQuickPick(
-    (link: Link) => ({
-      label: link.title,
-    }),
-    (link) => link.tag,
-    "web_links",
-    uniqLinks,
-  );
-  const selectedLink = await qp.select();
-
-  if (!selectedLink) return;
-  logger.debug(`Opening Git web link: ${selectedLink.url}`);
-  await env.openExternal(Uri.parse(selectedLink.url, true /* strict */));
-}
-
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "git" })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class GitCommands {
   @Commands.GlobalCommand({ title: "Git - dump info" })
   static async dump() {
-    return dump();
+    const editor = getActiveTextEditor();
+    const info = await getInfo(editor);
+    const infoStr = JSON.stringify(
+      info,
+      undefined /* replacer */,
+      4 /* space */,
+    );
+    logger.info(infoStr);
+    await window.showInformationMessage(infoStr);
   }
 
   @Commands.GlobalCommand({ title: "Git - Web links" })
   static async weblinks() {
-    return showWebLinks();
+    const config = getConfiguration().getNotNull("qcfg.git.web");
+    assert(config.length > 0, "Git web links not configured");
+
+    const editor = getActiveTextEditor();
+    const document = editor.document;
+    const filename = document.fileName;
+    const info = await getInfo(editor);
+    const remote = info.branch?.upstream?.remote ?? info.origin;
+    assertNotNull(remote, 'No tracking branch and no "origin" remote found');
+
+    assert(
+      isSubPath(info.workdir, filename),
+      `Expected file ${filename} to be relative to Git working dir ${info.workdir}`,
+    );
+    const subs = {
+      hash: info.hash,
+      shortHash: info.shortHash,
+      branch: info.branch?.upstream?.name ?? info.branch?.name,
+      file: info.file,
+      line: info.line.toString(),
+    };
+    const remoteUrl = remote.url;
+    const links: Link[] = [];
+    for (const cfgEntry of config) {
+      try {
+        for (const cfgRemote of cfgEntry.remotes) {
+          const regexp = new RegExp(cfgRemote);
+          if (!regexp.test(remoteUrl)) continue;
+          for (const linkCfg of cfgEntry.links) {
+            try {
+              const title = expandTemplate(
+                remoteUrl.replace(regexp, linkCfg.title),
+                subs,
+                true /* throwWhenNotExist */,
+              );
+              const url = expandTemplate(
+                remoteUrl.replace(regexp, linkCfg.url),
+                subs,
+                true /* throwWhenNotExist */,
+              );
+              const tag = linkCfg.title;
+              links.push({ title, url, tag });
+            } catch (err: unknown) {
+              logger.debug(
+                `Error processing config Git web link config entry link ${linkCfg.title}: ${err}`,
+              );
+            }
+          }
+          break;
+        }
+      } catch (err: unknown) {
+        logger.debug(
+          `Error processing config Git web link config entry: ${err}`,
+        );
+      }
+    }
+
+    assert(links.length > 0, `No Git web links found`);
+
+    const uniqLinks = arrayUniq(links, (x, y) => x.url === y.url);
+
+    const qp = new PersistentGenericQuickPick(
+      (link: Link) => ({
+        label: link.title,
+      }),
+      (link) => link.tag,
+      "web_links",
+      uniqLinks,
+    );
+    const selectedLink = await qp.select();
+
+    if (!selectedLink) return;
+    logger.debug(`Opening Git web link: ${selectedLink.url}`);
+    await env.openExternal(Uri.parse(selectedLink.url, true /* strict */));
   }
 }
 

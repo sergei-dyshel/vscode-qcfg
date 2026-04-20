@@ -8,22 +8,6 @@ import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { Modules } from "./module";
 
-async function dumpContext() {
-  console.log(
-    pick(window, "activeTextEditor", "tabGroups", "visibleTextEditors"),
-  );
-  await openDeveloperTools();
-}
-
-async function dumpExtensions() {
-  const installedExtensions = await Extensions.listInstalled();
-  for (const { id, extensionPath, version, time } of installedExtensions) {
-    const info = { id, extensionPath, version, time };
-    logger.info(str`Extension: ${info}`);
-  }
-  showLogChannel();
-}
-
 @Commands.Global({
   ...baseCommandsMetadata,
   // eslint-disable-next-line unicorn/no-null
@@ -34,12 +18,20 @@ async function dumpExtensions() {
 export class DevelopmentCommands {
   @Commands.GlobalCommand({ title: "Dump context" })
   static async dumpContext() {
-    return dumpContext();
+    console.log(
+      pick(window, "activeTextEditor", "tabGroups", "visibleTextEditors"),
+    );
+    await openDeveloperTools();
   }
 
   @Commands.GlobalCommand({ title: "Dump extensions" })
   static async dumpExtensions() {
-    return dumpExtensions();
+    const installedExtensions = await Extensions.listInstalled();
+    for (const { id, extensionPath, version, time } of installedExtensions) {
+      const info = { id, extensionPath, version, time };
+      logger.info(str`Extension: ${info}`);
+    }
+    showLogChannel();
   }
 }
 

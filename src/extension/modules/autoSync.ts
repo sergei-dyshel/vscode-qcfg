@@ -44,11 +44,15 @@ function setStatusBar() {
   status.show();
 }
 
-function toggle() {
-  state = state === State.OFF ? State.ON : State.OFF;
-  setStatusBar();
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoSync" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class AutoSyncCommands {
+  @Commands.GlobalCommand({ title: "AutoSync toggle" })
+  static toggle() {
+    state = state === State.OFF ? State.ON : State.OFF;
+    setStatusBar();
+  }
 }
-
 async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   if (state === State.OFF) return;
 
@@ -98,15 +102,6 @@ const enabled = new ConfigSectionWatcher("qcfg.autoSync.enabled", () => {
   state = enabled.value ? State.ON : State.OFF;
   setStatusBar();
 });
-
-@Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoSync" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
-export class AutoSyncCommands {
-  @Commands.GlobalCommand({ title: "AutoSync toggle" })
-  static toggle() {
-    toggle();
-  }
-}
 
 function activate(context: ExtensionContext) {
   status = window.createStatusBarItem();

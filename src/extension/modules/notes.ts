@@ -34,42 +34,38 @@ async function onEditorChanged(editor: TextEditor | undefined) {
   await window.showTextDocument(editor.document, editor.viewColumn);
 }
 
-async function newNote() {
-  const config = getConfiguration();
-
-  let rootPath = getWorkspaceRoot();
-  assertNotNull(rootPath, "No workspace folder is opened");
-  if ((workspace.workspaceFolders?.length ?? 1) > 1) {
-    // multiple workspace folders
-    const folderName = config.get("qcfg.newNote.folder");
-    assertNotNull(
-      folderName,
-      `"qcfg.newNote.folder" not defined for multi-folder workspace`,
-    );
-    const folder = getWorkspaceFolderByName(folderName);
-    assertNotNull(folder, `There is no workspace folder "${folderName}"`);
-    rootPath = folder.uri.fsPath;
-  }
-
-  const notePath = config.get("qcfg.newNote.path");
-  assertNotNull(notePath, `"qcfg.newNote.path" not defined`);
-  const fileName = luxon.DateTime.now().toFormat("yyyy-MM-dd HH-mm");
-  const newFile = Uri.parse(
-    "untitled:" + join(rootPath, notePath, fileName + ".md"),
-  );
-  const document = await workspace.openTextDocument(newFile);
-  await window.showTextDocument(document);
-  await commands.executeCommand("workbench.action.files.save");
-  await commands.executeCommand("fileutils.renameFile");
-}
-
 // eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class NotesCommands {
   @Commands.GlobalCommand({ title: "New note" })
   static async newNote() {
-    return newNote();
+    const config = getConfiguration();
+
+    let rootPath = getWorkspaceRoot();
+    assertNotNull(rootPath, "No workspace folder is opened");
+    if ((workspace.workspaceFolders?.length ?? 1) > 1) {
+      // multiple workspace folders
+      const folderName = config.get("qcfg.newNote.folder");
+      assertNotNull(
+        folderName,
+        `"qcfg.newNote.folder" not defined for multi-folder workspace`,
+      );
+      const folder = getWorkspaceFolderByName(folderName);
+      assertNotNull(folder, `There is no workspace folder "${folderName}"`);
+      rootPath = folder.uri.fsPath;
+    }
+
+    const notePath = config.get("qcfg.newNote.path");
+    assertNotNull(notePath, `"qcfg.newNote.path" not defined`);
+    const fileName = luxon.DateTime.now().toFormat("yyyy-MM-dd HH-mm");
+    const newFile = Uri.parse(
+      "untitled:" + join(rootPath, notePath, fileName + ".md"),
+    );
+    const document = await workspace.openTextDocument(newFile);
+    await window.showTextDocument(document);
+    await commands.executeCommand("workbench.action.files.save");
+    await commands.executeCommand("fileutils.renameFile");
   }
 }
 

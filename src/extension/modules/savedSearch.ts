@@ -106,66 +106,6 @@ interface SavedSearch {
   };
 }
 
-async function showLastLocationsInPanel() {
-  if (!lastName) {
-    throw new Error("No search was issued yet");
-  }
-  return updateHistory(
-    setPanelLocations(lastName, lastLocations.get()!.locations()),
-  );
-}
-
-async function quickPickLastLocations() {
-  if (!lastName) {
-    throw new Error("No search was issued yet");
-  }
-  return updateHistory(quickPickLocations(lastLocations.get()!.locations()));
-}
-
-function selectLastLocationsInCurrentEditor() {
-  const editor = getActiveTextEditor();
-  const lastLoc = lastLocations.get();
-  checkNotNull(lastLoc, "No last locations");
-  const selections = lastLoc
-    .locations()
-    .filter((loc) => URI.equals(loc.uri, editor.document.uri))
-    .map((loc) => rangeAsSelection(loc.range));
-  check(selections.length > 0, "No results in current file");
-  editor.selections = selections;
-  editor.revealRange(selections[0]);
-}
-
-async function rerunPreviousSearch() {
-  const currLoc = getCurrentLocation();
-  const qp = new QuickPickLocations<SavedSearch>(
-    (search) => ({
-      label: search.name,
-      description: `${search.details.numLocations} locations in ${search.details.numFiles} files`,
-    }),
-    (search) => search.location ?? currLoc,
-    savedSearches,
-  );
-  const prevSearch = await qp.select();
-  if (!prevSearch) return;
-  removeFirst(savedSearches, prevSearch);
-  await saveAndPeekSearch(
-    prevSearch.name,
-    async () => prevSearch.func(),
-    prevSearch.location,
-  );
-}
-
-async function rerunLastSearch() {
-  const prevSearch = savedSearches[0];
-  checkNotNull(prevSearch, "No saved searches");
-  savedSearches.shift();
-  await saveAndPeekSearch(
-    prevSearch.name,
-    async () => prevSearch.func(),
-    prevSearch.location,
-  );
-}
-
 const savedSearches: SavedSearch[] = [];
 
 let lastName: string | undefined;
@@ -180,7 +120,12 @@ export class SavedSearchCommands {
     keybinding: { key: "alt+g", when: When.editorTextFocus },
   })
   static async showLastLocationsInPanel() {
-    return showLastLocationsInPanel();
+    if (!lastName) {
+      throw new Error("No search was issued yet");
+    }
+    return updateHistory(
+      setPanelLocations(lastName, lastLocations.get()!.locations()),
+    );
   }
 
   @Commands.GlobalCommand({
@@ -188,14 +133,26 @@ export class SavedSearchCommands {
     keybinding: { key: "alt+shift+g", when: When.editorTextFocus },
   })
   static async quickPickLastLocations() {
-    return quickPickLastLocations();
+    if (!lastName) {
+      throw new Error("No search was issued yet");
+    }
+    return updateHistory(quickPickLocations(lastLocations.get()!.locations()));
   }
 
   @Commands.GlobalCommand({
     title: "Select search last locations in current editor",
   })
   static selectLastLocations() {
-    selectLastLocationsInCurrentEditor();
+    const editor = getActiveTextEditor();
+    const lastLoc = lastLocations.get();
+    checkNotNull(lastLoc, "No last locations");
+    const selections = lastLoc
+      .locations()
+      .filter((loc) => URI.equals(loc.uri, editor.document.uri))
+      .map((loc) => rangeAsSelection(loc.range));
+    check(selections.length > 0, "No results in current file");
+    editor.selections = selections;
+    editor.revealRange(selections[0]);
   }
 
   @Commands.GlobalCommand({
@@ -203,7 +160,14 @@ export class SavedSearchCommands {
     keybinding: { key: "cmd+g", when: When.editorTextFocus },
   })
   static async rerunLastSearch() {
-    return rerunLastSearch();
+    const prevSearch = savedSearches[0];
+    checkNotNull(prevSearch, "No saved searches");
+    savedSearches.shift();
+    await saveAndPeekSearch(
+      prevSearch.name,
+      async () => prevSearch.func(),
+      prevSearch.location,
+    );
   }
 
   @Commands.GlobalCommand({
@@ -211,7 +175,23 @@ export class SavedSearchCommands {
     keybinding: { key: "cmd+shift+g", when: When.editorTextFocus },
   })
   static async rerunPreviousSearch() {
-    return rerunPreviousSearch();
+    const currLoc = getCurrentLocation();
+    const qp = new QuickPickLocations<SavedSearch>(
+      (search) => ({
+        label: search.name,
+        description: `${search.details.numLocations} locations in ${search.details.numFiles} files`,
+      }),
+      (search) => search.location ?? currLoc,
+      savedSearches,
+    );
+    const prevSearch = await qp.select();
+    if (!prevSearch) return;
+    removeFirst(savedSearches, prevSearch);
+    await saveAndPeekSearch(
+      prevSearch.name,
+      async () => prevSearch.func(),
+      prevSearch.location,
+    );
   }
 }
 

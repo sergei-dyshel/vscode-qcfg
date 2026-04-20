@@ -84,29 +84,6 @@ function shouldSkipChildren(symbol: DocumentSymbol): boolean {
   }
 }
 
-async function peekFlatOutline() {
-  const editor = getActiveTextEditor();
-  const document = editor.document;
-  const symbols = await retrieveDocumentSymbols(document.uri);
-  if (!symbols) return;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const flatSymbols = flattenOutline(symbols, document);
-  const qp = new QuickPickLocations<DocumentSymbol>(
-    (sym) => ({
-      label: `${SymbolKind.labelIcon(sym.kind)} ${sym.name}`,
-      description: sym.parent
-        ? qualifiedName(sym.parent, document.languageId, {
-            includeNamespace: true,
-          })
-        : undefined,
-    }),
-    (sym) => new Location(document.uri, sym.selectionRange),
-    flatSymbols,
-  );
-  qp.adjustActiveItem();
-  await updateHistory(qp.select());
-}
-
 // eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
@@ -116,7 +93,26 @@ export class PeekOutlineCommands {
     keybinding: "cmd+,",
   })
   static async peekFlatOutline() {
-    return peekFlatOutline();
+    const editor = getActiveTextEditor();
+    const document = editor.document;
+    const symbols = await retrieveDocumentSymbols(document.uri);
+    if (!symbols) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const flatSymbols = flattenOutline(symbols, document);
+    const qp = new QuickPickLocations<DocumentSymbol>(
+      (sym) => ({
+        label: `${SymbolKind.labelIcon(sym.kind)} ${sym.name}`,
+        description: sym.parent
+          ? qualifiedName(sym.parent, document.languageId, {
+              includeNamespace: true,
+            })
+          : undefined,
+      }),
+      (sym) => new Location(document.uri, sym.selectionRange),
+      flatSymbols,
+    );
+    qp.adjustActiveItem();
+    await updateHistory(qp.select());
   }
 }
 

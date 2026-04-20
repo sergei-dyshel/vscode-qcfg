@@ -226,17 +226,6 @@ async function chooseFixes(actions: QuickFixAction[], showFilenames: boolean) {
   return qp.selectMany();
 }
 
-async function quickFixFile() {
-  const document = getActiveTextEditor().document;
-  const actions = await getFileFixes(document.uri);
-  return chooseAndApplyFixes(actions, false /* showFilenames */);
-}
-
-async function quickFixWorkspace() {
-  const actions = await getWorkspaceFixes();
-  return chooseAndApplyFixes(actions, true /* showFilenames */);
-}
-
 /** Choose with quick pick and apply to workspace */
 async function chooseAndApplyFixes(
   actions: QuickFixAction[],
@@ -265,13 +254,6 @@ async function applyCodeActions(actions: CodeAction[]) {
   await workspace.applyEdit(wsEdit);
 }
 
-async function dumpFileCodeActions() {
-  const editor = getActiveTextEditor();
-  const actions = await getFileCodeActions(editor.document.uri);
-  console.log(actions);
-  Message.short("Now look in dev tools console or debug console");
-}
-
 @Commands.Global({
   ...baseCommandsMetadata,
   nameInfix: "codeActions",
@@ -283,7 +265,9 @@ export class CodeActionsCommands {
     keybinding: "alt+.",
   })
   static async autoFixFile() {
-    return quickFixFile();
+    const document = getActiveTextEditor().document;
+    const actions = await getFileFixes(document.uri);
+    return chooseAndApplyFixes(actions, false /* showFilenames */);
   }
 
   @Commands.GlobalCommand({
@@ -291,12 +275,16 @@ export class CodeActionsCommands {
     keybinding: "shift+alt+.",
   })
   static async autoFixWorkspace() {
-    return quickFixWorkspace();
+    const actions = await getWorkspaceFixes();
+    return chooseAndApplyFixes(actions, true /* showFilenames */);
   }
 
   @Commands.GlobalCommand({ title: "Dump code actions for current file" })
   static async dumpFile() {
-    return dumpFileCodeActions();
+    const editor = getActiveTextEditor();
+    const actions = await getFileCodeActions(editor.document.uri);
+    console.log(actions);
+    Message.short("Now look in dev tools console or debug console");
   }
 }
 

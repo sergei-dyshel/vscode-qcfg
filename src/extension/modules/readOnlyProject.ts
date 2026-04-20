@@ -23,11 +23,15 @@ async function setState(state: boolean) {
   await context.workspaceState.update(MEMENTO_KEY, state);
 }
 
-async function toggle() {
-  await setState(!getState());
-  updateStatus();
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class ReadOnlyCommands {
+  @Commands.GlobalCommand({ title: "Toggle workspace READ-ONLY" })
+  static async toggleReadOnly() {
+    await setState(!getState());
+    updateStatus();
+  }
 }
-
 function updateStatus() {
   if (getState()) status.show();
   else status.hide();
@@ -46,15 +50,6 @@ function onDidChangeTextDocument(_: TextDocumentChangeEvent) {
 }
 
 // eslint-disable-next-line unicorn/no-null
-@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
-export class ReadOnlyCommands {
-  @Commands.GlobalCommand({ title: "Toggle workspace READ-ONLY" })
-  static async toggleReadOnly() {
-    return toggle();
-  }
-}
-
 function activate(extContext: ExtensionContext) {
   context = extContext;
   status = window.createStatusBarItem();

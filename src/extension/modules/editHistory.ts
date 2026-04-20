@@ -178,34 +178,6 @@ function onDidChangeActiveTextEditor(_: TextEditor | undefined) {
   endHistoryNavigation();
 }
 
-function goBackward() {
-  const editor = getActiveTextEditor();
-  const document = editor.document;
-  const docHistory = history.get(document);
-  editor.selection = docHistory.goBackward(editor.selection);
-  editor.revealRange(editor.selection);
-  startHistoryNavigation(docHistory);
-}
-
-function goForward() {
-  const editor = getActiveTextEditor();
-  const document = editor.document;
-  const docHistory = history.get(document);
-  editor.selection = docHistory.goForward();
-  editor.revealRange(editor.selection);
-  startHistoryNavigation(docHistory);
-}
-
-function goLastEdit() {
-  const editor = getActiveTextEditor();
-  const document = editor.document;
-  const docHistory = history.get(document);
-  const lastEdit = docHistory.lastEditLocation;
-  checkNotNull(lastEdit, "No edits were done yet");
-  editor.selection = new Selection(lastEdit.range.start, lastEdit.range.start);
-  editor.revealRange(lastEdit.range);
-}
-
 @Commands.Global({
   ...baseCommandsMetadata,
   nameInfix: "edit",
@@ -217,7 +189,12 @@ export class EditHistoryCommands {
     keybinding: { key: "alt+o", when: When.editorFocus },
   })
   static previous() {
-    goBackward();
+    const editor = getActiveTextEditor();
+    const document = editor.document;
+    const docHistory = history.get(document);
+    editor.selection = docHistory.goBackward(editor.selection);
+    editor.revealRange(editor.selection);
+    startHistoryNavigation(docHistory);
   }
 
   @Commands.GlobalCommand({
@@ -225,7 +202,12 @@ export class EditHistoryCommands {
     keybinding: { key: "alt+i", when: When.editorFocus },
   })
   static next() {
-    goForward();
+    const editor = getActiveTextEditor();
+    const document = editor.document;
+    const docHistory = history.get(document);
+    editor.selection = docHistory.goForward();
+    editor.revealRange(editor.selection);
+    startHistoryNavigation(docHistory);
   }
 
   @Commands.GlobalCommand({
@@ -233,7 +215,16 @@ export class EditHistoryCommands {
     keybinding: { key: "cmd+m", when: When.editorFocus },
   })
   static lastLocation() {
-    goLastEdit();
+    const editor = getActiveTextEditor();
+    const document = editor.document;
+    const docHistory = history.get(document);
+    const lastEdit = docHistory.lastEditLocation;
+    checkNotNull(lastEdit, "No edits were done yet");
+    editor.selection = new Selection(
+      lastEdit.range.start,
+      lastEdit.range.start,
+    );
+    editor.revealRange(lastEdit.range);
   }
 }
 

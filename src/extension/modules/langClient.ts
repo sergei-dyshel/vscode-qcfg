@@ -281,18 +281,6 @@ export const clangdWrapper = new ClangdWrapper();
 
 const ALL_CLIENTS = [cclsWrapper, clangdWrapper];
 
-async function refreshLangClients() {
-  return mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.refresh());
-}
-
-async function restartLangClients() {
-  return mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.restart());
-}
-
-async function stopLangClients() {
-  return mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.stop());
-}
-
 async function compareOnType(
   name: string,
   getter: (
@@ -365,40 +353,6 @@ async function compareOnType(
   return groups;
 }
 
-async function compareLangClients() {
-  const groups: LocationGroup[] = [];
-
-  groups.push(
-    ...(await compareOnType("Definitions", async (wrapper, uri, pos) =>
-      wrapper.getDefinitions(uri, pos),
-    )),
-    ...(await compareOnType("Declarations", async (wrapper, uri, pos) =>
-      wrapper.getDeclarations(uri, pos),
-    )),
-    ...(await compareOnType("Implementations", async (wrapper, uri, pos) =>
-      wrapper.getImplementations(uri, pos),
-    )),
-    ...(await compareOnType("References", async (wrapper, uri, pos) =>
-      wrapper.getReferences(uri, pos),
-    )),
-  );
-
-  await setPanelLocationGroups("Language client result diff", groups);
-}
-
-async function clangdShowAST() {
-  const edit = getActiveTextEditor();
-  const ast = await clangdWrapper.getAST(edit.document.uri, edit.selection);
-  logger.info(
-    JSON.stringify(
-      ast,
-      ["arcana", "kind", "role", "detail", "children"],
-      "  " /* space*/,
-    ),
-  );
-  console.log(ast);
-}
-
 async function cclsSearchSpecificRefs(uri: Uri, position: Position) {
   const BASE_TYPES = "base types";
   const qp = new PersistentStringQuickPick("cclsRefs", [
@@ -464,12 +418,12 @@ function activate(context: ExtensionContext) {
 export class LangClientCommands {
   @Commands.GlobalCommand({ title: "Restart language clients" })
   static async restart() {
-    return restartLangClients();
+    return mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.restart());
   }
 
   @Commands.GlobalCommand({ title: "Refresh language clients" })
   static async refresh() {
-    return refreshLangClients();
+    return mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.refresh());
   }
 
   @Commands.GlobalCommand({ title: "Refresh or restart language clients" })
@@ -479,14 +433,31 @@ export class LangClientCommands {
 
   @Commands.GlobalCommand({ title: "Stop language clients" })
   static async stop() {
-    return stopLangClients();
+    return mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.stop());
   }
 
   @Commands.GlobalCommand({
     title: "Compare language clients on current symbol",
   })
   static async compare() {
-    return compareLangClients();
+    const groups: LocationGroup[] = [];
+
+    groups.push(
+      ...(await compareOnType("Definitions", async (wrapper, uri, pos) =>
+        wrapper.getDefinitions(uri, pos),
+      )),
+      ...(await compareOnType("Declarations", async (wrapper, uri, pos) =>
+        wrapper.getDeclarations(uri, pos),
+      )),
+      ...(await compareOnType("Implementations", async (wrapper, uri, pos) =>
+        wrapper.getImplementations(uri, pos),
+      )),
+      ...(await compareOnType("References", async (wrapper, uri, pos) =>
+        wrapper.getReferences(uri, pos),
+      )),
+    );
+
+    await setPanelLocationGroups("Language client result diff", groups);
   }
 
   @Commands.GlobalCommand({ title: "Rebuild index for language clients" })
@@ -518,7 +489,16 @@ export class LangClientCommands {
 export class ClangdCommands {
   @Commands.GlobalCommand({ title: "Clangd - dump AST" })
   static async dumpAST() {
-    return clangdShowAST();
+    const edit = getActiveTextEditor();
+    const ast = await clangdWrapper.getAST(edit.document.uri, edit.selection);
+    logger.info(
+      JSON.stringify(
+        ast,
+        ["arcana", "kind", "role", "detail", "children"],
+        "  " /* space*/,
+      ),
+    );
+    console.log(ast);
   }
 
   @Commands.GlobalCommand({ title: "Refresh clangd" })

@@ -45,38 +45,6 @@ async function setSettingsTheme(theme: string | undefined) {
   await conf.update(SECTION, theme, ConfigurationTarget.Workspace);
 }
 
-async function selectWorkspaceTheme() {
-  await setPersisted(false);
-  await window.showWarningMessage(
-    "Clearing workspace theme, persist explicitly again after you choose",
-  );
-  await setSettingsTheme(INVALID);
-  assert(
-    getSettingsTheme() === INVALID,
-    "Changed config file was not refreshed - symlinked workspace file?",
-  );
-  await commands.executeCommand("workbench.action.selectTheme");
-}
-
-async function persistWorkspaceTheme() {
-  if (isPersisted()) {
-    await window.showWarningMessage("Already persisted");
-  }
-  const settingsTheme = getSettingsTheme();
-  assert(
-    settingsTheme !== INVALID && settingsTheme !== undefined,
-    "Workspace theme is not set",
-  );
-  await setPersisted(true);
-  await setPersistedTheme(settingsTheme);
-}
-
-async function clearWorkspaceTheme() {
-  await setSettingsTheme(undefined);
-  await setPersisted(false);
-  await setPersistedTheme(undefined);
-}
-
 async function onConfigurationChanged() {
   if (!isPersisted()) return;
   const settingsTheme = getSettingsTheme();
@@ -88,15 +56,6 @@ async function onConfigurationChanged() {
   await setSettingsTheme(persistedTheme);
 }
 
-async function inspectTheme() {
-  const qp = new StringQuickPick(Object.keys(colorThemeFiles));
-  qp.options.title = "Select theme";
-  const theme = await qp.select();
-  if (theme) {
-    await window.showTextDocument(Uri.file(colorThemeFiles[theme]!));
-  }
-}
-
 @Commands.Global({
   ...baseCommandsMetadata,
   nameInfix: "colors",
@@ -105,22 +64,47 @@ async function inspectTheme() {
 export class ColorThemeCommands {
   @Commands.GlobalCommand({ title: "Select workspace color theme" })
   static async select() {
-    return selectWorkspaceTheme();
+    await setPersisted(false);
+    await window.showWarningMessage(
+      "Clearing workspace theme, persist explicitly again after you choose",
+    );
+    await setSettingsTheme(INVALID);
+    assert(
+      getSettingsTheme() === INVALID,
+      "Changed config file was not refreshed - symlinked workspace file?",
+    );
+    await commands.executeCommand("workbench.action.selectTheme");
   }
 
   @Commands.GlobalCommand({ title: "Persist workspace color theme" })
   static async persist() {
-    return persistWorkspaceTheme();
+    if (isPersisted()) {
+      await window.showWarningMessage("Already persisted");
+    }
+    const settingsTheme = getSettingsTheme();
+    assert(
+      settingsTheme !== INVALID && settingsTheme !== undefined,
+      "Workspace theme is not set",
+    );
+    await setPersisted(true);
+    await setPersistedTheme(settingsTheme);
   }
 
   @Commands.GlobalCommand({ title: "Clear workspace color theme" })
   static async clear() {
-    return clearWorkspaceTheme();
+    await setSettingsTheme(undefined);
+    await setPersisted(false);
+    await setPersistedTheme(undefined);
   }
 
   @Commands.GlobalCommand({ title: "Open color theme file" })
   static async inspect() {
-    return inspectTheme();
+    const qp = new StringQuickPick(Object.keys(colorThemeFiles));
+    qp.options.title = "Select theme";
+    const theme = await qp.select();
+    if (theme) {
+      await window.showTextDocument(Uri.file(colorThemeFiles[theme]!));
+    }
   }
 }
 

@@ -196,17 +196,6 @@ class SyntaxTreeViewNode extends StaticTreeNode {
   }
 }
 
-async function showTree() {
-  QcfgTreeView.setProvider(treeProvider);
-  await treeProvider.getTrees();
-  if (!currentRoot) return;
-  const node = findContainingNode(
-    currentRoot,
-    window.activeTextEditor!.selection,
-  );
-  if (node) await selectAndRememberNode(node, true /* focus */);
-}
-
 function onTreeUpdated(event: SyntaxTreeUpdatedEvent) {
   rootCache.delete(event.document);
   if (QcfgTreeView.isCurrentProvider(treeProvider)) QcfgTreeView.refresh();
@@ -252,7 +241,14 @@ function findContainingNode(
 export class SyntaxTreeViewCommands {
   @Commands.GlobalCommand({ title: "Show syntax tree in side panel" })
   static async show() {
-    return showTree();
+    QcfgTreeView.setProvider(treeProvider);
+    await treeProvider.getTrees();
+    if (!currentRoot) return;
+    const node = findContainingNode(
+      currentRoot,
+      window.activeTextEditor!.selection,
+    );
+    if (node) await selectAndRememberNode(node, true /* focus */);
   }
 }
 

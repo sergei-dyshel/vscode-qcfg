@@ -247,30 +247,26 @@ class CallTreeProvider implements TreeProvider {
   };
 }
 
-async function showCallTree() {
-  const providers: Record<string, CallHierarchyProvider> = {
-    adhoc: adhocCallHierarchyProvider,
-    global: globalCallHierarchyProvider,
-    ccls: new CclsCallHierarchyProvider(() => cclsWrapper.client),
-  };
-  const editor = getActiveTextEditor();
-  const qp = new PersistentRecordQuickPick("qcfgCallTree", providers);
-  qp.options.title = "Select call hierarchy provider";
-  const provider = await qp.selectValue();
-  if (!provider) return;
-  QcfgTreeView.setProvider(
-    new CallTreeProvider(editor.document, editor.selection.active, provider),
-  );
-  return QcfgTreeView.revealTree();
-}
-
 // eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CallHierarchyCommands {
   @Commands.GlobalCommand({ title: "Show call hierachy in side panel" })
   static async showCallHierarchyInPanel() {
-    return showCallTree();
+    const providers: Record<string, CallHierarchyProvider> = {
+      adhoc: adhocCallHierarchyProvider,
+      global: globalCallHierarchyProvider,
+      ccls: new CclsCallHierarchyProvider(() => cclsWrapper.client),
+    };
+    const editor = getActiveTextEditor();
+    const qp = new PersistentRecordQuickPick("qcfgCallTree", providers);
+    qp.options.title = "Select call hierarchy provider";
+    const provider = await qp.selectValue();
+    if (!provider) return;
+    QcfgTreeView.setProvider(
+      new CallTreeProvider(editor.document, editor.selection.active, provider),
+    );
+    return QcfgTreeView.revealTree();
   }
 }
 

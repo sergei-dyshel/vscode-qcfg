@@ -350,36 +350,6 @@ async function searchDefinition(
   return lines.filter((line) => line !== "").map(parseLine);
 }
 
-async function openDefinition() {
-  const editor = getActiveTextEditor();
-  const gtagsDir = await findGtagsDir(editor.document.fileName);
-  assertNotNull(gtagsDir, "GTAGS not found");
-  assert(editor.selection.isEmpty, "Selection is not empty");
-  const wordRange = editor.document.getWordRangeAtPosition(
-    editor.selection.active,
-  );
-  const range = wordRange;
-  assertNotNull(range, "Not on word");
-  const word = editor.document.getText(range);
-  const tags = await searchDefinition(word, gtagsDir);
-  assert(tags.length > 0, `No definitions found for ${word}`);
-  if (tags.length === 1) {
-    const tag = tags[0];
-    await openTagLocation(join(gtagsDir, tag.file), {
-      line: tag.line,
-      tag: tag.name,
-    });
-    return;
-  }
-  const locations = tags.map((tag) => tagToLocation(tag, gtagsDir));
-  await commands.executeCommand(
-    "editor.action.showReferences",
-    editor.document.uri,
-    editor.selection.active,
-    locations,
-  );
-}
-
 export async function getGtagsDefinitionsInWorkspace() {
   const params: Config.Tasks.ProcessTaskParams = {
     // eslint-disable-next-line no-template-curly-in-string
@@ -441,7 +411,33 @@ export class GtagsCommands {
     title: "Open gtags definition (current folder and up)",
   })
   static async definition() {
-    return openDefinition();
+    const editor = getActiveTextEditor();
+    const gtagsDir = await findGtagsDir(editor.document.fileName);
+    assertNotNull(gtagsDir, "GTAGS not found");
+    assert(editor.selection.isEmpty, "Selection is not empty");
+    const wordRange = editor.document.getWordRangeAtPosition(
+      editor.selection.active,
+    );
+    const range = wordRange;
+    assertNotNull(range, "Not on word");
+    const word = editor.document.getText(range);
+    const tags = await searchDefinition(word, gtagsDir);
+    assert(tags.length > 0, `No definitions found for ${word}`);
+    if (tags.length === 1) {
+      const tag = tags[0];
+      await openTagLocation(join(gtagsDir, tag.file), {
+        line: tag.line,
+        tag: tag.name,
+      });
+      return;
+    }
+    const locations = tags.map((tag) => tagToLocation(tag, gtagsDir));
+    await commands.executeCommand(
+      "editor.action.showReferences",
+      editor.document.uri,
+      editor.selection.active,
+      locations,
+    );
   }
 
   @Commands.GlobalCommand({

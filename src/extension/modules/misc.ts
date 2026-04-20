@@ -35,53 +35,6 @@ function openOrCreateTerminal(name: string, cwd: string) {
   terminal.show();
 }
 
-function terminalInWorkspaceFolder() {
-  const document = getActiveTextEditor().document;
-  const { workspaceFolder: wsFolder } = getDocumentRootThrowing(
-    document.fileName,
-  );
-  openOrCreateTerminal(wsFolder.name, wsFolder.uri.fsPath);
-}
-
-function terminalInFileFolder() {
-  const document = getActiveTextEditor().document;
-  const relPath = workspace.asRelativePath(document.fileName);
-  const name = dirname(relPath);
-  openOrCreateTerminal(name, dirname(document.fileName));
-}
-
-async function runCommand() {
-  const allCommands = await commands.getCommands();
-  const qp = new PersistentStringQuickPick("qcfg.runCommand", allCommands);
-  const cmd = await qp.select();
-  if (cmd) {
-    logger.info(`Running command ${cmd}`);
-    try {
-      await commands.executeCommand(cmd);
-    } finally {
-      logger.info(`Finished command ${cmd}`);
-    }
-  }
-}
-
-async function openInExternalApp() {
-  const curFile = getActiveTextEditor().document.fileName;
-  return executeSubprocess(["open", curFile]);
-}
-
-async function showInFileManager() {
-  const curFile = getActiveTextEditor().document.fileName;
-  return executeSubprocess(["open", "--reveal", curFile]);
-}
-
-async function openRealPath() {
-  const editor = getActiveTextEditor();
-  const path = await realpath(editor.document.fileName);
-  await window.showTextDocument(Uri.file(path), {
-    selection: editor.selection,
-  });
-}
-
 async function autoOpenRealPath(editor: TextEditor | undefined) {
   if (!editor) return;
   const uri = editor.document.uri;
@@ -119,12 +72,19 @@ export class TerminalCommands {
     title: "Open terminal in current workspace folder",
   })
   static inWorkspaceFolder() {
-    terminalInWorkspaceFolder();
+    const document = getActiveTextEditor().document;
+    const { workspaceFolder: wsFolder } = getDocumentRootThrowing(
+      document.fileName,
+    );
+    openOrCreateTerminal(wsFolder.name, wsFolder.uri.fsPath);
   }
 
   @Commands.GlobalCommand({ title: "Open terminal in current file's folder" })
   static inFileFolder() {
-    terminalInFileFolder();
+    const document = getActiveTextEditor().document;
+    const relPath = workspace.asRelativePath(document.fileName);
+    const name = dirname(relPath);
+    openOrCreateTerminal(name, dirname(document.fileName));
   }
 }
 
@@ -137,22 +97,38 @@ export class MiscCommands {
     keybinding: "cmd+shift+;",
   })
   static async runCommand() {
-    return runCommand();
+    const allCommands = await commands.getCommands();
+    const qp = new PersistentStringQuickPick("qcfg.runCommand", allCommands);
+    const cmd = await qp.select();
+    if (cmd) {
+      logger.info(`Running command ${cmd}`);
+      try {
+        await commands.executeCommand(cmd);
+      } finally {
+        logger.info(`Finished command ${cmd}`);
+      }
+    }
   }
 
   @Commands.GlobalCommand({ title: "Open in external application" })
   static async openInExternalApp() {
-    return openInExternalApp();
+    const curFile = getActiveTextEditor().document.fileName;
+    return executeSubprocess(["open", curFile]);
   }
 
   @Commands.GlobalCommand({ title: "Show in OS file manager" })
   static async showInFileManager() {
-    return showInFileManager();
+    const curFile = getActiveTextEditor().document.fileName;
+    return executeSubprocess(["open", "--reveal", curFile]);
   }
 
   @Commands.GlobalCommand({ title: "Open current file with its real path" })
   static async openRealPath() {
-    return openRealPath();
+    const editor = getActiveTextEditor();
+    const path = await realpath(editor.document.fileName);
+    await window.showTextDocument(Uri.file(path), {
+      selection: editor.selection,
+    });
   }
 
   @Commands.GlobalCommand({ title: "Go to character position" })
