@@ -13,13 +13,12 @@ import {
 import { dirname as dirName, relative } from "node:path";
 import type { SimpleGit } from "simple-git";
 import { default as simpleGit } from "simple-git";
-import type { ExtensionContext, TextEditor } from "vscode";
+import type { TextEditor } from "vscode";
 import { env, Uri, window } from "vscode";
 import type { Config } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getConfiguration } from "../utils/configuration";
-import { Modules } from "./module";
 
 const SHORT_SHA_LEN = 7;
 
@@ -197,8 +196,3 @@ export class GitCommands {
     await env.openExternal(Uri.parse(selectedLink.url, true /* strict */));
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

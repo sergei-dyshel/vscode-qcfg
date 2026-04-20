@@ -1,10 +1,8 @@
 import { NonCriticalError } from "@sergei-dyshel/typescript/error";
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import type { ExtensionContext } from "vscode";
 import { Config } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "./module";
 import { runTask } from "./tasks";
 import { getCursorWordContext } from "./utils";
 
@@ -93,8 +91,3 @@ export class SearchTasksCommands {
     return searchSelectedText(true);
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

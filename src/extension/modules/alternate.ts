@@ -7,12 +7,10 @@ import {
   getActiveTextEditor,
 } from "@sergei-dyshel/vscode";
 import { extname, relative } from "node:path";
-import type { ExtensionContext } from "vscode";
 import { RelativePattern, Uri, window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { getDocumentWorkspaceFolder } from "../utils/document";
-import { Modules } from "./module";
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "alternate" })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
@@ -74,8 +72,3 @@ export class AlternateCommands {
     );
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

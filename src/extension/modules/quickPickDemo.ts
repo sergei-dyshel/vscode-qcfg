@@ -8,10 +8,8 @@ import {
   PersistentStringQuickPick,
   showLogChannel,
 } from "@sergei-dyshel/vscode";
-import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "./module";
 
 const logger = new ModuleLogger({ name: "quickPickDemo" });
 
@@ -111,8 +109,3 @@ export class QuickPickDemoCommands {
     logger.debug(`selected ${selected}`);
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

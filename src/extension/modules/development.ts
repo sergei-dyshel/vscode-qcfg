@@ -2,11 +2,9 @@ import { str } from "@sergei-dyshel/typescript";
 import { pick } from "@sergei-dyshel/typescript/object";
 import { Commands, Extensions, showLogChannel } from "@sergei-dyshel/vscode";
 import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
-import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
 
 @Commands.Global({
   ...baseCommandsMetadata,
@@ -34,8 +32,3 @@ export class DevelopmentCommands {
     showLogChannel();
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

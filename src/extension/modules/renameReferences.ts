@@ -7,11 +7,9 @@ import {
   URI,
 } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
 import { dedupeLocations, resolveLocations } from "./savedSearch";
 import { executeReferenceProvider } from "./search";
 import { revealSelection } from "./textUtils";
@@ -102,8 +100,3 @@ export class RenameReferencesCommands {
     revealSelection(editor);
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

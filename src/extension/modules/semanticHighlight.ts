@@ -6,7 +6,6 @@ import {
   showLogChannel,
 } from "@sergei-dyshel/vscode";
 import type {
-  ExtensionContext,
   SemanticTokens,
   SemanticTokensLegend,
   TextDocument,
@@ -15,7 +14,6 @@ import type {
 import { commands, Position, Range } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
 
 /**
  * Convert integer to array of bits starting with LSB
@@ -125,8 +123,3 @@ export class SemanticHighlightCommands {
     showLogChannel();
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

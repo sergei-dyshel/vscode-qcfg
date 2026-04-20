@@ -16,7 +16,6 @@ import {
 import type {
   CodeAction,
   Diagnostic,
-  ExtensionContext,
   Range,
   Selection,
   TextEdit,
@@ -34,7 +33,6 @@ import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { ConfigRules } from "./configRules";
 import { handleAsyncStd } from "./exception";
-import { Modules } from "./module";
 import { preserveActiveLocation } from "./windowUtils";
 
 const DEFAULT_PRIORITY = 5;
@@ -287,8 +285,3 @@ export class CodeActionsCommands {
     Message.short("Now look in dev tools console or debug console");
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

@@ -1,20 +1,18 @@
+import { fileMatch } from "@sergei-dyshel/node";
+import { globAsync } from "@sergei-dyshel/node/filesystem";
+import { str } from "@sergei-dyshel/typescript";
 import { arrayFirstOf, removeFirst } from "@sergei-dyshel/typescript/array";
-import { PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
+import { Commands, PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
 import { dirname } from "node:path";
-import type { ExtensionContext, Task, WorkspaceFolder } from "vscode";
+import type { Task, WorkspaceFolder } from "vscode";
 import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
 import { Config } from "../../library/config";
-import { globAsync } from "@sergei-dyshel/node/filesystem";
-import { fileMatch } from "@sergei-dyshel/node";
-import { logger } from "../logging";
-import { str } from "@sergei-dyshel/typescript";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
-import { Commands } from "@sergei-dyshel/vscode";
-import { getConfiguration } from "../utils/configuration";
 import { baseCommandsMetadata } from "../common";
+import { logger } from "../logging";
+import { getConfiguration } from "../utils/configuration";
 import { getValidWorkspaceFolders } from "../utils/workspace";
 import { filterAsync, MAP_UNDEFINED, mapSomeAsync } from "./async";
-import { Modules } from "./module";
 import type {
   BaseQcfgTask,
   BaseTask,
@@ -513,8 +511,3 @@ export class TaskGlobalCommands {
     return runConfiguredTask("syg");
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

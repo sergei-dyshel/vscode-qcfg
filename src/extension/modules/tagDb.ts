@@ -1,8 +1,6 @@
 import { Commands } from "@sergei-dyshel/vscode";
-import type { ExtensionContext } from "vscode";
 import { workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "./module";
 
 async function createDb() {
   return workspace.findFiles("**");
@@ -20,8 +18,3 @@ export class TagDbCommands {
     return createDb();
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

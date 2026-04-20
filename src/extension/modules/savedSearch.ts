@@ -14,7 +14,7 @@ import {
   URI,
 } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import { type ExtensionContext, type Location, type Uri } from "vscode";
+import { type Location, type Uri } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { workspaceResolveSymlink } from "../utils/workspace";
@@ -23,7 +23,6 @@ import { peekLocations, quickPickLocations } from "./fileUtils";
 import { updateHistory } from "./history";
 import { LiveLocation, LiveLocationArray } from "./liveLocation";
 import { setPanelLocations } from "./locationTree";
-import { Modules } from "./module";
 import { getCurrentLocation } from "./utils";
 
 const MAX_SAVED_SEARCHES = 20;
@@ -194,8 +193,3 @@ export class SavedSearchCommands {
     );
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

@@ -3,17 +3,11 @@ import {
   getActiveTextEditor,
   QuickPickLocations,
 } from "@sergei-dyshel/vscode";
-import type {
-  DocumentSymbol,
-  ExtensionContext,
-  SymbolInformation,
-  TextDocument,
-} from "vscode";
+import type { DocumentSymbol, SymbolInformation, TextDocument } from "vscode";
 import { Location, SymbolKind } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { qualifiedName, retrieveDocumentSymbols } from "../utils/symbol";
 import { updateHistory } from "./history";
-import { Modules } from "./module";
 
 const minLinesInBlock = 10;
 
@@ -115,8 +109,3 @@ export class PeekOutlineCommands {
     await updateHistory(qp.select());
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

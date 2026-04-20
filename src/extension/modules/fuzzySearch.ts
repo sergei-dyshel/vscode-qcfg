@@ -4,7 +4,6 @@ import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import * as vscode from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { handleErrors } from "./exception";
-import { Modules } from "./module";
 
 class Item implements vscode.QuickPickItem {
   constructor(
@@ -134,8 +133,3 @@ export class FuzzySearchCommands {
     pick.show();
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: vscode.ExtensionContext) {}
-
-Modules.register(activate);

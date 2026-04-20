@@ -1,8 +1,6 @@
 import { Commands, getWindowTitle } from "@sergei-dyshel/vscode";
-import type { ExtensionContext } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { handleAsyncStd } from "./exception";
-import { Modules } from "./module";
 import { executeSubprocess } from "./subprocess";
 import { focusWindow, isWindowFocused } from "./windowState";
 
@@ -122,8 +120,3 @@ export class OsNotificationCommands {
     });
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_context: ExtensionContext) {}
-
-Modules.register(activate);

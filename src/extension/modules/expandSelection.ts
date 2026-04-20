@@ -1,9 +1,7 @@
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import type { ExtensionContext } from "vscode";
 import { commands } from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "./module";
 import { trimBrackets, trimWhitespace } from "./textUtils";
 
 async function smartSelectExpand() {
@@ -57,8 +55,3 @@ export class ExpandSelectionCommands {
       await smartSelectShrink();
   }
 }
-
-// eslint-disable-next-line @typescript-eslint/no-empty-function
-function activate(_extContext: ExtensionContext) {}
-
-Modules.register(activate);
