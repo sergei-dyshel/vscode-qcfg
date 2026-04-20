@@ -1,8 +1,8 @@
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { extensions, workspace } from "vscode";
-import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
-import { listenWrapped } from "../modules/exception";
 import type { ConfigSection } from "./configuration";
 
 const logger = new ModuleLogger({ name: "ConditionalResource" });
@@ -27,11 +27,11 @@ export class ConditionalResource implements DisposableLike {
   ) {
     this.logger = new InstanceLogger(name, { parent: logger });
     if (options.extensionId)
-      this.extListener = listenWrapped(extensions.onDidChange, () => {
+      this.extListener = listen(extensions.onDidChange, () => {
         this.checkResource();
       });
     if (options.configSection)
-      this.configListener = listenWrapped(
+      this.configListener = listen(
         workspace.onDidChangeConfiguration,
         (change) => {
           if (change.affectsConfiguration(this.options.configSection!))

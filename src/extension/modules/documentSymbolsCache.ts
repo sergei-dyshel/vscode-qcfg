@@ -6,7 +6,7 @@ import type {
 } from "vscode";
 import { workspace } from "vscode";
 import { retrieveDocumentSymbols } from "../utils/symbol";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const documentSymbolsCache = new Map<string, DocumentSymbol[]>();
@@ -30,7 +30,7 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
+    listen(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
   );
 }
 

@@ -1,4 +1,6 @@
 import { removeFirst } from "@sergei-dyshel/typescript/array";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type {
   ExtensionContext,
   ProviderResult,
@@ -16,11 +18,9 @@ import {
   TreeItemCollapsibleState,
   window,
 } from "vscode";
-import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../logging";
 import {
   handleErrorsAsync,
-  listenWrapped,
   registerAsyncCommandWrapped,
   registerSyncCommandWrapped,
 } from "./exception";
@@ -38,26 +38,26 @@ export function activate(context: ExtensionContext) {
     treeView,
     registerSyncCommandWrapped("qcfg.treeView.removeNode", removeNode),
     registerAsyncCommandWrapped("qcfg.treeView.expandNode", expandNode),
-    listenWrapped(
+    listen(
       treeView.onDidExpandElement,
       (event: TreeViewExpansionEvent<TreeNode>) => {
         event.element.onDidExpand?.();
       },
     ),
-    listenWrapped(
+    listen(
       treeView.onDidCollapseElement,
       (event: TreeViewExpansionEvent<TreeNode>) => {
         event.element.onDidCollapse?.();
       },
     ),
-    listenWrapped(
+    listen(
       treeView.onDidChangeSelection,
       (event: TreeViewSelectionChangeEvent<TreeNode>) => {
         if (currentProvider)
           currentProvider.onDidChangeSelection?.(event.selection);
       },
     ),
-    listenWrapped(
+    listen(
       treeView.onDidChangeVisibility,
       (event: TreeViewVisibilityChangeEvent) => {
         if (currentProvider)

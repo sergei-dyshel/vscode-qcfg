@@ -7,7 +7,8 @@ import type {
 import { window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { MessageDialog } from "../utils/messageDialog";
-import { handleAsyncStd, listenWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const MEMENTO_KEY = "qcfgIsReadOnly";
@@ -56,7 +57,7 @@ function activate(extContext: ExtensionContext) {
   updateStatus();
 
   context.subscriptions.push(
-    listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
+    listen(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
   );
 }
 

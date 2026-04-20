@@ -18,7 +18,7 @@ import { Location, workspace } from "vscode";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { NumRange, offsetToRange } from "./documentUtils";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 export abstract class LiveLocation extends Location implements DisposableLike {
@@ -305,7 +305,7 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
+    listen(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
   );
 }
 

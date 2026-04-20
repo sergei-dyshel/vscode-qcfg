@@ -26,7 +26,7 @@ import { TreeSitter } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
-import { listenAsyncWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { nodeEnd, nodeRange, nodeStart, SyntaxTrees } from "./syntaxTree";
 import { revealSelection, swapRanges } from "./textUtils";
@@ -491,11 +491,8 @@ function activate(extContext: ExtensionContext) {
   setStatusBarErrorBackground(status);
 
   extContext.subscriptions.push(
-    listenAsyncWrapped(
-      window.onDidChangeTextEditorSelection,
-      onSelectionChanged,
-    ),
-    listenAsyncWrapped(
+    listen(window.onDidChangeTextEditorSelection, onSelectionChanged),
+    listen(
       workspace.onDidChangeTextDocument,
       async (_: TextDocumentChangeEvent) => exitMode(),
     ),

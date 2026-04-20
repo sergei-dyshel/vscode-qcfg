@@ -22,7 +22,8 @@ import { nodeCompare, TreeSitter } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { NumRange } from "./documentUtils";
-import { handleErrors, handleStd, listenWrapped } from "./exception";
+import { handleErrors, handleStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const UPDATE_DELAY_MS = 1000;
@@ -230,19 +231,13 @@ function onDidChangeVisibleTextEditors(editors: readonly TextEditor[]) {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(workspace.onDidCloseTextDocument, (document) => {
+    listen(workspace.onDidCloseTextDocument, (document) => {
       trees.delete(document);
     }),
-    listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
-    listenWrapped(
-      window.onDidChangeActiveTextEditor,
-      onDidChangeActiveTextEditor,
-    ),
-    listenWrapped(
-      window.onDidChangeVisibleTextEditors,
-      onDidChangeVisibleTextEditors,
-    ),
-    listenWrapped(workspace.onDidCloseTextDocument, (doc) => {
+    listen(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
+    listen(window.onDidChangeActiveTextEditor, onDidChangeActiveTextEditor),
+    listen(window.onDidChangeVisibleTextEditors, onDidChangeVisibleTextEditors),
+    listen(workspace.onDidCloseTextDocument, (doc) => {
       trees.delete(doc);
     }),
   );

@@ -17,7 +17,8 @@ import type {
   ConfigValue,
 } from "../utils/configuration";
 import { getConfiguration } from "../utils/configuration";
-import { handleAsyncStd, listenWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 /**
@@ -170,7 +171,7 @@ const watchers = new ArrayOfDisposables<ConfigurationWatcher<ConfigSection>>();
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(
+    listen(
       workspace.onDidChangeConfiguration,
       ConfigurationWatcher.onDidChangeConfiguration,
     ),

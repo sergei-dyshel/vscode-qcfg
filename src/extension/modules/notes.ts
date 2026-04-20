@@ -8,7 +8,7 @@ import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { getWorkspaceRoot } from "../utils/workspace";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { listenAsyncWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { getWorkspaceFolderByName } from "./fileUtils";
 import { Modules } from "./module";
 import { getVisibleEditor } from "./windowUtils";
@@ -69,7 +69,7 @@ export class NotesCommands {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenAsyncWrapped(window.onDidChangeActiveTextEditor, onEditorChanged),
+    listen(window.onDidChangeActiveTextEditor, onEditorChanged),
     autoMarkdownPreview.register(),
   );
 }

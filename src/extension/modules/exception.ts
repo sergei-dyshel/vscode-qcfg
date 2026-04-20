@@ -10,20 +10,15 @@ import type {
   VoidFunction,
 } from "@sergei-dyshel/typescript/types";
 import {
+  Commands,
   type DisposableLike,
   Message,
   showLogChannel,
 } from "@sergei-dyshel/vscode";
-import type {
-  Event,
-  ExtensionContext,
-  TextEditor,
-  TextEditorEdit,
-} from "vscode";
+import type { ExtensionContext, TextEditor, TextEditorEdit } from "vscode";
 import { commands, window } from "vscode";
-import { logger } from "../logging";
-import { Commands } from "@sergei-dyshel/vscode";
 import { baseCommandsMetadata } from "../common";
+import { logger } from "../logging";
 import { extensionContext } from "../utils/extensionContext";
 import { Modules } from "./module";
 
@@ -136,20 +131,6 @@ export function registerTextEditorCommandWrapped(
   );
 }
 
-export function listenWrapped<T>(
-  event: Event<T>,
-  listener: (e: T) => void | Promise<void>,
-): DisposableLike {
-  return event(wrapWithCatch(listener, handleErrorDuringEvent));
-}
-
-export function listenAsyncWrapped<T>(
-  event: Event<T>,
-  listener: (e: T) => Promise<void>,
-): DisposableLike {
-  return listenWrapped(event, listener);
-}
-
 /**
  * Evaluate promise and handle async error with {@link stdErrorHandler}
  */
@@ -199,10 +180,6 @@ function handleErrorDuringCommand(command: string, error: any) {
 
 function createStdErrorHandler(prefix?: string) {
   return (error: any) => stdErrorHandler(error, prefix);
-}
-
-function handleErrorDuringEvent(error: any) {
-  stdErrorHandler(error, "Event: ");
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "errors" })

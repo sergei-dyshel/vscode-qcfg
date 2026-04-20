@@ -4,7 +4,8 @@ import type { ExtensionContext, WindowState } from "vscode";
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { handleAsyncStd, listenWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { runSubprocessSync } from "./subprocess";
 
@@ -82,7 +83,7 @@ function activate(context: ExtensionContext) {
   handleAsyncStd(getInitialWindowId());
 
   context.subscriptions.push(
-    listenWrapped(window.onDidChangeWindowState, windowStateChanged),
+    listen(window.onDidChangeWindowState, windowStateChanged),
   );
 }
 

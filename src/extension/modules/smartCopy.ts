@@ -15,7 +15,7 @@ import { commands, env, Range, ThemeColor, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { expandSelectionLinewise, replaceText } from "./editing";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { swapRanges, trimWhitespace } from "./textUtils";
 
@@ -207,7 +207,7 @@ export class SmartCopyCommands {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(workspace.onDidChangeTextDocument, invalidateMark),
+    listen(workspace.onDidChangeTextDocument, invalidateMark),
   );
 }
 

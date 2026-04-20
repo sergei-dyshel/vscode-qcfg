@@ -12,7 +12,7 @@ import type {
 import { window } from "vscode";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
-import { listenAsyncWrapped, listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import type { SyntaxTreeUpdatedEvent } from "./syntaxTree";
 import { nodeRange, onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
@@ -252,12 +252,9 @@ export class SyntaxTreeViewCommands {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(window.onDidChangeActiveTextEditor, onTextEditorChanged),
-    listenAsyncWrapped(
-      window.onDidChangeTextEditorSelection,
-      onSelectionChanged,
-    ),
-    listenWrapped(onSyntaxTreeUpdated, onTreeUpdated),
+    listen(window.onDidChangeActiveTextEditor, onTextEditorChanged),
+    listen(window.onDidChangeTextEditorSelection, onSelectionChanged),
+    listen(onSyntaxTreeUpdated, onTreeUpdated),
   );
 }
 

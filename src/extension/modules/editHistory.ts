@@ -32,7 +32,7 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { NumRange } from "./documentUtils";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { LiveRange } from "./liveLocation";
 import { Modules } from "./module";
 import { offsetPosition } from "./textUtils";
@@ -232,15 +232,12 @@ function activate(context: ExtensionContext) {
   status.color = "yellow";
   context.subscriptions.push(
     status,
-    listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
-    listenWrapped(
+    listen(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
+    listen(
       window.onDidChangeTextEditorSelection,
       onDidChangeTextEditorSelection,
     ),
-    listenWrapped(
-      window.onDidChangeActiveTextEditor,
-      onDidChangeActiveTextEditor,
-    ),
+    listen(window.onDidChangeActiveTextEditor, onDidChangeActiveTextEditor),
   );
 }
 

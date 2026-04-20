@@ -16,7 +16,8 @@ import type {
 import { tasks, TaskScope, window } from "vscode";
 import { MessageDialog } from "../utils/messageDialog";
 import { PromiseContextHolder } from "./async";
-import { executeCommandHandled, listenWrapped } from "./exception";
+import { executeCommandHandled } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { registerSyncTemporaryCommand } from "./utils";
 
@@ -161,9 +162,9 @@ export class TaskRun {
 
   static activate(context: ExtensionContext) {
     context.subscriptions.push(
-      listenWrapped(tasks.onDidEndTaskProcess, TaskRun.onDidEndTaskProcess),
-      listenWrapped(tasks.onDidStartTaskProcess, TaskRun.onDidStartTaskProcess),
-      listenWrapped(tasks.onDidEndTask, TaskRun.onDidEndTask),
+      listen(tasks.onDidEndTaskProcess, TaskRun.onDidEndTaskProcess),
+      listen(tasks.onDidStartTaskProcess, TaskRun.onDidStartTaskProcess),
+      listen(tasks.onDidEndTask, TaskRun.onDidEndTask),
     );
   }
 

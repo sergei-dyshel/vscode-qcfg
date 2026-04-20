@@ -20,7 +20,7 @@ import {
 import { baseCommandsMetadata, baseSharedCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getDocumentRootThrowing } from "../utils/document";
-import { listenAsyncWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { executeSubprocess } from "./subprocess";
 
@@ -61,7 +61,7 @@ function checkSpawnTime() {
 function activate(context: ExtensionContext) {
   checkSpawnTime();
   context.subscriptions.push(
-    listenAsyncWrapped(window.onDidChangeActiveTextEditor, autoOpenRealPath),
+    listen(window.onDidChangeActiveTextEditor, autoOpenRealPath),
   );
 }
 

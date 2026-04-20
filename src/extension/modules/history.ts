@@ -20,7 +20,7 @@ import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { liftOptional } from "@sergei-dyshel/typescript";
 import { baseCommandsMetadata } from "../common";
 import { getBesideViewColumn } from "../utils/window";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { LiveLocationArray, LivePosition } from "./liveLocation";
 import { Modules } from "./module";
 import { getVisibleEditor } from "./windowUtils";
@@ -234,7 +234,7 @@ export class PeekCommands {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
+    listen(workspace.onDidChangeTextDocument, onDidChangeTextDocument),
   );
 }
 

@@ -10,7 +10,7 @@ import type {
 import { CompletionItem, languages, Range } from "vscode";
 import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import { getCompletionPrefix } from "./documentUtils";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { offsetPosition } from "./textUtils";
 
@@ -60,7 +60,7 @@ function activate(context: ExtensionContext) {
       CompletionsFromDiagnosticsProvider,
       ..."'\"-/@abcdefghijklmnopqrstuvwxyz",
     ),
-    listenWrapped(languages.onDidChangeDiagnostics, onDidChangeDiagnostics),
+    listen(languages.onDidChangeDiagnostics, onDidChangeDiagnostics),
   );
 }
 

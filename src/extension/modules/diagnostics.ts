@@ -18,7 +18,7 @@ import { isEmptyRegExp } from "@sergei-dyshel/typescript";
 import { setStatusBarBackground } from "../utils/statusBar";
 import { ConfigurationWatcher } from "./configWatcher";
 import { registerDocumentUriDict } from "./documentCache";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 let status!: StatusBarItem;
@@ -122,8 +122,8 @@ function activate(context: ExtensionContext) {
   status.command = "workbench.action.problems.focus";
   context.subscriptions.push(
     status,
-    listenWrapped(languages.onDidChangeDiagnostics, onDidChangeDiagnostics),
-    listenWrapped(window.onDidChangeActiveTextEditor, editorChanged),
+    listen(languages.onDidChangeDiagnostics, onDidChangeDiagnostics),
+    listen(window.onDidChangeActiveTextEditor, editorChanged),
     configWatcher.register(),
   );
   registerDocumentUriDict(cache);

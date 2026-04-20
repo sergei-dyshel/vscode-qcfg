@@ -3,7 +3,7 @@ import type { ExtensionContext, TextDocument, Uri } from "vscode";
 import { workspace } from "vscode";
 import { logger } from "../logging";
 import { str } from "@sergei-dyshel/typescript";
-import { listenWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 export function registerDocumentUriDict<V>(dict: Dictionary<Uri, V>) {
@@ -39,8 +39,8 @@ function onDidCloseTextDocument(document: TextDocument) {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(workspace.onDidOpenTextDocument, onDidOpenTextDocument),
-    listenWrapped(workspace.onDidCloseTextDocument, onDidCloseTextDocument),
+    listen(workspace.onDidOpenTextDocument, onDidOpenTextDocument),
+    listen(workspace.onDidCloseTextDocument, onDidCloseTextDocument),
   );
 }
 

@@ -10,7 +10,8 @@ import { window } from "vscode";
 import { logger } from "../logging";
 import { lazyValue, str } from "@sergei-dyshel/typescript";
 import { baseCommandsMetadata } from "../common";
-import { handleAsyncStd, listenWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const qcfgMultipleSelectionsMarker = new When.UserBooleanContext(
@@ -133,7 +134,7 @@ export class MultipleSelectionCommands {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenWrapped(window.onDidChangeTextEditorSelection, onSelectionChanged),
+    listen(window.onDidChangeTextEditorSelection, onSelectionChanged),
   );
 }
 

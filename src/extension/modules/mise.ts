@@ -31,7 +31,8 @@ import { exists } from "@sergei-dyshel/node/filesystem";
 import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
-import { handleAsyncStd, listenWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
 
@@ -195,28 +196,28 @@ function activate(context: ExtensionContext) {
   miseTaskProvider = new MiseTaskProvider();
   context.subscriptions.push(
     tasks.registerTaskProvider("mise", miseTaskProvider),
-    listenWrapped(
+    listen(
       workspace.onDidChangeTextDocument,
       (event: TextDocumentChangeEvent) => {
         if (!event.document.isDirty)
           clearCacheIfNeeded([event.document.fileName]);
       },
     ),
-    listenWrapped(workspace.onDidRenameFiles, (event: FileRenameEvent) =>
+    listen(workspace.onDidRenameFiles, (event: FileRenameEvent) =>
       clearCacheIfNeeded(
         event.files.flatMap((file) => [file.oldUri, file.newUri] as const),
       ),
     ),
-    listenWrapped(workspace.onDidDeleteFiles, (event: FileDeleteEvent) =>
+    listen(workspace.onDidDeleteFiles, (event: FileDeleteEvent) =>
       clearCacheIfNeeded(event.files),
     ),
-    listenWrapped(workspace.onDidCreateFiles, (event: FileCreateEvent) =>
+    listen(workspace.onDidCreateFiles, (event: FileCreateEvent) =>
       clearCacheIfNeeded(event.files),
     ),
-    listenWrapped(workspace.onDidSaveTextDocument, (document: TextDocument) =>
+    listen(workspace.onDidSaveTextDocument, (document: TextDocument) =>
       clearCacheIfNeeded([document.fileName]),
     ),
-    listenWrapped(workspace.onDidChangeWorkspaceFolders, () => {
+    listen(workspace.onDidChangeWorkspaceFolders, () => {
       miseTaskProvider.clearCache();
       handleAsyncStd(miseTaskProvider.provideTasks());
     }),

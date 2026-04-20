@@ -4,7 +4,8 @@ import type { ExtensionContext } from "vscode";
 import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { handleAsyncStd, listenAsyncWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { colorThemeFiles } from "./language";
 import { Modules } from "./module";
 
@@ -111,10 +112,7 @@ function activate(context: ExtensionContext) {
   extContext = context;
   handleAsyncStd(onConfigurationChanged());
   context.subscriptions.push(
-    listenAsyncWrapped(
-      workspace.onDidChangeConfiguration,
-      onConfigurationChanged,
-    ),
+    listen(workspace.onDidChangeConfiguration, onConfigurationChanged),
   );
 }
 

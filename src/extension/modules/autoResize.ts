@@ -4,7 +4,7 @@ import { commands, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { ConfigurationWatcher } from "./configWatcher";
-import { listenAsyncWrapped } from "./exception";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const configWatcher = new ConfigurationWatcher(
@@ -64,10 +64,7 @@ export class AutoResizeCommands {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    listenAsyncWrapped(
-      window.onDidChangeActiveTextEditor,
-      onDidChangeActiveTextEditor,
-    ),
+    listen(window.onDidChangeActiveTextEditor, onDidChangeActiveTextEditor),
     configWatcher.register(),
   );
 }
