@@ -15,7 +15,7 @@ import {
   Message,
   showLogChannel,
 } from "@sergei-dyshel/vscode";
-import type { ExtensionContext, TextEditor, TextEditorEdit } from "vscode";
+import type { ExtensionContext } from "vscode";
 import { commands, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
@@ -83,14 +83,6 @@ export function handleErrorsAsync<T extends AsyncFunction>(
   return wrapWithCatch(func, createStdErrorHandler(prefix));
 }
 
-export function registerAsyncCommandWrapped(
-  command: string,
-  callback: AsyncFunction,
-  thisArg?: any,
-): DisposableLike {
-  return registerCommandWrapped(command, callback, thisArg);
-}
-
 export function registerCommandWrapped(
   command: string,
   callback: (...args: any[]) => void | Promise<void>,
@@ -111,24 +103,6 @@ export function registerSyncCommandWrapped(
   thisArg?: any,
 ): DisposableLike {
   return registerCommandWrapped(command, callback, thisArg);
-}
-
-export function registerTextEditorCommandWrapped(
-  command: string,
-  callback: (
-    textEditor: TextEditor,
-    edit: TextEditorEdit,
-    ...args: any[]
-  ) => void,
-  thisArg?: any,
-): DisposableLike {
-  return commands.registerTextEditorCommand(
-    command,
-    wrapWithCatch(callback, (error) => {
-      handleErrorDuringCommand(command, error);
-    }),
-    thisArg,
-  );
 }
 
 /**
