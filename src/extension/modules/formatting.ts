@@ -1,7 +1,8 @@
-import type { ExtensionContext, SourceControlResourceState, Uri } from "vscode";
+import { Commands } from "@sergei-dyshel/vscode";
+import type { SourceControlResourceState, Uri } from "vscode";
 import { commands, window } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
 // inspired by https://github.com/lacroixdavid1/vscode-format-context-menu
@@ -22,35 +23,51 @@ async function execCommandOnDocuments(command: string, uris: Uri[]) {
   }
 }
 
-function execCommandOnSelectedInExplorer(command: string) {
-  return async (clickedFile: Uri, selectedFiles: Uri[]) =>
-    execCommandOnDocuments(
-      command,
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "explorer",
+  commandPalette: false,
+})
+export class ExplorerFormattingCommands {
+  @Commands.GlobalCommand({
+    title: "Format",
+    menus: { [Commands.Menu.EXPLORER_CONTEXT]: {} },
+  })
+  static async format(clickedFile: Uri, selectedFiles: Uri[]) {
+    return execCommandOnDocuments(
+      "editor.action.formatDocument",
       selectedFiles.length === 0 ? [clickedFile] : selectedFiles,
     );
+  }
+
+  @Commands.GlobalCommand({
+    title: "Organize imports",
+    menus: { [Commands.Menu.EXPLORER_CONTEXT]: {} },
+  })
+  static async organizeImports(clickedFile: Uri, selectedFiles: Uri[]) {
+    return execCommandOnDocuments(
+      "editor.action.organizeImports",
+      selectedFiles.length === 0 ? [clickedFile] : selectedFiles,
+    );
+  }
 }
 
-async function formatFilesInScm(
-  ...selectedFiles: SourceControlResourceState[]
-) {
-  return execCommandOnDocuments(
-    "editor.action.formatDocument",
-    selectedFiles.map((x) => x.resourceUri),
-  );
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "scm",
+  commandPalette: false,
+})
+export class ScmFormattingCommands {
+  @Commands.GlobalCommand({
+    title: "Format selected files",
+    menus: { [Commands.Menu.SCM_RESOURCE_CONTEXT]: {} },
+  })
+  static async format(...selectedFiles: SourceControlResourceState[]) {
+    return execCommandOnDocuments(
+      "editor.action.formatDocument",
+      selectedFiles.map((x) => x.resourceUri),
+    );
+  }
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped(
-      "qcfg.explorer.format",
-      execCommandOnSelectedInExplorer("editor.action.formatDocument"),
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.explorer.organizeImports",
-      execCommandOnSelectedInExplorer("editor.action.organizeImports"),
-    ),
-    registerAsyncCommandWrapped("qcfg.scm.format", formatFilesInScm),
-  );
-}
-
-Modules.register(activate);
+Modules.register(() => {});

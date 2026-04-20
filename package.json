@@ -232,6 +232,14 @@
           "when": "false"
         },
         {
+          "command": "qcfg.explorer.format",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.explorer.organizeImports",
+          "when": "false"
+        },
+        {
           "command": "qcfg.history.wrapCmd",
           "when": "false"
         },
@@ -257,6 +265,10 @@
         },
         {
           "command": "qcfg.peek.openReferenceToSide",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.scm.format",
           "when": "false"
         },
         {
@@ -539,14 +551,14 @@
         "title": "Expand selection faster"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.explorer.format",
-        "title": "Format",
-        "when": "explorerViewletVisible && filesExplorerFocus && !explorerResourceReadonly && !inputFocus"
+        "title": "Format"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.explorer.organizeImports",
-        "title": "Organize imports",
-        "when": "explorerViewletVisible && filesExplorerFocus && !explorerResourceReadonly && !inputFocus"
+        "title": "Organize imports"
       },
       {
         "category": "qcfg",
@@ -809,6 +821,7 @@
         "title": "Run command"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.scm.format",
         "title": "Format selected files"
       },
@@ -2229,16 +2242,6 @@
         "command": "qcfg.multipleSelection.unselectMarked",
         "key": "tab",
         "when": "editorTextFocus && editorHasMultipleSelections && !suggestWidgetVisible"
-      },
-      {
-        "key": "ctrl+k shift+ctrl+o",
-        "mac": "cmd+k shift+cmd+o",
-        "command": "qcfg.openRecent.newWindow"
-      },
-      {
-        "key": "ctrl+k ctrl+o",
-        "mac": "cmd+k cmd+o",
-        "command": "qcfg.openRecent.sameWindow"
       },
       {
         "command": "qcfg.peek.openReference",
