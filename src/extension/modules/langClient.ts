@@ -33,7 +33,6 @@ import {
 } from "../utils/langClientConv";
 import { mapAsync } from "./async";
 import { touchDocument } from "./editing";
-import { registerAsyncCommandWrapped } from "./exception";
 import type { LocationGroup } from "./locationTree";
 import { setPanelLocationGroups } from "./locationTree";
 import { Modules } from "./module";
@@ -421,25 +420,6 @@ async function cclsSearchSpecificRefs(uri: Uri, position: Position) {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.langClient.restart", restartLangClients),
-    registerAsyncCommandWrapped("qcfg.langClient.refresh", refreshLangClients),
-    registerAsyncCommandWrapped(
-      "qcfg.langClient.refreshOrRestart",
-      refreshOrRestartLangClients,
-    ),
-    registerAsyncCommandWrapped("qcfg.langClient.stop", stopLangClients),
-    registerAsyncCommandWrapped("qcfg.langClient.compare", compareLangClients),
-    registerAsyncCommandWrapped("qcfg.clangd.dumpAST", clangdShowAST),
-    registerAsyncCommandWrapped("qcfg.ccls.assignments", async () =>
-      searchWithCommand(
-        "Assignments",
-        cclsWrapper.searchAssignments.bind(cclsWrapper),
-      ),
-    ),
-    registerAsyncCommandWrapped("qcfg.ccls.specificRefs", async () =>
-      searchWithCommand("Ccls specific refs", cclsSearchSpecificRefs),
-    ),
-
     new ConditionalResource(
       "ClangdTypeHierarchy",
       () =>
@@ -482,6 +462,33 @@ function activate(context: ExtensionContext) {
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "langClient" })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class LangClientCommands {
+  @Commands.GlobalCommand({ title: "Restart language clients" })
+  static async restart() {
+    return restartLangClients();
+  }
+
+  @Commands.GlobalCommand({ title: "Refresh language clients" })
+  static async refresh() {
+    return refreshLangClients();
+  }
+
+  @Commands.GlobalCommand({ title: "Refresh or restart language clients" })
+  static async refreshOrRestart() {
+    return refreshOrRestartLangClients();
+  }
+
+  @Commands.GlobalCommand({ title: "Stop language clients" })
+  static async stop() {
+    return stopLangClients();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Compare language clients on current symbol",
+  })
+  static async compare() {
+    return compareLangClients();
+  }
+
   @Commands.GlobalCommand({ title: "Rebuild index for language clients" })
   static rebuildIndex() {
     return mapAsync(ALL_CLIENTS, async (wrapper) =>
@@ -509,9 +516,31 @@ export class LangClientCommands {
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "clangd" })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ClangdCommands {
+  @Commands.GlobalCommand({ title: "Clangd - dump AST" })
+  static async dumpAST() {
+    return clangdShowAST();
+  }
+
   @Commands.GlobalCommand({ title: "Refresh clangd" })
   static refresh() {
     return clangdWrapper.refresh();
+  }
+}
+
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "ccls" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class CclsCommands {
+  @Commands.GlobalCommand({ title: "ccls - find assignments" })
+  static async assignments() {
+    return searchWithCommand(
+      "Assignments",
+      cclsWrapper.searchAssignments.bind(cclsWrapper),
+    );
+  }
+
+  @Commands.GlobalCommand({ title: "ccls - find specific references" })
+  static async specificRefs() {
+    return searchWithCommand("Ccls specific refs", cclsSearchSpecificRefs);
   }
 }
 

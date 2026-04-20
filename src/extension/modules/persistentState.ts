@@ -1,5 +1,8 @@
+import { str } from "@sergei-dyshel/typescript";
 import { numberCompare } from "@sergei-dyshel/typescript/array";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import {
+  Commands,
   getMemento,
   getStoragePath,
   PersistentScope,
@@ -8,16 +11,15 @@ import {
   rangeAsSelection,
   StringQuickPick,
 } from "@sergei-dyshel/vscode";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import type { ExtensionContext } from "vscode";
 import { env, FileType, Uri, window, workspace } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { str } from "@sergei-dyshel/typescript";
-import { join } from "node:path";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
-import { handleAsyncStd, registerCommandWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
 import { Modules } from "./module";
 
 const BACKUP_COPIES_TO_KEEP = 100;
@@ -132,25 +134,40 @@ async function openStorageDirectory(scope: PersistentScope) {
   await env.openExternal(Uri.file(path));
 }
 
-function activate(context: ExtensionContext) {
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "persistent",
+})
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class PersistentStateCommands {
+  @Commands.GlobalCommand({ title: "Browse GLOBAL persistent state" })
+  static async browseGlobal() {
+    return browsePersistentState(PersistentScope.GLOBAL);
+  }
+
+  @Commands.GlobalCommand({ title: "Browse WORKSPACE persistent state" })
+  static async browseWorkspace() {
+    return browsePersistentState(PersistentScope.WORKSPACE);
+  }
+
+  @Commands.GlobalCommand({ title: "Backup GLOBAL persistent state" })
+  static async backupGlobal() {
+    return backupPersistentState(PersistentScope.GLOBAL);
+  }
+
+  @Commands.GlobalCommand({ title: "Open GLOBAL persistent storage folder" })
+  static async openGlobalStorage() {
+    return openStorageDirectory(PersistentScope.GLOBAL);
+  }
+
+  @Commands.GlobalCommand({ title: "Restore GLOBAL persistent state" })
+  static async restoreGlobal() {
+    return restorePersistentState(PersistentScope.GLOBAL);
+  }
+}
+
+function activate(_context: ExtensionContext) {
   handleAsyncStd(backupPersistentState(PersistentScope.GLOBAL));
-  context.subscriptions.push(
-    registerCommandWrapped("qcfg.persistent.browseGlobal", async () =>
-      browsePersistentState(PersistentScope.GLOBAL),
-    ),
-    registerCommandWrapped("qcfg.persistent.browseWorkspace", async () =>
-      browsePersistentState(PersistentScope.WORKSPACE),
-    ),
-    registerCommandWrapped("qcfg.persistent.backupGlobal", async () =>
-      backupPersistentState(PersistentScope.GLOBAL),
-    ),
-    registerCommandWrapped("qcfg.persistent.openGlobalStorage", async () =>
-      openStorageDirectory(PersistentScope.GLOBAL),
-    ),
-    registerCommandWrapped("qcfg.persistent.restoreGlobal", async () =>
-      restorePersistentState(PersistentScope.GLOBAL),
-    ),
-  );
 }
 
 Modules.register(activate);

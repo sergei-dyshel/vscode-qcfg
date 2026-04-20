@@ -1,8 +1,10 @@
+import { Commands } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, TextEditor, ViewColumn } from "vscode";
 import { commands, window } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { ConfigurationWatcher } from "./configWatcher";
-import { listenAsyncWrapped, registerAsyncCommandWrapped } from "./exception";
+import { listenAsyncWrapped } from "./exception";
 import { Modules } from "./module";
 
 const configWatcher = new ConfigurationWatcher(
@@ -52,6 +54,15 @@ async function onDidChangeActiveTextEditor(editor?: TextEditor) {
   }
 }
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoResize" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class AutoResizeCommands {
+  @Commands.GlobalCommand({ title: "Toggle auto-resize" })
+  static async toggle() {
+    return updateEnabled(!featureEnabled);
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     listenAsyncWrapped(
@@ -59,9 +70,6 @@ function activate(context: ExtensionContext) {
       onDidChangeActiveTextEditor,
     ),
     configWatcher.register(),
-    registerAsyncCommandWrapped("qcfg.autoResize.toggle", async () =>
-      updateEnabled(!featureEnabled),
-    ),
   );
 }
 

@@ -1,12 +1,14 @@
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
+import { Commands } from "@sergei-dyshel/vscode";
 import * as luxon from "luxon";
+import { join } from "node:path";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, Uri, ViewColumn, window, workspace } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { join } from "node:path";
+import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { getWorkspaceRoot } from "../utils/workspace";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { listenAsyncWrapped, registerAsyncCommandWrapped } from "./exception";
+import { listenAsyncWrapped } from "./exception";
 import { getWorkspaceFolderByName } from "./fileUtils";
 import { Modules } from "./module";
 import { getVisibleEditor } from "./windowUtils";
@@ -61,11 +63,20 @@ async function newNote() {
   await commands.executeCommand("fileutils.renameFile");
 }
 
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class NotesCommands {
+  @Commands.GlobalCommand({ title: "New note" })
+  static async newNote() {
+    return newNote();
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     listenAsyncWrapped(window.onDidChangeActiveTextEditor, onEditorChanged),
     autoMarkdownPreview.register(),
-    registerAsyncCommandWrapped("qcfg.newNote", newNote),
   );
 }
 

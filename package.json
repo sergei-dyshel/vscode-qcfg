@@ -204,6 +204,34 @@
     "menus": {
       "commandPalette": [
         {
+          "command": "qcfg.demo.demoPersistentStringQuickPick",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.demo.genericQuickPick",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.demo.origQuickPick",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.demo.origShowQuickPick",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.demo.stringHistoryQuickPick",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.dumpContext",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.dumpExtensions",
+          "when": "false"
+        },
+        {
           "command": "qcfg.history.wrapCmd",
           "when": "false"
         },
@@ -229,6 +257,14 @@
         },
         {
           "command": "qcfg.peek.openReferenceToSide",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.tagdb.create",
+          "when": "false"
+        },
+        {
+          "command": "qcfg.test.osNotification",
           "when": "false"
         },
         {
@@ -327,44 +363,54 @@
         "title": "Toggle error messages"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.alternate.switch",
-        "title": "qcfg: Switch to alternate file"
+        "title": "Switch to alternate file"
       },
       {
-        "title": "qcfg: Toggle auto-resize",
-        "command": "qcfg.autoResize.toggle"
+        "category": "qcfg",
+        "command": "qcfg.autoResize.toggle",
+        "title": "Toggle auto-resize"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.autoSync.toggle",
-        "title": "qcfg: AutoSync toggle"
+        "title": "AutoSync toggle"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.block.goDown",
-        "title": "qcfg: Jump down to the start of nearest block"
+        "title": "Jump down to the start of nearest block"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.block.goUp",
-        "title": "qcfg: Jump up to the start of nearest block"
+        "title": "Jump up to the start of nearest block"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.block.selectDown",
-        "title": "qcfg: Select down to the start of nearest block"
+        "title": "Select down to the start of nearest block"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.block.selectUp",
-        "title": "qcfg: Select up to the start of nearest block"
+        "title": "Select up to the start of nearest block"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.ccls.assignments",
-        "title": "qcfg: ccls - find assignments"
+        "title": "ccls - find assignments"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.ccls.specificRefs",
-        "title": "qcfg: ccls - find specific references"
+        "title": "ccls - find specific references"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.clangd.dumpAST",
-        "title": "qcfg: Clangd - dump AST"
+        "title": "Clangd - dump AST"
       },
       {
         "category": "qcfg",
@@ -372,32 +418,39 @@
         "title": "Refresh clangd"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.codeActions.autoFixFile",
-        "title": "qcfg: Choose and apply quick fixes for current file"
+        "title": "Choose and apply quick fixes for current file"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.codeActions.autoFixWorkspace",
-        "title": "qcfg: Choose and apply quick fixes for entire workspace"
+        "title": "Choose and apply quick fixes for entire workspace"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.codeActions.dumpFile",
-        "title": "qcfg: Dump code actions for current file"
+        "title": "Dump code actions for current file"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.colors.clear",
-        "title": "qcfg: Clear workspace color theme"
+        "title": "Clear workspace color theme"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.colors.inspect",
-        "title": "qcfg: Open color theme file"
+        "title": "Open color theme file"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.colors.persist",
-        "title": "qcfg: Persist workspace color theme"
+        "title": "Persist workspace color theme"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.colors.select",
-        "title": "qcfg: Select workspace color theme"
+        "title": "Select workspace color theme"
       },
       {
         "category": "qcfg",
@@ -412,16 +465,54 @@
         "enablement": "!qcfgAsyncIsSequential"
       },
       {
+        "category": "qcfg",
+        "command": "qcfg.demo.demoPersistentStringQuickPick",
+        "title": "Demo: demoPersistentStringQuickPick"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.demo.genericQuickPick",
+        "title": "Demo: genericQuickPick"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.demo.origQuickPick",
+        "title": "Demo: origQuickPick"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.demo.origShowQuickPick",
+        "title": "Demo: origShowQuickPick"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.demo.stringHistoryQuickPick",
+        "title": "Demo: stringHistoryQuickPick"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.dumpContext",
+        "title": "Dump context"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.dumpExtensions",
+        "title": "Dump extensions"
+      },
+      {
+        "category": "qcfg",
         "command": "qcfg.edit.lastLocation",
-        "title": "qcfg: Go to last edit location"
+        "title": "Go to last edit location"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.edit.next",
-        "title": "qcfg: Select next text edit"
+        "title": "Select next text edit"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.edit.previous",
-        "title": "qcfg: Select previous text edit"
+        "title": "Select previous text edit"
       },
       {
         "category": "qcfg",
@@ -439,8 +530,9 @@
         "title": "Toggle displaying qcfg errors as messages"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.expandSelectionFaster",
-        "title": "qcfg: Expand selection faster"
+        "title": "Expand selection faster"
       },
       {
         "command": "qcfg.explorer.format",
@@ -453,20 +545,24 @@
         "when": "explorerViewletVisible && filesExplorerFocus && !explorerResourceReadonly && !inputFocus"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.focusEditorBeside",
-        "title": "qcfg: Focus editor beside"
+        "title": "Focus editor beside"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.fuzzySearch",
-        "title": "qcfg: Fuzzy search lines"
+        "title": "Fuzzy search lines"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.git.dump",
-        "title": "qcfg: Git - dump info"
+        "title": "Git - dump info"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.git.weblinks",
-        "title": "qcfg: Git - Web links"
+        "title": "Git - Web links"
       },
       {
         "category": "qcfg",
@@ -474,16 +570,19 @@
         "title": "Go to character position"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.goToDefinition",
-        "title": "qcfg: Go to definition"
+        "title": "Go to definition"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.gtags.definition",
-        "title": "qcfg: Open gtags definition (current folder and up)"
+        "title": "Open gtags definition (current folder and up)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.gtags.workspace",
-        "title": "qcfg: Show gtags for entire workspace"
+        "title": "Show gtags for entire workspace"
       },
       {
         "category": "qcfg",
@@ -521,8 +620,9 @@
         "title": "Go to Symbol in Workspace..."
       },
       {
+        "category": "qcfg",
         "command": "qcfg.insertPath",
-        "title": "qcfg: Show open file dialog and insert resulting path"
+        "title": "Show open file dialog and insert resulting path"
       },
       {
         "category": "qcfg",
@@ -530,8 +630,9 @@
         "title": "Jump to line"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.langClient.compare",
-        "title": "qcfg: Compare language clients on current symbol"
+        "title": "Compare language clients on current symbol"
       },
       {
         "category": "qcfg",
@@ -539,12 +640,14 @@
         "title": "Rebuild index for language clients"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.langClient.refresh",
-        "title": "qcfg: Refresh language clients"
+        "title": "Refresh language clients"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.langClient.refreshOrRestart",
-        "title": "qcfg: Refresh or restart language clients"
+        "title": "Refresh or restart language clients"
       },
       {
         "category": "qcfg",
@@ -552,12 +655,14 @@
         "title": "C/C++ language servers - reindex visible files"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.langClient.restart",
-        "title": "qcfg: Restart language clients"
+        "title": "Restart language clients"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.langClient.stop",
-        "title": "qcfg: Stop language clients"
+        "title": "Stop language clients"
       },
       {
         "category": "qcfg",
@@ -580,20 +685,24 @@
         "title": "Multiple selections - unselect marked"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.navigateBackToPreviousFile",
-        "title": "qcfg: Navigate back to previous file"
+        "title": "Navigate back to previous file"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.newNote",
-        "title": "qcfg: New note"
+        "title": "New note"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.openInExternalApp",
-        "title": "qcfg: Open in external application"
+        "title": "Open in external application"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.openRealPath",
-        "title": "qcfg: Open current file with its real path"
+        "title": "Open current file with its real path"
       },
       {
         "category": "qcfg",
@@ -606,12 +715,14 @@
         "title": "Open reference to side"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.peekFlatOutline",
-        "title": "qcfg: Peek document outline (flat)"
+        "title": "Peek document outline (flat)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.peekReferences",
-        "title": "qcfg: Peek references"
+        "title": "Peek references"
       },
       {
         "category": "qcfg",
@@ -629,56 +740,69 @@
         "title": "Start performance observer"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.persistent.backupGlobal",
-        "title": "qcfg: Backup GLOBAL persistent state"
+        "title": "Backup GLOBAL persistent state"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.persistent.browseGlobal",
-        "title": "qcfg: Browse GLOBAL persistent state"
+        "title": "Browse GLOBAL persistent state"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.persistent.browseWorkspace",
-        "title": "qcfg: Browse WORKSPACE persistent state"
+        "title": "Browse WORKSPACE persistent state"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.persistent.openGlobalStorage",
-        "title": "qcfg: Open GLOBAL persistent storage folder"
+        "title": "Open GLOBAL persistent storage folder"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.persistent.restoreGlobal",
-        "title": "qcfg: Restore GLOBAL persistent state"
+        "title": "Restore GLOBAL persistent state"
       },
       {
-        "title": "qcfg: Show search last locations in quick pick",
-        "command": "qcfg.quickPickLastLocations"
+        "category": "qcfg",
+        "command": "qcfg.quickPickLastLocations",
+        "title": "Show search last locations in quick pick"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.remote.setDefault",
-        "title": "qcfg: Set as default remote server"
+        "title": "Set as default remote server"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.renameReferences",
-        "title": "qcfg: Rename all references of current symbol"
+        "title": "Rename all references of current symbol"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.renameReferences.withConfirmation",
-        "title": "qcfg: Rename all references of current symbol (with confirmation)"
+        "title": "Rename all references of current symbol (with confirmation)"
       },
       {
-        "title": "qcfg: Rerun last search",
-        "command": "qcfg.rerunLastSearch"
+        "category": "qcfg",
+        "command": "qcfg.rerunLastSearch",
+        "title": "Rerun last search"
       },
       {
-        "title": "qcfg: Rerun one of previous searches",
-        "command": "qcfg.rerunPreviousSearch"
+        "category": "qcfg",
+        "command": "qcfg.rerunPreviousSearch",
+        "title": "Rerun one of previous searches"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.resolveCompletions",
-        "title": "qcfg: Resolve completions (and dump to console)"
+        "title": "Resolve completions (and dump to console)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.runCommand",
-        "title": "qcfg: Run command"
+        "title": "Run command"
       },
       {
         "command": "qcfg.scm.format",
@@ -695,8 +819,9 @@
         "title": "Search definitions"
       },
       {
-        "title": "qcfg: Find definitions using gtags/ctags",
-        "command": "qcfg.search.GtagsCtagsDefinition"
+        "category": "qcfg",
+        "command": "qcfg.search.GtagsCtagsDefinition",
+        "title": "Find definitions using gtags/ctags"
       },
       {
         "category": "qcfg",
@@ -714,12 +839,14 @@
         "title": "Search references"
       },
       {
-        "title": "qcfg: Search selected text (CURRENT workspace folder only)",
-        "command": "qcfg.search.selectedText"
+        "category": "qcfg",
+        "command": "qcfg.search.selectedText",
+        "title": "Search selected text (CURRENT workspace folder only)"
       },
       {
-        "title": "qcfg: Search selected text (ALL workspace folders)",
-        "command": "qcfg.search.selectedText.allFolders"
+        "category": "qcfg",
+        "command": "qcfg.search.selectedText.allFolders",
+        "title": "Search selected text (ALL workspace folders)"
       },
       {
         "category": "qcfg",
@@ -732,32 +859,39 @@
         "title": "search ToDos"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.search.word",
-        "title": "qcfg: Search word under cursor (CURRENT workspace folder only)"
+        "title": "Search word under cursor (CURRENT workspace folder only)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.search.word.allFolders",
-        "title": "qcfg: Search word under cursor (ALL workspace folders)"
+        "title": "Search word under cursor (ALL workspace folders)"
       },
       {
-        "title": "qcfg: Select search last locations in current editor",
-        "command": "qcfg.selectLastLocations"
+        "category": "qcfg",
+        "command": "qcfg.selectLastLocations",
+        "title": "Select search last locations in current editor"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.selectLines",
-        "title": "qcfg: Select lines"
+        "title": "Select lines"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.selectReferences",
-        "title": "qcfg: Select references in current document"
+        "title": "Select references in current document"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.selectWordUnderCursor",
-        "title": "qcfg: Select word under cursor"
+        "title": "Select word under cursor"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.semanticHighlight.dump",
-        "title": "qcfg: Dump semantic tokens on selection"
+        "title": "Dump semantic tokens on selection"
       },
       {
         "category": "qcfg",
@@ -765,16 +899,19 @@
         "title": "Peek Call Hierarchy"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.showCallHierarchyInPanel",
-        "title": "qcfg: Show call hierachy in side panel"
+        "title": "Show call hierachy in side panel"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.showInFileManager",
-        "title": "qcfg: Show in OS file manager"
+        "title": "Show in OS file manager"
       },
       {
-        "title": "qcfg: Show search last locations in panel",
-        "command": "qcfg.showLastLocationsInPanel"
+        "category": "qcfg",
+        "command": "qcfg.showLastLocationsInPanel",
+        "title": "Show search last locations in panel"
       },
       {
         "category": "qcfg",
@@ -782,20 +919,24 @@
         "title": "Peek Type Hierarchy"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.shrinkSelectionFaster",
-        "title": "qcfg: Shrink selection faster"
+        "title": "Shrink selection faster"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.smartCopy",
-        "title": "qcfg: Smart copy"
+        "title": "Smart copy"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.smartPaste",
-        "title": "qcfg: Smart paste"
+        "title": "Smart paste"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.stripBrackets",
-        "title": "qcfg: Stripe brackets/quotes etc."
+        "title": "Stripe brackets/quotes etc."
       },
       {
         "command": "qcfg.surroundWith",
@@ -806,8 +947,9 @@
         "title": "qcfg: Swap cursor and anchor"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.swapWithMark",
-        "title": "qcfg: Swap selection and marked text"
+        "title": "Swap selection and marked text"
       },
       {
         "category": "qcfg",
@@ -815,17 +957,24 @@
         "title": "Syg"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.syncToEditorBeside",
-        "title": "qcfg: Sync position to editor beside"
+        "title": "Sync position to editor beside"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.syntaxTree.show",
-        "title": "qcfg: Show syntax tree in side panel"
+        "title": "Show syntax tree in side panel"
       },
       {
         "category": "qcfg",
         "command": "qcfg.syntaxTree.verify",
         "title": "Verify syntax tree"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.tagdb.create",
+        "title": "Create tag database"
       },
       {
         "category": "qcfg",
@@ -843,20 +992,29 @@
         "title": "Show list of tasks"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.terminal.inFileFolder",
-        "title": "qcfg: Open terminal in current file's folder"
+        "title": "Open terminal in current file's folder"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.terminal.inWorkspaceFolder",
-        "title": "qcfg: Open terminal in current workspace folder"
+        "title": "Open terminal in current workspace folder"
       },
       {
+        "category": "qcfg",
+        "command": "qcfg.test.osNotification",
+        "title": "Test OS notification"
+      },
+      {
+        "category": "qcfg",
         "command": "qcfg.toggleReadOnly",
-        "title": "qcfg: Toggle workspace READ-ONLY"
+        "title": "Toggle workspace READ-ONLY"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.toggleRelativeLineNumbers",
-        "title": "qcfg: Toggle relative line numbers"
+        "title": "Toggle relative line numbers"
       },
       {
         "category": "qcfg",
@@ -916,12 +1074,14 @@
         "icon": "$(close)"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.window.focus",
-        "title": "qcfg: Focus window"
+        "title": "Focus window"
       },
       {
+        "category": "qcfg",
         "command": "qcfg.wrapWithBracketsInline",
-        "title": "qcfg: Wrap with brackets (if/for...)"
+        "title": "Wrap with brackets (if/for...)"
       }
     ],
     "keybindings": [
@@ -936,71 +1096,64 @@
         "when": "editorTextFocus"
       },
       {
-        "key": "alt+a",
-        "command": "qcfg.alternate.switch"
+        "command": "qcfg.alternate.switch",
+        "key": "alt+a"
       },
       {
-        "key": "alt+down",
         "command": "qcfg.block.goDown",
+        "key": "alt+down",
         "when": "editorTextFocus && !qcfgTreeMode"
       },
       {
-        "key": "alt+up",
         "command": "qcfg.block.goUp",
+        "key": "alt+up",
         "when": "editorTextFocus && !qcfgTreeMode"
       },
       {
-        "key": "alt+shift+down",
         "command": "qcfg.block.selectDown",
+        "key": "alt+shift+down",
         "when": "editorTextFocus"
       },
       {
-        "key": "alt+shift+up",
         "command": "qcfg.block.selectUp",
+        "key": "alt+shift+up",
         "when": "editorTextFocus"
       },
       {
-        "key": "alt+.",
-        "command": "qcfg.codeActions.autoFixFile"
+        "command": "qcfg.codeActions.autoFixFile",
+        "key": "alt+."
       },
       {
-        "key": "shift+alt+.",
-        "command": "qcfg.codeActions.autoFixWorkspace"
+        "command": "qcfg.codeActions.autoFixWorkspace",
+        "key": "shift+alt+."
       },
       {
-        "key": "cmd+m",
         "command": "qcfg.edit.lastLocation",
+        "key": "cmd+m",
         "when": "editorFocus"
       },
       {
-        "key": "alt+i",
         "command": "qcfg.edit.next",
+        "key": "alt+i",
         "when": "editorFocus"
       },
       {
-        "key": "alt+o",
         "command": "qcfg.edit.previous",
+        "key": "alt+o",
         "when": "editorFocus"
       },
       {
-        "key": "cmd+down",
-        "command": "qcfg.emptyCommand",
-        "when": "editorTextFocus && qcfgTreeMode"
-      },
-      {
-        "key": "cmd+alt+j",
         "command": "qcfg.expandSelectionFaster",
+        "key": "cmd+alt+j",
         "when": "editorTextFocus"
       },
       {
-        "key": "ctrl+space",
-        "mac": "cmd+space",
-        "command": "qcfg.focusEditorBeside"
+        "command": "qcfg.focusEditorBeside",
+        "key": "cmd+space"
       },
       {
-        "key": "ctrl+l",
-        "mac": "cmd+l",
-        "command": "qcfg.fuzzySearch"
+        "command": "qcfg.fuzzySearch",
+        "key": "cmd+l"
       },
       {
         "key": "alt+1 0",
@@ -2023,9 +2176,8 @@
         "args": 9
       },
       {
-        "key": "ctrl+u",
-        "mac": "cmd+u",
-        "command": "qcfg.gtags.workspace"
+        "command": "qcfg.gtags.workspace",
+        "key": "cmd+u"
       },
       {
         "command": "qcfg.history.backward",
@@ -2102,34 +2254,33 @@
         "key": "cmd+,"
       },
       {
-        "key": "alt+shift+g",
         "command": "qcfg.quickPickLastLocations",
+        "key": "alt+shift+g",
         "when": "editorTextFocus"
       },
       {
-        "key": "cmd+f2",
         "command": "qcfg.renameReferences",
+        "key": "cmd+f2",
         "when": "editorTextFocus"
       },
       {
-        "key": "cmd+shift+f2",
         "command": "qcfg.renameReferences.withConfirmation",
+        "key": "cmd+shift+f2",
         "when": "editorTextFocus"
       },
       {
-        "key": "cmd+g",
         "command": "qcfg.rerunLastSearch",
+        "key": "cmd+g",
         "when": "editorTextFocus"
       },
       {
-        "key": "cmd+shift+g",
         "command": "qcfg.rerunPreviousSearch",
+        "key": "cmd+shift+g",
         "when": "editorTextFocus"
       },
       {
-        "key": "ctrl+shift+;",
-        "mac": "cmd+shift+;",
-        "command": "qcfg.runCommand"
+        "command": "qcfg.runCommand",
+        "key": "cmd+shift+;"
       },
       {
         "key": "cmd+d",
@@ -2137,8 +2288,8 @@
         "when": "editorHasDefinitionProvider && editorTextFocus"
       },
       {
-        "key": "alt+d",
-        "command": "qcfg.search.GtagsCtagsDefinition"
+        "command": "qcfg.search.GtagsCtagsDefinition",
+        "key": "alt+d"
       },
       {
         "key": "cmd+r",
@@ -2146,61 +2297,58 @@
         "when": "editorHasReferenceProvider && editorTextFocus"
       },
       {
-        "key": "alt+r",
         "command": "qcfg.search.selectedText",
-        "when": "editorTextFocus && editorHasSelection"
-      },
-      {
-        "key": "alt+shift+r",
-        "command": "qcfg.search.selectedText.allFolders",
-        "when": "editorTextFocus && editorHasSelection"
-      },
-      {
-        "key": "alt+shift+r",
-        "command": "qcfg.search.word",
-        "when": "editorTextFocus && !editorHasSelection"
-      },
-      {
         "key": "alt+r",
-        "command": "qcfg.search.word.allFolders",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "qcfg.search.selectedText.allFolders",
+        "key": "alt+shift+r",
+        "when": "editorTextFocus && editorHasSelection"
+      },
+      {
+        "command": "qcfg.search.word",
+        "key": "alt+shift+r",
         "when": "editorTextFocus && !editorHasSelection"
       },
       {
-        "key": "ctrl+b",
-        "mac": "cmd+b",
+        "command": "qcfg.search.word.allFolders",
+        "key": "alt+r",
+        "when": "editorTextFocus && !editorHasSelection"
+      },
+      {
         "command": "qcfg.selectLines",
+        "key": "cmd+b",
         "when": "editorTextFocus"
       },
       {
-        "key": "alt+f2",
         "command": "qcfg.selectReferences",
+        "key": "alt+f2",
         "when": "editorTextFocus"
       },
       {
-        "key": "alt+g",
         "command": "qcfg.showLastLocationsInPanel",
+        "key": "alt+g",
         "when": "editorTextFocus"
       },
       {
-        "key": "cmd+alt+shift+j",
         "command": "qcfg.shrinkSelectionFaster",
+        "key": "cmd+alt+shift+j",
         "when": "editorTextFocus"
       },
       {
-        "key": "cmd+c",
         "command": "qcfg.smartCopy",
+        "key": "cmd+c",
         "when": "editorTextFocus"
       },
       {
-        "key": "ctrl+v",
-        "mac": "cmd+v",
         "command": "qcfg.smartPaste",
+        "key": "cmd+v",
         "when": "editorTextFocus && !editorReadonly"
       },
       {
-        "key": "ctrl+backspace",
-        "mac": "cmd+backspace",
         "command": "qcfg.stripBrackets",
+        "key": "cmd+backspace",
         "when": "editorTextFocus && editorHasSelection"
       },
       {
@@ -2249,8 +2397,8 @@
         "when": "editorHasSelection && editorTextFocus && !qcfgTreeMode"
       },
       {
-        "key": "cmd+shift+v",
         "command": "qcfg.swapWithMark",
+        "key": "cmd+shift+v",
         "when": "editorTextFocus && !editorReadonly"
       },
       {
@@ -2286,9 +2434,8 @@
         ]
       },
       {
-        "key": "shift+ctrl+space",
-        "mac": "shift+cmd+space",
-        "command": "qcfg.syncToEditorBeside"
+        "command": "qcfg.syncToEditorBeside",
+        "key": "shift+cmd+space"
       },
       {
         "command": "qcfg.tasks.build.default",

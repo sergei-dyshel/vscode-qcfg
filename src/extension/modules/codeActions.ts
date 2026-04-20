@@ -2,8 +2,11 @@ import {
   arrayEquals,
   arraySorted,
   arrayUniq,
+  filterNonNull,
 } from "@sergei-dyshel/typescript/array";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import {
+  Commands,
   GenericQuickPick,
   getActiveTextEditor,
   Message,
@@ -27,15 +30,10 @@ import {
   workspace,
   WorkspaceEdit,
 } from "vscode";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
-import { filterNonNull } from "@sergei-dyshel/typescript/array";
+import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { ConfigRules } from "./configRules";
-import {
-  handleAsyncStd,
-  registerAsyncCommandWrapped,
-  registerCommandWrapped,
-} from "./exception";
+import { handleAsyncStd } from "./exception";
 import { Modules } from "./module";
 import { preserveActiveLocation } from "./windowUtils";
 
@@ -274,15 +272,35 @@ async function dumpFileCodeActions() {
   Message.short("Now look in dev tools console or debug console");
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.codeActions.autoFixFile", quickFixFile),
-    registerAsyncCommandWrapped(
-      "qcfg.codeActions.autoFixWorkspace",
-      quickFixWorkspace,
-    ),
-    registerCommandWrapped("qcfg.codeActions.dumpFile", dumpFileCodeActions),
-  );
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "codeActions",
+})
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class CodeActionsCommands {
+  @Commands.GlobalCommand({
+    title: "Choose and apply quick fixes for current file",
+    keybinding: "alt+.",
+  })
+  static async autoFixFile() {
+    return quickFixFile();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Choose and apply quick fixes for entire workspace",
+    keybinding: "shift+alt+.",
+  })
+  static async autoFixWorkspace() {
+    return quickFixWorkspace();
+  }
+
+  @Commands.GlobalCommand({ title: "Dump code actions for current file" })
+  static async dumpFile() {
+    return dumpFileCodeActions();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

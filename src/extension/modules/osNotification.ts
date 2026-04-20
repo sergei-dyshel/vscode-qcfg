@@ -1,6 +1,7 @@
-import { getWindowTitle } from "@sergei-dyshel/vscode";
+import { Commands, getWindowTitle } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
-import { handleAsyncStd, registerCommandWrapped } from "./exception";
+import { baseCommandsMetadata } from "../common";
+import { handleAsyncStd } from "./exception";
 import { Modules } from "./module";
 import { executeSubprocess } from "./subprocess";
 import { focusWindow, isWindowFocused } from "./windowState";
@@ -107,14 +108,22 @@ async function showOsNotificationAsync(
   }
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerCommandWrapped("qcfg.test.osNotification", () => {
-      showOsNotification("second line", {
-        timeoutSec: 0,
-      });
-    }),
-  );
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "test",
+  commandPalette: false,
+})
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class OsNotificationCommands {
+  @Commands.GlobalCommand({ title: "Test OS notification" })
+  static osNotification() {
+    showOsNotification("second line", {
+      timeoutSec: 0,
+    });
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

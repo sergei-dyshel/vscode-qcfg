@@ -1,3 +1,5 @@
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { Commands } from "@sergei-dyshel/vscode";
 import type {
   CancellationToken,
   DocumentSymbolProvider,
@@ -5,9 +7,9 @@ import type {
   TextDocument,
 } from "vscode";
 import { DocumentSymbol, languages, Location, SymbolKind } from "vscode";
-import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { baseCommandsMetadata } from "../common";
 import { getDocumentRoot } from "../utils/document";
-import { registerAsyncCommandWrapped, stdErrorHandler } from "./exception";
+import { stdErrorHandler } from "./exception";
 import { getGtagsDefinitionsInWorkspace } from "./gtags";
 import { isAnyLangClientRunning } from "./langClient";
 import { Modules } from "./module";
@@ -198,13 +200,21 @@ async function getGtagsCtagsDefinitions() {
   );
 }
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class CtagsCommands {
+  @Commands.GlobalCommand({
+    title: "Find definitions using gtags/ctags",
+    keybinding: "alt+d",
+  })
+  static async GtagsCtagsDefinition() {
+    return getGtagsCtagsDefinitions();
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     languages.registerDocumentSymbolProvider("*", documentSymbolProvider),
-    registerAsyncCommandWrapped(
-      "qcfg.search.GtagsCtagsDefinition",
-      getGtagsCtagsDefinitions,
-    ),
   );
 }
 

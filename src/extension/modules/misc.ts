@@ -20,11 +20,7 @@ import {
 import { baseCommandsMetadata, baseSharedCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getDocumentRootThrowing } from "../utils/document";
-import {
-  listenAsyncWrapped,
-  registerAsyncCommandWrapped,
-  registerSyncCommandWrapped,
-} from "./exception";
+import { listenAsyncWrapped } from "./exception";
 import { Modules } from "./module";
 import { executeSubprocess } from "./subprocess";
 
@@ -112,26 +108,53 @@ function checkSpawnTime() {
 function activate(context: ExtensionContext) {
   checkSpawnTime();
   context.subscriptions.push(
-    registerSyncCommandWrapped(
-      "qcfg.terminal.inWorkspaceFolder",
-      terminalInWorkspaceFolder,
-    ),
-    registerSyncCommandWrapped(
-      "qcfg.terminal.inFileFolder",
-      terminalInFileFolder,
-    ),
     listenAsyncWrapped(window.onDidChangeActiveTextEditor, autoOpenRealPath),
-    registerAsyncCommandWrapped("qcfg.runCommand", runCommand),
-    registerAsyncCommandWrapped("qcfg.openInExternalApp", openInExternalApp),
-    registerAsyncCommandWrapped("qcfg.showInFileManager", showInFileManager),
-    registerAsyncCommandWrapped("qcfg.openRealPath", openRealPath),
   );
+}
+
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "terminal" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class TerminalCommands {
+  @Commands.GlobalCommand({
+    title: "Open terminal in current workspace folder",
+  })
+  static inWorkspaceFolder() {
+    terminalInWorkspaceFolder();
+  }
+
+  @Commands.GlobalCommand({ title: "Open terminal in current file's folder" })
+  static inFileFolder() {
+    terminalInFileFolder();
+  }
 }
 
 // eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 // eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class MiscCommands {
+  @Commands.GlobalCommand({
+    title: "Run command",
+    keybinding: "cmd+shift+;",
+  })
+  static async runCommand() {
+    return runCommand();
+  }
+
+  @Commands.GlobalCommand({ title: "Open in external application" })
+  static async openInExternalApp() {
+    return openInExternalApp();
+  }
+
+  @Commands.GlobalCommand({ title: "Show in OS file manager" })
+  static async showInFileManager() {
+    return showInFileManager();
+  }
+
+  @Commands.GlobalCommand({ title: "Open current file with its real path" })
+  static async openRealPath() {
+    return openRealPath();
+  }
+
   @Commands.GlobalCommand({ title: "Go to character position" })
   static async goToCharacterPosition() {
     const editor = getActiveTextEditor();

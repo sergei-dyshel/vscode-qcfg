@@ -1,7 +1,8 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext } from "vscode";
 import { commands } from "vscode";
-import { registerAsyncCommandWrapped } from "./exception";
+import { baseCommandsMetadata } from "../common";
 import { Modules } from "./module";
 import { trimBrackets, trimWhitespace } from "./textUtils";
 
@@ -44,11 +45,28 @@ async function shrinkFaster() {
     await smartSelectShrink();
 }
 
-function activate(extContext: ExtensionContext) {
-  extContext.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.expandSelectionFaster", expandFaster),
-    registerAsyncCommandWrapped("qcfg.shrinkSelectionFaster", shrinkFaster),
-  );
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class ExpandSelectionCommands {
+  @Commands.GlobalCommand({
+    title: "Expand selection faster",
+    keybinding: { key: "cmd+alt+j", when: When.editorTextFocus },
+  })
+  static async expandSelectionFaster() {
+    return expandFaster();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Shrink selection faster",
+    keybinding: { key: "cmd+alt+shift+j", when: When.editorTextFocus },
+  })
+  static async shrinkSelectionFaster() {
+    return shrinkFaster();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_extContext: ExtensionContext) {}
 
 Modules.register(activate);

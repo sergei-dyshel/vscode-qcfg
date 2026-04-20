@@ -1,13 +1,16 @@
 // noinspection JSUnusedAssignment
 
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { Iterator } from "@sergei-dyshel/typescript";
 import {
+  Commands,
   getActiveTextEditor,
   rangeAsSelection,
   rangeExpandLinewise,
   rangeIsLinewise,
   reverseSelection,
 } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type {
   CompletionList,
   ExtensionContext,
@@ -26,10 +29,8 @@ import {
   window,
   workspace,
 } from "vscode";
-import { exists } from "@sergei-dyshel/node/filesystem";
-import { Commands } from "@sergei-dyshel/vscode";
-import { lineIndentation } from "./documentUtils";
 import { baseCommandsMetadata } from "../common";
+import { lineIndentation } from "./documentUtils";
 import {
   registerAsyncCommandWrapped,
   registerSyncCommandWrapped,
@@ -302,51 +303,126 @@ export class EditingCommands {
   }
 }
 
+const qcfgTreeMode = new When.BooleanContext("qcfgTreeMode");
+
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "block" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class BlockCommands {
+  @Commands.GlobalCommand({
+    title: "Jump up to the start of nearest block",
+    keybinding: {
+      key: "alt+up",
+      when: When.and(When.editorTextFocus, When.not(qcfgTreeMode)),
+    },
+  })
+  static goUp() {
+    goToBlockStart(true /* up */, false /* jump */);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Jump down to the start of nearest block",
+    keybinding: {
+      key: "alt+down",
+      when: When.and(When.editorTextFocus, When.not(qcfgTreeMode)),
+    },
+  })
+  static goDown() {
+    goToBlockStart(false /* down */, false /* jump */);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Select up to the start of nearest block",
+    keybinding: { key: "alt+shift+up", when: When.editorTextFocus },
+  })
+  static selectUp() {
+    goToBlockStart(true /* up */, true /* select */);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Select down to the start of nearest block",
+    keybinding: { key: "alt+shift+down", when: When.editorTextFocus },
+  })
+  static selectDown() {
+    goToBlockStart(false /* up */, true /* select */);
+  }
+}
+
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class EditingGlobalCommands {
+  @Commands.GlobalCommand({
+    title: "Select lines",
+    keybinding: { key: "cmd+b", when: When.editorTextFocus },
+  })
+  static selectLines() {
+    expandSelectionLinewise();
+  }
+
+  @Commands.GlobalCommand({ title: "Select word under cursor" })
+  static selectWordUnderCursor() {
+    selectWordUnderCursor();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Show open file dialog and insert resulting path",
+  })
+  static async insertPath() {
+    return insertPathFromDialog();
+  }
+
+  @Commands.GlobalCommand({ title: "Go to definition" })
+  static async goToDefinition() {
+    return goToDefinition();
+  }
+
+  @Commands.GlobalCommand({ title: "Peek references" })
+  static async peekReferences() {
+    return peekReferences();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Stripe brackets/quotes etc.",
+    keybinding: {
+      key: "cmd+backspace",
+      when: When.and(When.editorTextFocus, When.editorHasSelection),
+    },
+  })
+  static async stripBrackets() {
+    return stripBrackets();
+  }
+
+  @Commands.GlobalCommand({ title: "Wrap with brackets (if/for...)" })
+  static async wrapWithBracketsInline(...args: string[]) {
+    return wrapWithBracketsInline(args);
+  }
+
+  @Commands.GlobalCommand({ title: "Navigate back to previous file" })
+  static async navigateBackToPreviousFile() {
+    return navigateBackToPreviousFile();
+  }
+
+  @Commands.GlobalCommand({ title: "Toggle relative line numbers" })
+  static async toggleRelativeLineNumbers() {
+    return toggleRelativeNumbers();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Resolve completions (and dump to console)",
+  })
+  static async resolveCompletions() {
+    return executeCompletionItemProvider();
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     registerSyncCommandWrapped("qcfg.gotoLineRelative", gotoLineRelative),
-    registerAsyncCommandWrapped("qcfg.insertPath", insertPathFromDialog),
-    registerSyncCommandWrapped("qcfg.block.goUp", () => {
-      goToBlockStart(true /* up */, false /* jump */);
-    }),
-    registerSyncCommandWrapped("qcfg.block.goDown", () => {
-      goToBlockStart(false /* down */, false /* jump */);
-    }),
-    registerSyncCommandWrapped("qcfg.block.selectUp", () => {
-      goToBlockStart(true /* up */, true /* select */);
-    }),
-    registerSyncCommandWrapped("qcfg.block.selectDown", () => {
-      goToBlockStart(false /* up */, true /* select */);
-    }),
-    registerSyncCommandWrapped("qcfg.selectLines", expandSelectionLinewise),
-    registerAsyncCommandWrapped("qcfg.goToDefinition", goToDefinition),
-    registerAsyncCommandWrapped("qcfg.peekReferences", peekReferences),
     registerTextEditorCommandWrapped(
       "qcfg.swapCursorAndAnchor",
       swapCursorAndAnchor,
     ),
     registerAsyncCommandWrapped("qcfg.surroundWith", surroundWith),
-    registerAsyncCommandWrapped(
-      "qcfg.wrapWithBracketsInline",
-      wrapWithBracketsInline,
-    ),
-    registerAsyncCommandWrapped("qcfg.stripBrackets", stripBrackets),
-    registerAsyncCommandWrapped(
-      "qcfg.navigateBackToPreviousFile",
-      navigateBackToPreviousFile,
-    ),
-    registerSyncCommandWrapped(
-      "qcfg.selectWordUnderCursor",
-      selectWordUnderCursor,
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.toggleRelativeLineNumbers",
-      toggleRelativeNumbers,
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.resolveCompletions",
-      executeCompletionItemProvider,
-    ),
   );
 }
 

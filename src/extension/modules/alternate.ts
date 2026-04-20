@@ -1,13 +1,17 @@
-import { GenericQuickPick, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { exists } from "@sergei-dyshel/node/filesystem";
+import { basename, stripExt } from "@sergei-dyshel/node/path";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
+import {
+  Commands,
+  GenericQuickPick,
+  getActiveTextEditor,
+} from "@sergei-dyshel/vscode";
+import { extname, relative } from "node:path";
 import type { ExtensionContext } from "vscode";
 import { RelativePattern, Uri, window, workspace } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { exists } from "@sergei-dyshel/node/filesystem";
-import { extname, relative } from "node:path";
-import { basename, stripExt } from "@sergei-dyshel/node/path";
+import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { getDocumentWorkspaceFolder } from "../utils/document";
-import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
 async function switchToAlternate() {
@@ -62,10 +66,20 @@ async function switchToAlternate() {
   );
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.alternate.switch", switchToAlternate),
-  );
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "alternate" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class AlternateCommands {
+  @Commands.GlobalCommand({
+    title: "Switch to alternate file",
+    nameSuffix: "switch",
+    keybinding: "alt+a",
+  })
+  static switchAlternate() {
+    return switchToAlternate();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

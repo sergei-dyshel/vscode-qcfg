@@ -1,25 +1,24 @@
+import { str } from "@sergei-dyshel/typescript";
 import {
   arrayIter,
   arrayUniq,
   removeFirst,
 } from "@sergei-dyshel/typescript/array";
+import { check, checkNotNull } from "@sergei-dyshel/typescript/error";
 import {
+  Commands,
   DisposableHolder,
   getActiveTextEditor,
   QuickPickLocations,
   rangeAsSelection,
   URI,
 } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import { type ExtensionContext, type Location, type Uri } from "vscode";
-import { check, checkNotNull } from "@sergei-dyshel/typescript/error";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { str } from "@sergei-dyshel/typescript";
 import { workspaceResolveSymlink } from "../utils/workspace";
 import { mapAsync } from "./async";
-import {
-  registerAsyncCommandWrapped,
-  registerSyncCommandWrapped,
-} from "./exception";
 import { peekLocations, quickPickLocations } from "./fileUtils";
 import { updateHistory } from "./history";
 import { LiveLocation, LiveLocationArray } from "./liveLocation";
@@ -172,26 +171,51 @@ const savedSearches: SavedSearch[] = [];
 let lastName: string | undefined;
 const lastLocations = new DisposableHolder<LiveLocationArray>();
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped(
-      "qcfg.showLastLocationsInPanel",
-      showLastLocationsInPanel,
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.quickPickLastLocations",
-      quickPickLastLocations,
-    ),
-    registerSyncCommandWrapped(
-      "qcfg.selectLastLocations",
-      selectLastLocationsInCurrentEditor,
-    ),
-    registerAsyncCommandWrapped("qcfg.rerunLastSearch", rerunLastSearch),
-    registerAsyncCommandWrapped(
-      "qcfg.rerunPreviousSearch",
-      rerunPreviousSearch,
-    ),
-  );
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SavedSearchCommands {
+  @Commands.GlobalCommand({
+    title: "Show search last locations in panel",
+    keybinding: { key: "alt+g", when: When.editorTextFocus },
+  })
+  static async showLastLocationsInPanel() {
+    return showLastLocationsInPanel();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Show search last locations in quick pick",
+    keybinding: { key: "alt+shift+g", when: When.editorTextFocus },
+  })
+  static async quickPickLastLocations() {
+    return quickPickLastLocations();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Select search last locations in current editor",
+  })
+  static selectLastLocations() {
+    selectLastLocationsInCurrentEditor();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Rerun last search",
+    keybinding: { key: "cmd+g", when: When.editorTextFocus },
+  })
+  static async rerunLastSearch() {
+    return rerunLastSearch();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Rerun one of previous searches",
+    keybinding: { key: "cmd+shift+g", when: When.editorTextFocus },
+  })
+  static async rerunPreviousSearch() {
+    return rerunPreviousSearch();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

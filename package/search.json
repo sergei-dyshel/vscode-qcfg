@@ -1,52 +1,6 @@
 {
   "contributes": {
-    "commands": [
-      {
-        "title": "qcfg: Show search last locations in panel",
-        "command": "qcfg.showLastLocationsInPanel"
-      },
-      {
-        "title": "qcfg: Show search last locations in quick pick",
-        "command": "qcfg.quickPickLastLocations"
-      },
-      {
-        "title": "qcfg: Select search last locations in current editor",
-        "command": "qcfg.selectLastLocations"
-      },
-      {
-        "title": "qcfg: Rerun one of previous searches",
-        "command": "qcfg.rerunPreviousSearch"
-      },
-      {
-        "title": "qcfg: Rerun last search",
-        "command": "qcfg.rerunLastSearch"
-      },
-      {
-        "command": "qcfg.search.word",
-        "title": "qcfg: Search word under cursor (CURRENT workspace folder only)"
-      },
-      {
-        "command": "qcfg.search.word.allFolders",
-        "title": "qcfg: Search word under cursor (ALL workspace folders)"
-      },
-      {
-        "title": "qcfg: Search selected text (CURRENT workspace folder only)",
-        "command": "qcfg.search.selectedText"
-      },
-      {
-        "title": "qcfg: Search selected text (ALL workspace folders)",
-        "command": "qcfg.search.selectedText.allFolders"
-      },
-      {
-        "title": "qcfg: Find definitions using gtags/ctags",
-        "command": "qcfg.search.GtagsCtagsDefinition"
-      }
-    ],
     "keybindings": [
-      {
-        "key": "alt+d",
-        "command": "qcfg.search.GtagsCtagsDefinition"
-      },
       {
         "key": "cmd+d",
         "command": "qcfg.search.definitions",
@@ -56,46 +10,6 @@
         "key": "cmd+r",
         "command": "qcfg.search.references",
         "when": "editorHasReferenceProvider && editorTextFocus"
-      },
-      {
-        "key": "alt+r",
-        "command": "qcfg.search.word.allFolders",
-        "when": "editorTextFocus && !editorHasSelection"
-      },
-      {
-        "key": "alt+shift+r",
-        "command": "qcfg.search.word",
-        "when": "editorTextFocus && !editorHasSelection"
-      },
-      {
-        "key": "alt+r",
-        "command": "qcfg.search.selectedText",
-        "when": "editorTextFocus && editorHasSelection"
-      },
-      {
-        "key": "alt+shift+r",
-        "command": "qcfg.search.selectedText.allFolders",
-        "when": "editorTextFocus && editorHasSelection"
-      },
-      {
-        "key": "cmd+g",
-        "command": "qcfg.rerunLastSearch",
-        "when": "editorTextFocus"
-      },
-      {
-        "key": "cmd+shift+g",
-        "command": "qcfg.rerunPreviousSearch",
-        "when": "editorTextFocus"
-      },
-      {
-        "key": "alt+g",
-        "command": "qcfg.showLastLocationsInPanel",
-        "when": "editorTextFocus"
-      },
-      {
-        "key": "alt+shift+g",
-        "command": "qcfg.quickPickLastLocations",
-        "when": "editorTextFocus"
       }
     ]
   }

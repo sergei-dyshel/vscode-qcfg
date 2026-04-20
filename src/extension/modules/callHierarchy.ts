@@ -1,5 +1,11 @@
-import { arrayGroup, normalizeArray } from "@sergei-dyshel/typescript/array";
+import { basename as baseName } from "@sergei-dyshel/node/path";
 import {
+  arrayGroup,
+  filterNonNull,
+  normalizeArray,
+} from "@sergei-dyshel/typescript/array";
+import {
+  Commands,
   getActiveTextEditor,
   locationCompare,
   PersistentRecordQuickPick,
@@ -29,13 +35,12 @@ import {
   window,
   workspace,
 } from "vscode";
-import { basename as baseName } from "@sergei-dyshel/node/path";
-import { filterNonNull } from "@sergei-dyshel/typescript/array";
+import { baseCommandsMetadata } from "../common";
 import { CclsCallHierarchyProvider } from "../utils/ccls";
 import { getContainingSymbol, qualifiedName } from "../utils/symbol";
 import { mapAsync } from "./async";
 import { getCachedDocumentSymbols } from "./documentSymbolsCache";
-import { handleAsyncStd, registerAsyncCommandWrapped } from "./exception";
+import { handleAsyncStd } from "./exception";
 import { cclsWrapper } from "./langClient";
 import { Modules } from "./module";
 import { executeDefinitionProvider, findProperReferences } from "./search";
@@ -259,10 +264,19 @@ async function showCallTree() {
   return QcfgTreeView.revealTree();
 }
 
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class CallHierarchyCommands {
+  @Commands.GlobalCommand({ title: "Show call hierachy in side panel" })
+  static async showCallHierarchyInPanel() {
+    return showCallTree();
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     languages.registerCallHierarchyProvider("*", adhocCallHierarchyProvider),
-    registerAsyncCommandWrapped("qcfg.showCallHierarchyInPanel", showCallTree),
   );
 }
 

@@ -1,18 +1,16 @@
+import { ModuleLogger } from "@sergei-dyshel/node/logging";
+import { str } from "@sergei-dyshel/typescript";
 import {
+  Commands,
   createSeparatedQuickPickItems,
   GenericQuickPick,
   PersistentInputHistoryQuickPick,
   PersistentStringQuickPick,
+  showLogChannel,
 } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { window } from "vscode";
-import { ModuleLogger } from "@sergei-dyshel/node/logging";
-import { str } from "@sergei-dyshel/typescript";
-import {
-  registerAsyncCommandWrapped,
-  registerSyncCommandWrapped,
-} from "./exception";
-import { showLogChannel } from "@sergei-dyshel/vscode";
+import { baseCommandsMetadata } from "../common";
 import { Modules } from "./module";
 
 const logger = new ModuleLogger({ name: "quickPickDemo" });
@@ -101,26 +99,40 @@ async function demoStringHistory() {
   else logger.debug("cancelled");
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped(
-      "qcfg.demo.origShowQuickPick",
-      demoOrigShowQuickPick,
-    ),
-    registerSyncCommandWrapped("qcfg.demo.origQuickPick", demoOrigQuickPick),
-    registerAsyncCommandWrapped(
-      "qcfg.demo.genericQuickPick",
-      demoGenericQuickPick,
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.demo.stringHistoryQuickPick",
-      demoStringHistory,
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.demo.demoPersistentStringQuickPick",
-      demoPersistentStringQuickPick,
-    ),
-  );
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "demo",
+  commandPalette: false,
+})
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class QuickPickDemoCommands {
+  @Commands.GlobalCommand({ title: "Demo: origShowQuickPick" })
+  static async origShowQuickPick() {
+    return demoOrigShowQuickPick();
+  }
+
+  @Commands.GlobalCommand({ title: "Demo: origQuickPick" })
+  static origQuickPick() {
+    demoOrigQuickPick();
+  }
+
+  @Commands.GlobalCommand({ title: "Demo: genericQuickPick" })
+  static async genericQuickPick() {
+    return demoGenericQuickPick();
+  }
+
+  @Commands.GlobalCommand({ title: "Demo: stringHistoryQuickPick" })
+  static async stringHistoryQuickPick() {
+    return demoStringHistory();
+  }
+
+  @Commands.GlobalCommand({ title: "Demo: demoPersistentStringQuickPick" })
+  static async demoPersistentStringQuickPick() {
+    return demoPersistentStringQuickPick();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

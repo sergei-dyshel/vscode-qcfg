@@ -1,13 +1,10 @@
-import { StringQuickPick } from "@sergei-dyshel/vscode";
+import { assert } from "@sergei-dyshel/typescript/error";
+import { Commands, StringQuickPick } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
-import { assert } from "@sergei-dyshel/typescript/error";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import {
-  handleAsyncStd,
-  listenAsyncWrapped,
-  registerAsyncCommandWrapped,
-} from "./exception";
+import { handleAsyncStd, listenAsyncWrapped } from "./exception";
 import { colorThemeFiles } from "./language";
 import { Modules } from "./module";
 
@@ -100,6 +97,33 @@ async function inspectTheme() {
   }
 }
 
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "colors",
+})
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class ColorThemeCommands {
+  @Commands.GlobalCommand({ title: "Select workspace color theme" })
+  static async select() {
+    return selectWorkspaceTheme();
+  }
+
+  @Commands.GlobalCommand({ title: "Persist workspace color theme" })
+  static async persist() {
+    return persistWorkspaceTheme();
+  }
+
+  @Commands.GlobalCommand({ title: "Clear workspace color theme" })
+  static async clear() {
+    return clearWorkspaceTheme();
+  }
+
+  @Commands.GlobalCommand({ title: "Open color theme file" })
+  static async inspect() {
+    return inspectTheme();
+  }
+}
+
 function activate(context: ExtensionContext) {
   extContext = context;
   handleAsyncStd(onConfigurationChanged());
@@ -108,10 +132,6 @@ function activate(context: ExtensionContext) {
       workspace.onDidChangeConfiguration,
       onConfigurationChanged,
     ),
-    registerAsyncCommandWrapped("qcfg.colors.select", selectWorkspaceTheme),
-    registerAsyncCommandWrapped("qcfg.colors.persist", persistWorkspaceTheme),
-    registerAsyncCommandWrapped("qcfg.colors.clear", clearWorkspaceTheme),
-    registerAsyncCommandWrapped("qcfg.colors.inspect", inspectTheme),
   );
 }
 

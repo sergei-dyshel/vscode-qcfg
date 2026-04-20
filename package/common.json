@@ -1,87 +1,6 @@
 {
   "contributes": {
-    "commands": [
-      {
-        "command": "qcfg.toggleReadOnly",
-        "title": "qcfg: Toggle workspace READ-ONLY"
-      },
-      {
-        "command": "qcfg.terminal.inWorkspaceFolder",
-        "title": "qcfg: Open terminal in current workspace folder"
-      },
-      {
-        "command": "qcfg.runCommand",
-        "title": "qcfg: Run command"
-      },
-      {
-        "command": "qcfg.terminal.inFileFolder",
-        "title": "qcfg: Open terminal in current file's folder"
-      },
-      {
-        "command": "qcfg.gtags.workspace",
-        "title": "qcfg: Show gtags for entire workspace"
-      },
-      {
-        "command": "qcfg.gtags.definition",
-        "title": "qcfg: Open gtags definition (current folder and up)"
-      },
-      {
-        "command": "qcfg.colors.select",
-        "title": "qcfg: Select workspace color theme"
-      },
-      {
-        "command": "qcfg.colors.persist",
-        "title": "qcfg: Persist workspace color theme"
-      },
-      {
-        "command": "qcfg.colors.clear",
-        "title": "qcfg: Clear workspace color theme"
-      },
-      {
-        "command": "qcfg.colors.inspect",
-        "title": "qcfg: Open color theme file"
-      },
-      {
-        "command": "qcfg.fuzzySearch",
-        "title": "qcfg: Fuzzy search lines"
-      },
-      {
-        "command": "qcfg.edit.previous",
-        "title": "qcfg: Select previous text edit"
-      },
-      {
-        "command": "qcfg.edit.next",
-        "title": "qcfg: Select next text edit"
-      },
-      {
-        "command": "qcfg.edit.lastLocation",
-        "title": "qcfg: Go to last edit location"
-      },
-      {
-        "command": "qcfg.window.focus",
-        "title": "qcfg: Focus window"
-      },
-      {
-        "command": "qcfg.remote.setDefault",
-        "title": "qcfg: Set as default remote server"
-      }
-    ],
     "keybindings": [
-      {
-        "key": "alt+o",
-        "command": "qcfg.edit.previous",
-        "when": "editorFocus"
-      },
-      {
-        "key": "alt+i",
-        "command": "qcfg.edit.next",
-        "when": "editorFocus"
-      },
-      {
-        "key": "cmd+m",
-        "command": "qcfg.edit.lastLocation",
-        "when": "editorFocus"
-      },
       {
         "key": "alt+q",
         "command": "workbench.action.toggleSidebarVisibility"
@@ -101,21 +20,6 @@
       {
         "key": "shift+cmd+w",
         "command": "workbench.action.closeAllEditors"
-      },
-      {
-        "key": "ctrl+shift+;",
-        "mac": "cmd+shift+;",
-        "command": "qcfg.runCommand"
-      },
-      {
-        "key": "ctrl+u",
-        "mac": "cmd+u",
-        "command": "qcfg.gtags.workspace"
-      },
-      {
-        "key": "ctrl+l",
-        "mac": "cmd+l",
-        "command": "qcfg.fuzzySearch"
       },
       {
         "key": "ctrl+k ctrl+o",

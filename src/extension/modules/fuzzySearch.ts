@@ -1,8 +1,9 @@
 // Borrowed from https://github.com/jacobdufault/vscode-fuzzy-search by Jacob Dufault
 
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import * as vscode from "vscode";
-import { handleErrors, registerSyncCommandWrapped } from "./exception";
+import { baseCommandsMetadata } from "../common";
+import { handleErrors } from "./exception";
 import { Modules } from "./module";
 
 class Item implements vscode.QuickPickItem {
@@ -125,12 +126,20 @@ function showFuzzySearch() {
   pick.show();
 }
 
-function activate(context: vscode.ExtensionContext) {
-  context.subscriptions.push(
-    registerSyncCommandWrapped("qcfg.fuzzySearch", () => {
-      showFuzzySearch();
-    }),
-  );
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class FuzzySearchCommands {
+  @Commands.GlobalCommand({
+    title: "Fuzzy search lines",
+    keybinding: "cmd+l",
+  })
+  static fuzzySearch() {
+    showFuzzySearch();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: vscode.ExtensionContext) {}
 
 Modules.register(activate);

@@ -1,26 +1,6 @@
 {
   "contributes": {
-    "commands": [
-      {
-        "command": "qcfg.focusEditorBeside",
-        "title": "qcfg: Focus editor beside"
-      },
-      {
-        "command": "qcfg.syncToEditorBeside",
-        "title": "qcfg: Sync position to editor beside"
-      }
-    ],
     "keybindings": [
-      {
-        "key": "ctrl+space",
-        "mac": "cmd+space",
-        "command": "qcfg.focusEditorBeside"
-      },
-      {
-        "key": "shift+ctrl+space",
-        "mac": "shift+cmd+space",
-        "command": "qcfg.syncToEditorBeside"
-      },
       {
         "key": "cmd+k cmd+shift+left",
         "command": "qcfg.syncEditorToDirection",

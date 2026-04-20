@@ -1,14 +1,16 @@
+import { filterNonNull } from "@sergei-dyshel/typescript/array";
+import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import {
+  Commands,
   getActiveTextEditor,
   rangeAsSelection,
   URI,
 } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext } from "vscode";
 import { window, workspace, WorkspaceEdit } from "vscode";
-import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { filterNonNull } from "@sergei-dyshel/typescript/array";
-import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 import { dedupeLocations, resolveLocations } from "./savedSearch";
 import { executeReferenceProvider } from "./search";
@@ -73,17 +75,37 @@ async function selectReferences() {
   revealSelection(editor);
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.renameReferences", async () =>
-      renameReferences(false /* needsConfirmation */),
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.renameReferences.withConfirmation",
-      async () => renameReferences(true /* needsConfirmation */),
-    ),
-    registerAsyncCommandWrapped("qcfg.selectReferences", selectReferences),
-  );
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class RenameReferencesCommands {
+  @Commands.GlobalCommand({
+    title: "Rename all references of current symbol",
+    keybinding: { key: "cmd+f2", when: When.editorTextFocus },
+  })
+  static async renameReferences() {
+    return renameReferences(false /* needsConfirmation */);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Rename all references of current symbol (with confirmation)",
+    nameSuffix: "renameReferences.withConfirmation",
+    keybinding: { key: "cmd+shift+f2", when: When.editorTextFocus },
+  })
+  static async renameReferencesWithConfirmation() {
+    return renameReferences(true /* needsConfirmation */);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Select references in current document",
+    keybinding: { key: "alt+f2", when: When.editorTextFocus },
+  })
+  static async selectReferences() {
+    return selectReferences();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

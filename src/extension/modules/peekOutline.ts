@@ -1,4 +1,8 @@
-import { getActiveTextEditor, QuickPickLocations } from "@sergei-dyshel/vscode";
+import {
+  Commands,
+  getActiveTextEditor,
+  QuickPickLocations,
+} from "@sergei-dyshel/vscode";
 import type {
   DocumentSymbol,
   ExtensionContext,
@@ -6,8 +10,8 @@ import type {
   TextDocument,
 } from "vscode";
 import { Location, SymbolKind } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { qualifiedName, retrieveDocumentSymbols } from "../utils/symbol";
-import { registerAsyncCommandWrapped } from "./exception";
 import { updateHistory } from "./history";
 import { Modules } from "./module";
 
@@ -103,10 +107,20 @@ async function peekFlatOutline() {
   await updateHistory(qp.select());
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.peekFlatOutline", peekFlatOutline),
-  );
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class PeekOutlineCommands {
+  @Commands.GlobalCommand({
+    title: "Peek document outline (flat)",
+    keybinding: "cmd+,",
+  })
+  static async peekFlatOutline() {
+    return peekFlatOutline();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

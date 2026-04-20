@@ -1,12 +1,13 @@
-import type { ExtensionContext, StatusBarItem } from "vscode";
-import { window } from "vscode";
-import { logger } from "../logging";
+import { Commands } from "@sergei-dyshel/vscode";
 import { relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
+import type { ExtensionContext, StatusBarItem } from "vscode";
+import { window } from "vscode";
+import { baseCommandsMetadata } from "../common";
+import { logger } from "../logging";
 import { getConfiguration } from "../utils/configuration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { registerSyncCommandWrapped } from "./exception";
 import { sendDidSaveToLangClients } from "./langClient";
 import { Modules } from "./module";
 import * as saveAll from "./saveAll";
@@ -98,15 +99,20 @@ const enabled = new ConfigSectionWatcher("qcfg.autoSync.enabled", () => {
   setStatusBar();
 });
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoSync" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class AutoSyncCommands {
+  @Commands.GlobalCommand({ title: "AutoSync toggle" })
+  static toggle() {
+    toggle();
+  }
+}
+
 function activate(context: ExtensionContext) {
   status = window.createStatusBarItem();
   status.command = "qcfg.autoSync.toggle";
 
-  context.subscriptions.push(
-    enabled.register(),
-    registerSyncCommandWrapped("qcfg.autoSync.toggle", toggle),
-    saveAll.onEvent(onSaveAll),
-  );
+  context.subscriptions.push(enabled.register(), saveAll.onEvent(onSaveAll));
 }
 
 Modules.register(activate);

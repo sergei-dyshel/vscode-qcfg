@@ -1,6 +1,10 @@
 import { stringify } from "@sergei-dyshel/typescript";
 import { allIndexesOf } from "@sergei-dyshel/typescript/array";
-import { getActiveTextEditor, showLogChannel } from "@sergei-dyshel/vscode";
+import {
+  Commands,
+  getActiveTextEditor,
+  showLogChannel,
+} from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   SemanticTokens,
@@ -9,8 +13,8 @@ import type {
   Uri,
 } from "vscode";
 import { commands, Position, Range } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
 /**
@@ -117,13 +121,16 @@ function decodeAllTokens(
   return allTokens;
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped(
-      "qcfg.semanticHighlight.dump",
-      dumpSemanticTokens,
-    ),
-  );
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "semanticHighlight" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SemanticHighlightCommands {
+  @Commands.GlobalCommand({ title: "Dump semantic tokens on selection" })
+  static async dump() {
+    return dumpSemanticTokens();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

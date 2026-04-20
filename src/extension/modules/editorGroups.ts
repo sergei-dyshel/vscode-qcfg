@@ -1,6 +1,7 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { commands, Selection, TextEditorRevealType, window } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
@@ -73,14 +74,29 @@ async function syncEditorToDirection(args: unknown[]) {
   newEditor.revealRange(visible, TextEditorRevealType.InCenter);
 }
 
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class EditorGroupsCommands {
+  @Commands.GlobalCommand({
+    title: "Focus editor beside",
+    keybinding: "cmd+space",
+  })
+  static async focusEditorBeside() {
+    return focusEditorBeside(false /* do not sync */);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Sync position to editor beside",
+    keybinding: "shift+cmd+space",
+  })
+  static async syncToEditorBeside() {
+    return focusEditorBeside(true /* sync */);
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.focusEditorBeside", async () =>
-      focusEditorBeside(false /* do not sync */),
-    ),
-    registerAsyncCommandWrapped("qcfg.syncToEditorBeside", async () =>
-      focusEditorBeside(true /* sync */),
-    ),
     registerAsyncCommandWrapped(
       "qcfg.syncEditorToDirection",
       syncEditorToDirection,

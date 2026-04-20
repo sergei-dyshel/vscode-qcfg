@@ -6,7 +6,6 @@ import "./modules/autoSync";
 import "./modules/callHierarchy";
 import "./modules/codeActions";
 import "./modules/colorTheme";
-import "./modules/commandUtils";
 import "./modules/configRules";
 import "./modules/configWatcher";
 import "./modules/ctags";

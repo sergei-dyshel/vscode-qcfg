@@ -1,12 +1,10 @@
+import { asyncWait } from "@sergei-dyshel/node/async";
+import { Commands } from "@sergei-dyshel/vscode";
 import type { ExtensionContext, WindowState } from "vscode";
 import { window } from "vscode";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { asyncWait } from "@sergei-dyshel/node/async";
-import {
-  handleAsyncStd,
-  listenWrapped,
-  registerCommandWrapped,
-} from "./exception";
+import { handleAsyncStd, listenWrapped } from "./exception";
 import { Modules } from "./module";
 import { runSubprocessSync } from "./subprocess";
 
@@ -72,14 +70,21 @@ async function getInitialWindowId() {
   logger.info(`Current window id: ${windowId}`);
 }
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "window" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class WindowStateCommands {
+  @Commands.GlobalCommand({ title: "Focus window" })
+  static async focus() {
+    return focusWindow();
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
 function activate(context: ExtensionContext) {
   handleAsyncStd(getInitialWindowId());
 
   context.subscriptions.push(
     listenWrapped(window.onDidChangeWindowState, windowStateChanged),
-    registerCommandWrapped("qcfg.window.focus", async () => {
-      await focusWindow();
-    }),
   );
 }
 

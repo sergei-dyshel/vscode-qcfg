@@ -1,17 +1,6 @@
 {
   "contributes": {
-    "commands": [
-      {
-        "command": "qcfg.syntaxTree.show",
-        "title": "qcfg: Show syntax tree in side panel"
-      }
-    ],
     "keybindings": [
-      {
-        "key": "cmd+down",
-        "command": "qcfg.emptyCommand",
-        "when": "editorTextFocus && qcfgTreeMode"
-      },
       {
         "key": "left",
         "command": "qcfg.treeMode.selectSibling",

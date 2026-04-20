@@ -1,5 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { createHTTPServer, initTRPC } from "@sergei-dyshel/node/trpc";
+import { str } from "@sergei-dyshel/typescript";
+import { zod } from "@sergei-dyshel/typescript/zod";
 import {
+  Commands,
   ExtensionContext,
   getWindowTitle,
   getWorkspaceRoot,
@@ -8,20 +12,14 @@ import {
 } from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
 import { commands, Position, Uri, window, workspace } from "vscode";
-import { logger } from "../logging";
-import { str } from "@sergei-dyshel/typescript";
 import { PORT_RANGE } from "../../library/remoteClient";
+import { baseCommandsMetadata } from "../common";
+import { logger } from "../logging";
 import { ConfigSectionWatcher } from "./configWatcher";
-import {
-  handleAsyncStd,
-  handleErrors,
-  registerSyncCommandWrapped,
-} from "./exception";
+import { handleAsyncStd, handleErrors } from "./exception";
 import { Modules } from "./module";
 import { openRemoteFileViaSsh } from "./sshFs";
 import { focusWindow } from "./windowState";
-import { createHTTPServer, initTRPC } from "@sergei-dyshel/node/trpc";
-import { zod } from "@sergei-dyshel/typescript/zod";
 
 export interface IdentifyResult {
   workspaceFile?: string;
@@ -141,6 +139,15 @@ function startServer() {
   throw new Error("Could not start remote server");
 }
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "remote" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class RemoteServerCommands {
+  @Commands.GlobalCommand({ title: "Set as default remote server" })
+  static setDefault() {
+    setDefaultServer();
+  }
+}
+
 function activate(context: ExtensionContext) {
   handleErrors(startServer)();
 
@@ -148,11 +155,7 @@ function activate(context: ExtensionContext) {
     if (watcher.value) setDefaultServer();
     else lastSetDefaultTimestamp = 0;
   });
-  context.subscriptions.push(
-    // eslint-disable-next-line sonarjs/no-duplicate-string
-    registerSyncCommandWrapped("qcfg.remote.setDefault", setDefaultServer),
-    watcher.register(),
-  );
+  context.subscriptions.push(watcher.register());
 }
 
 Modules.register(activate);

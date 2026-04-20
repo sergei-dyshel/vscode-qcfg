@@ -1,4 +1,7 @@
+import { lazyValue } from "@sergei-dyshel/typescript";
+import { check } from "@sergei-dyshel/typescript/error";
 import {
+  Commands,
   getActiveTextEditor,
   positionAsRange,
   rangeAsSelection,
@@ -6,13 +9,13 @@ import {
   rangeFromPosition,
   rangeIsLinewise,
 } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, env, Range, ThemeColor, workspace } from "vscode";
-import { check } from "@sergei-dyshel/typescript/error";
-import { lazyValue } from "@sergei-dyshel/typescript";
+import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { expandSelectionLinewise, replaceText } from "./editing";
-import { listenWrapped, registerAsyncCommandWrapped } from "./exception";
+import { listenWrapped } from "./exception";
 import { Modules } from "./module";
 import { swapRanges, trimWhitespace } from "./textUtils";
 
@@ -181,11 +184,43 @@ function invalidateMark() {
   mark = undefined;
 }
 
+// eslint-disable-next-line unicorn/no-null
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SmartCopyCommands {
+  @Commands.GlobalCommand({
+    title: "Smart copy",
+    keybinding: { key: "cmd+c", when: When.editorTextFocus },
+  })
+  static async smartCopy() {
+    return smartCopy();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Smart paste",
+    keybinding: {
+      key: "cmd+v",
+      when: When.and(When.editorTextFocus, When.not(When.editorReadonly)),
+    },
+  })
+  static async smartPaste() {
+    return smartPaste();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Swap selection and marked text",
+    keybinding: {
+      key: "cmd+shift+v",
+      when: When.and(When.editorTextFocus, When.not(When.editorReadonly)),
+    },
+  })
+  static async swapWithMark() {
+    return swapWithMark();
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.smartCopy", smartCopy),
-    registerAsyncCommandWrapped("qcfg.smartPaste", smartPaste),
-    registerAsyncCommandWrapped("qcfg.swapWithMark", swapWithMark),
     listenWrapped(workspace.onDidChangeTextDocument, invalidateMark),
   );
 }

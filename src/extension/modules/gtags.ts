@@ -1,4 +1,19 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { exists } from "@sergei-dyshel/node/filesystem";
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
+import {
+  buildAbbrevPattern,
+  buildFuzzyPattern,
+  parseNumber,
+  splitWithRemainder,
+} from "@sergei-dyshel/typescript/string";
+import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  spawn,
+  type ChildProcess,
+  type SpawnOptions,
+} from "node:child_process";
+import { basename, dirname, join, relative } from "node:path";
 import { createInterface, type ReadLine } from "node:readline";
 import * as shellQuote from "shell-quote";
 import type {
@@ -23,29 +38,11 @@ import {
   workspace,
 } from "vscode";
 import { Config } from "../../library/config";
-import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { exists } from "@sergei-dyshel/node/filesystem";
-import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
-import { basename, dirname, join, relative } from "node:path";
-import {
-  spawn,
-  type ChildProcess,
-  type SpawnOptions,
-} from "node:child_process";
-import {
-  buildAbbrevPattern,
-  buildFuzzyPattern,
-  parseNumber,
-  splitWithRemainder,
-} from "@sergei-dyshel/typescript/string";
+import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { PromiseQueue } from "./async";
 import { ConfigSectionWatcher } from "./configWatcher";
-import {
-  handleAsyncStd,
-  handleErrors,
-  registerAsyncCommandWrapped,
-} from "./exception";
+import { handleAsyncStd, handleErrors } from "./exception";
 import { openTagLocation } from "./fileUtils";
 import { wrapWithHistoryUpdate } from "./history";
 import { isAnyLangClientRunning } from "./langClient";
@@ -437,6 +434,25 @@ class GtagsHoverProvider implements HoverProvider {
   }
 }
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "gtags" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class GtagsCommands {
+  @Commands.GlobalCommand({
+    title: "Open gtags definition (current folder and up)",
+  })
+  static async definition() {
+    return openDefinition();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Show gtags for entire workspace",
+    keybinding: "cmd+u",
+  })
+  static async workspace() {
+    return wrapWithHistoryUpdate(WorkspaceGtags.run)();
+  }
+}
+
 function activate(context: ExtensionContext) {
   const queue = new PromiseQueue("gtags");
   handleAsyncStd(queue.add(updateDB, GTAGS_CHECK));
@@ -446,13 +462,8 @@ function activate(context: ExtensionContext) {
   context.subscriptions.push(
     saveAll.onEvent(queue.queued(onSaveAll, "save all")),
     languages.registerWorkspaceSymbolProvider(gtagsGlobalSymbolsProvider),
-    registerAsyncCommandWrapped("qcfg.gtags.definition", openDefinition),
     gtagsHoverEnabled.register(),
     languages.registerHoverProvider("*", new GtagsHoverProvider()),
-    registerAsyncCommandWrapped(
-      "qcfg.gtags.workspace",
-      wrapWithHistoryUpdate(WorkspaceGtags.run),
-    ),
   );
 }
 

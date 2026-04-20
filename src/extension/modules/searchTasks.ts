@@ -1,8 +1,9 @@
-import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { NonCriticalError } from "@sergei-dyshel/typescript/error";
+import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext } from "vscode";
 import { Config } from "../../library/config";
-import { NonCriticalError } from "@sergei-dyshel/typescript/error";
-import { registerAsyncCommandWrapped } from "./exception";
+import { baseCommandsMetadata } from "../common";
 import { Modules } from "./module";
 import { runTask } from "./tasks";
 import { getCursorWordContext } from "./utils";
@@ -43,22 +44,57 @@ async function searchSelectedText(allFolders: boolean) {
   );
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.search.word", async () =>
-      searchWordUnderCursor(false),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.word.allFolders", async () =>
-      searchWordUnderCursor(true),
-    ),
-    registerAsyncCommandWrapped("qcfg.search.selectedText", async () =>
-      searchSelectedText(false),
-    ),
-    registerAsyncCommandWrapped(
-      "qcfg.search.selectedText.allFolders",
-      async () => searchSelectedText(true),
-    ),
-  );
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SearchTasksCommands {
+  @Commands.GlobalCommand({
+    title: "Search word under cursor (CURRENT workspace folder only)",
+    keybinding: {
+      key: "alt+shift+r",
+      when: When.and(When.editorTextFocus, When.not(When.editorHasSelection)),
+    },
+  })
+  static async word() {
+    return searchWordUnderCursor(false);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Search word under cursor (ALL workspace folders)",
+    nameSuffix: "word.allFolders",
+    keybinding: {
+      key: "alt+r",
+      when: When.and(When.editorTextFocus, When.not(When.editorHasSelection)),
+    },
+  })
+  static async wordAllFolders() {
+    return searchWordUnderCursor(true);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Search selected text (CURRENT workspace folder only)",
+    keybinding: {
+      key: "alt+r",
+      when: When.and(When.editorTextFocus, When.editorHasSelection),
+    },
+  })
+  static async selectedText() {
+    return searchSelectedText(false);
+  }
+
+  @Commands.GlobalCommand({
+    title: "Search selected text (ALL workspace folders)",
+    nameSuffix: "selectedText.allFolders",
+    keybinding: {
+      key: "alt+shift+r",
+      when: When.and(When.editorTextFocus, When.editorHasSelection),
+    },
+  })
+  static async selectedTextAllFolders() {
+    return searchSelectedText(true);
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);

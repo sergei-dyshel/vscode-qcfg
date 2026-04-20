@@ -1,5 +1,18 @@
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { str, stringify } from "@sergei-dyshel/typescript";
 import { removeFirst } from "@sergei-dyshel/typescript/array";
-import { getActiveTextEditor, rangeAsSelection } from "@sergei-dyshel/vscode";
+import {
+  NonCriticalError,
+  checkNotNull,
+} from "@sergei-dyshel/typescript/error";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import {
+  Commands,
+  getActiveTextEditor,
+  rangeAsSelection,
+} from "@sergei-dyshel/vscode";
+import { When } from "@sergei-dyshel/vscode/when";
+import { parse } from "node:path";
 import type {
   ExtensionContext,
   StatusBarItem,
@@ -17,16 +30,9 @@ import {
   window,
   workspace,
 } from "vscode";
-import {
-  NonCriticalError,
-  checkNotNull,
-} from "@sergei-dyshel/typescript/error";
-import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
-import { str, stringify } from "@sergei-dyshel/typescript";
-import { parse } from "node:path";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { baseCommandsMetadata } from "../common";
 import { NumRange } from "./documentUtils";
-import { listenWrapped, registerSyncCommandWrapped } from "./exception";
+import { listenWrapped } from "./exception";
 import { LiveRange } from "./liveLocation";
 import { Modules } from "./module";
 import { offsetPosition } from "./textUtils";
@@ -200,6 +206,37 @@ function goLastEdit() {
   editor.revealRange(lastEdit.range);
 }
 
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "edit",
+})
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class EditHistoryCommands {
+  @Commands.GlobalCommand({
+    title: "Select previous text edit",
+    keybinding: { key: "alt+o", when: When.editorFocus },
+  })
+  static previous() {
+    goBackward();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Select next text edit",
+    keybinding: { key: "alt+i", when: When.editorFocus },
+  })
+  static next() {
+    goForward();
+  }
+
+  @Commands.GlobalCommand({
+    title: "Go to last edit location",
+    keybinding: { key: "cmd+m", when: When.editorFocus },
+  })
+  static lastLocation() {
+    goLastEdit();
+  }
+}
+
 function activate(context: ExtensionContext) {
   status = window.createStatusBarItem(StatusBarAlignment.Right);
   status.color = "yellow";
@@ -214,9 +251,6 @@ function activate(context: ExtensionContext) {
       window.onDidChangeActiveTextEditor,
       onDidChangeActiveTextEditor,
     ),
-    registerSyncCommandWrapped("qcfg.edit.previous", goBackward),
-    registerSyncCommandWrapped("qcfg.edit.next", goForward),
-    registerSyncCommandWrapped("qcfg.edit.lastLocation", goLastEdit),
   );
 }
 

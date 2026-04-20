@@ -1,4 +1,7 @@
-import { rangeAsSelection } from "@sergei-dyshel/vscode";
+import { stringify } from "@sergei-dyshel/typescript";
+import { assert } from "@sergei-dyshel/typescript/error";
+import { ellipsize } from "@sergei-dyshel/typescript/string";
+import { Commands, rangeAsSelection } from "@sergei-dyshel/vscode";
 import type {
   ExtensionContext,
   Range,
@@ -7,15 +10,9 @@ import type {
   TreeItemLabel,
 } from "vscode";
 import { window } from "vscode";
-import { assert } from "@sergei-dyshel/typescript/error";
-import { stringify } from "@sergei-dyshel/typescript";
-import { ellipsize } from "@sergei-dyshel/typescript/string";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
-import {
-  listenAsyncWrapped,
-  listenWrapped,
-  registerAsyncCommandWrapped,
-} from "./exception";
+import { baseCommandsMetadata } from "../common";
+import { listenAsyncWrapped, listenWrapped } from "./exception";
 import { Modules } from "./module";
 import type { SyntaxTreeUpdatedEvent } from "./syntaxTree";
 import { nodeRange, onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
@@ -250,9 +247,17 @@ function findContainingNode(
   return node;
 }
 
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "syntaxTree" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class SyntaxTreeViewCommands {
+  @Commands.GlobalCommand({ title: "Show syntax tree in side panel" })
+  static async show() {
+    return showTree();
+  }
+}
+
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.syntaxTree.show", showTree),
     listenWrapped(window.onDidChangeActiveTextEditor, onTextEditorChanged),
     listenAsyncWrapped(
       window.onDidChangeTextEditorSelection,

@@ -1,23 +1,24 @@
+import { isSubPath } from "@sergei-dyshel/node/path";
 import { arrayUniq } from "@sergei-dyshel/typescript/array";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import {
+  expandTemplate,
+  splitWithRemainder,
+} from "@sergei-dyshel/typescript/string";
+import {
+  Commands,
   getActiveTextEditor,
   PersistentGenericQuickPick,
 } from "@sergei-dyshel/vscode";
+import { dirname as dirName, relative } from "node:path";
 import type { SimpleGit } from "simple-git";
 import { default as simpleGit } from "simple-git";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { env, Uri, window } from "vscode";
 import type { Config } from "../../library/config";
-import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { dirname as dirName, relative } from "node:path";
-import { isSubPath } from "@sergei-dyshel/node/path";
-import {
-  expandTemplate,
-  splitWithRemainder,
-} from "@sergei-dyshel/typescript/string";
 import { getConfiguration } from "../utils/configuration";
-import { registerAsyncCommandWrapped } from "./exception";
 import { Modules } from "./module";
 
 const SHORT_SHA_LEN = 7;
@@ -185,11 +186,21 @@ async function showWebLinks() {
   await env.openExternal(Uri.parse(selectedLink.url, true /* strict */));
 }
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped("qcfg.git.dump", dump),
-    registerAsyncCommandWrapped("qcfg.git.weblinks", showWebLinks),
-  );
+@Commands.Global({ ...baseCommandsMetadata, nameInfix: "git" })
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
+export class GitCommands {
+  @Commands.GlobalCommand({ title: "Git - dump info" })
+  static async dump() {
+    return dump();
+  }
+
+  @Commands.GlobalCommand({ title: "Git - Web links" })
+  static async weblinks() {
+    return showWebLinks();
+  }
 }
+
+// eslint-disable-next-line @typescript-eslint/no-empty-function
+function activate(_context: ExtensionContext) {}
 
 Modules.register(activate);
