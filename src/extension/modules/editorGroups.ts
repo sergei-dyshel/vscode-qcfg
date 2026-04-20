@@ -1,9 +1,6 @@
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
-import type { ExtensionContext } from "vscode";
 import { commands, Selection, TextEditorRevealType, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { registerAsyncCommandWrapped } from "./exception";
-import { Modules } from "./module";
 
 async function focusEditorBeside(syncPosition: boolean) {
   const tabGroups = window.tabGroups;
@@ -49,31 +46,6 @@ async function splitEditorToDirection(direction: DirectionArg) {
   await commands.executeCommand(splitCmd[direction]);
 }
 
-async function syncEditorToDirection(args: unknown[]) {
-  const dir = args[0] as DirectionArg;
-  const editor = getActiveTextEditor();
-  const visible = editor.visibleRanges[0];
-  const pos = editor.selection.active;
-  const doc = editor.document;
-  const column = editor.viewColumn;
-  const focusCmd = {
-    up: "workbench.action.focusAboveGroup",
-    down: "workbench.action.focusBelowGroup",
-    left: "workbench.action.focusLeftGroup",
-    right: "workbench.action.focusRightGroup",
-  };
-  await commands.executeCommand(focusCmd[dir]);
-  const adjEditor = window.activeTextEditor!;
-  if (adjEditor.viewColumn === column) {
-    await splitEditorToDirection(dir);
-    return;
-  }
-  // console.log(`Active editor ${editor.viewColumn}, new column ${newColumn}`);
-  const newEditor = await window.showTextDocument(doc, adjEditor);
-  newEditor.selection = new Selection(pos, pos);
-  newEditor.revealRange(visible, TextEditorRevealType.InCenter);
-}
-
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 export class EditorGroupsCommands {
   @Commands.GlobalCommand({
@@ -91,15 +63,38 @@ export class EditorGroupsCommands {
   static async syncToEditorBeside() {
     return focusEditorBeside(true /* sync */);
   }
-}
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerAsyncCommandWrapped(
-      "qcfg.syncEditorToDirection",
-      syncEditorToDirection,
-    ),
-  );
+  @Commands.GlobalCommand({
+    title: "Sync editor to direction",
+    commandPalette: false,
+    keybinding: [
+      { key: "cmd+k cmd+shift+left", args: ["left"] },
+      { key: "cmd+k cmd+shift+right", args: ["right"] },
+      { key: "cmd+k cmd+shift+down", args: ["down"] },
+      { key: "cmd+k cmd+shift+up", args: ["up"] },
+    ],
+  })
+  static async syncEditorToDirection(args: unknown[]) {
+    const dir = args[0] as DirectionArg;
+    const editor = getActiveTextEditor();
+    const visible = editor.visibleRanges[0];
+    const pos = editor.selection.active;
+    const doc = editor.document;
+    const column = editor.viewColumn;
+    const focusCmd = {
+      up: "workbench.action.focusAboveGroup",
+      down: "workbench.action.focusBelowGroup",
+      left: "workbench.action.focusLeftGroup",
+      right: "workbench.action.focusRightGroup",
+    };
+    await commands.executeCommand(focusCmd[dir]);
+    const adjEditor = window.activeTextEditor!;
+    if (adjEditor.viewColumn === column) {
+      await splitEditorToDirection(dir);
+      return;
+    }
+    const newEditor = await window.showTextDocument(doc, adjEditor);
+    newEditor.selection = new Selection(pos, pos);
+    newEditor.revealRange(visible, TextEditorRevealType.InCenter);
+  }
 }
-
-Modules.register(activate);

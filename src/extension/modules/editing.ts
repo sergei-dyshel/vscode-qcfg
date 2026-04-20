@@ -31,11 +31,7 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { lineIndentation } from "./documentUtils";
-import {
-  registerAsyncCommandWrapped,
-  registerSyncCommandWrapped,
-  registerTextEditorCommandWrapped,
-} from "./exception";
+import { registerSyncCommandWrapped } from "./exception";
 import { expandHome } from "./fileUtils";
 import { Modules } from "./module";
 import {
@@ -44,6 +40,7 @@ import {
   trimBrackets,
   trimWhitespace,
 } from "./textUtils";
+import { qcfgTreeMode } from "./treeSitter";
 import { getCursorWordContext } from "./utils";
 
 export function expandSelectionLinewise() {
@@ -57,27 +54,6 @@ export function expandSelectionLinewise() {
   if (rangeIsLinewise(selection))
     selectRange(editor, trimWhitespace(document, selection));
   else selectRange(editor, rangeExpandLinewise(selection));
-}
-
-async function surroundWith(args: unknown[]) {
-  const editor = getActiveTextEditor();
-  const selection = editor.selection;
-  if (selection.isEmpty) return;
-  const [prefix, suffix, direction] = args as string[];
-  const text = editor.document.getText(selection);
-  const newText = prefix + text + suffix;
-  const selectionStart = selection.start;
-  const editsDone = await editor.edit((edit: TextEditorEdit) => {
-    edit.replace(selection, newText);
-  });
-  if (!editsDone) throw new Error("[surroundWith] Could not apply edit");
-  let pos: Position;
-  if (direction === "left") pos = selectionStart;
-  else if (direction === "right")
-    pos = offsetPosition(editor.document, selectionStart, newText.length);
-  else throw new Error(`surroundWith: Invalid direction "${direction}"`);
-  editor.selection = new Selection(pos, pos);
-  console.log("Selection:", editor.selection);
 }
 
 /**
@@ -98,10 +74,6 @@ export async function touchDocument(editor: TextEditor) {
     },
     { undoStopBefore: false, undoStopAfter: false },
   );
-}
-
-function swapCursorAndAnchor(editor: TextEditor) {
-  editor.selections = editor.selections.map((sel) => reverseSelection(sel));
 }
 
 function gotoLineRelative(delta: number) {
@@ -205,8 +177,6 @@ export class EditingCommands {
     editor.revealRange(editor.selection, TextEditorRevealType.InCenter);
   }
 }
-
-const qcfgTreeMode = new When.BooleanContext("qcfgTreeMode");
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "block" })
 export class BlockCommands {
@@ -377,16 +347,59 @@ export class EditingGlobalCommands {
     );
     console.info(complList);
   }
+
+  @Commands.GlobalCommand({
+    title: "Swap cursor and anchor",
+    keybinding: {
+      key: "alt+enter",
+      when: When.and(
+        When.editorHasSelection,
+        When.editorTextFocus,
+        When.not(qcfgTreeMode),
+      ),
+    },
+    isTextEditorCommand: true,
+  })
+  static swapCursorAndAnchor() {
+    const editor = getActiveTextEditor();
+    editor.selections = editor.selections.map((sel) => reverseSelection(sel));
+  }
+
+  @Commands.GlobalCommand({
+    title: "Surround text with...",
+    when: When.and(When.editorTextFocus, When.editorHasSelection),
+    keybinding: [
+      { key: "shift+9", args: ["(", ")", "left"] },
+      { key: "shift+0", args: ["(", ")", "right"] },
+      { key: "[", args: ["[", "]", "left"] },
+      { key: "]", args: ["[", "]", "right"] },
+    ],
+  })
+  static async surroundWith(args: unknown[]) {
+    const editor = getActiveTextEditor();
+    const selection = editor.selection;
+    if (selection.isEmpty) return;
+    const [prefix, suffix, direction] = args as string[];
+    const text = editor.document.getText(selection);
+    const newText = prefix + text + suffix;
+    const selectionStart = selection.start;
+    const editsDone = await editor.edit((edit: TextEditorEdit) => {
+      edit.replace(selection, newText);
+    });
+    if (!editsDone) throw new Error("[surroundWith] Could not apply edit");
+    let pos: Position;
+    if (direction === "left") pos = selectionStart;
+    else if (direction === "right")
+      pos = offsetPosition(editor.document, selectionStart, newText.length);
+    else throw new Error(`surroundWith: Invalid direction "${direction}"`);
+    editor.selection = new Selection(pos, pos);
+    console.log("Selection:", editor.selection);
+  }
 }
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     registerSyncCommandWrapped("qcfg.gotoLineRelative", gotoLineRelative),
-    registerTextEditorCommandWrapped(
-      "qcfg.swapCursorAndAnchor",
-      swapCursorAndAnchor,
-    ),
-    registerAsyncCommandWrapped("qcfg.surroundWith", surroundWith),
   );
 }
 

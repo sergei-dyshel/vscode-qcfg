@@ -260,6 +260,10 @@
           "when": "false"
         },
         {
+          "command": "qcfg.syncEditorToDirection",
+          "when": "false"
+        },
+        {
           "command": "qcfg.tagdb.create",
           "when": "false"
         },
@@ -939,12 +943,14 @@
         "title": "Stripe brackets/quotes etc."
       },
       {
+        "category": "qcfg",
         "command": "qcfg.surroundWith",
-        "title": "qcfg: Surround text with..."
+        "title": "Surround text with..."
       },
       {
+        "category": "qcfg",
         "command": "qcfg.swapCursorAndAnchor",
-        "title": "qcfg: Swap cursor and anchor"
+        "title": "Swap cursor and anchor"
       },
       {
         "category": "qcfg",
@@ -955,6 +961,11 @@
         "category": "qcfg",
         "command": "qcfg.syg",
         "title": "Syg"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.syncEditorToDirection",
+        "title": "Sync editor to direction"
       },
       {
         "category": "qcfg",
@@ -2283,8 +2294,8 @@
         "key": "cmd+shift+;"
       },
       {
-        "key": "cmd+d",
         "command": "qcfg.search.definitions",
+        "key": "cmd+d",
         "when": "editorHasDefinitionProvider && editorTextFocus"
       },
       {
@@ -2292,8 +2303,8 @@
         "key": "alt+d"
       },
       {
-        "key": "cmd+r",
         "command": "qcfg.search.references",
+        "key": "cmd+r",
         "when": "editorHasReferenceProvider && editorTextFocus"
       },
       {
@@ -2352,48 +2363,48 @@
         "when": "editorTextFocus && editorHasSelection"
       },
       {
+        "command": "qcfg.surroundWith",
         "key": "[",
-        "command": "qcfg.surroundWith",
-        "when": "editorTextFocus && editorHasSelection",
         "args": [
           "[",
           "]",
           "left"
-        ]
+        ],
+        "when": "editorTextFocus && editorHasSelection"
       },
       {
+        "command": "qcfg.surroundWith",
         "key": "]",
-        "command": "qcfg.surroundWith",
-        "when": "editorTextFocus && editorHasSelection",
         "args": [
           "[",
           "]",
           "right"
-        ]
+        ],
+        "when": "editorTextFocus && editorHasSelection"
       },
       {
-        "key": "shift+0",
         "command": "qcfg.surroundWith",
-        "when": "editorTextFocus && editorHasSelection",
+        "key": "shift+0",
         "args": [
           "(",
           ")",
           "right"
-        ]
+        ],
+        "when": "editorTextFocus && editorHasSelection"
       },
       {
-        "key": "shift+9",
         "command": "qcfg.surroundWith",
-        "when": "editorTextFocus && editorHasSelection",
+        "key": "shift+9",
         "args": [
           "(",
           ")",
           "left"
-        ]
+        ],
+        "when": "editorTextFocus && editorHasSelection"
       },
       {
-        "key": "alt+enter",
         "command": "qcfg.swapCursorAndAnchor",
+        "key": "alt+enter",
         "when": "editorHasSelection && editorTextFocus && !qcfgTreeMode"
       },
       {
@@ -2406,29 +2417,29 @@
         "key": "alt+s"
       },
       {
-        "key": "cmd+k cmd+shift+down",
         "command": "qcfg.syncEditorToDirection",
+        "key": "cmd+k cmd+shift+down",
         "args": [
           "down"
         ]
       },
       {
-        "key": "cmd+k cmd+shift+left",
         "command": "qcfg.syncEditorToDirection",
+        "key": "cmd+k cmd+shift+left",
         "args": [
           "left"
         ]
       },
       {
-        "key": "cmd+k cmd+shift+right",
         "command": "qcfg.syncEditorToDirection",
+        "key": "cmd+k cmd+shift+right",
         "args": [
           "right"
         ]
       },
       {
-        "key": "cmd+k cmd+shift+up",
         "command": "qcfg.syncEditorToDirection",
+        "key": "cmd+k cmd+shift+up",
         "args": [
           "up"
         ]
@@ -2460,40 +2471,40 @@
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.extendSelection",
         "key": "shift+cmd+left",
-        "command": "qcfg.treeMode.extendSelection",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "first"
+        "args": "first",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.extendSelection",
         "key": "shift+cmd+right",
-        "command": "qcfg.treeMode.extendSelection",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "last"
+        "args": "last",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.extendSelection",
         "key": "shift+left",
-        "command": "qcfg.treeMode.extendSelection",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "left"
+        "args": "left",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.extendSelection",
         "key": "shift+right",
-        "command": "qcfg.treeMode.extendSelection",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "right"
+        "args": "right",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.moveSelection",
         "key": "cmd+alt+left",
-        "command": "qcfg.treeMode.moveSelection",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "left"
+        "args": "left",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
-        "key": "cmd+alt+right",
         "command": "qcfg.treeMode.moveSelection",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "right"
+        "key": "cmd+alt+right",
+        "args": "right",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
         "command": "qcfg.treeMode.reverseSelection",
@@ -2511,28 +2522,28 @@
         "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.selectSibling",
         "key": "cmd+left",
-        "command": "qcfg.treeMode.selectSibling",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "first"
+        "args": "first",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.selectSibling",
         "key": "cmd+right",
-        "command": "qcfg.treeMode.selectSibling",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "last"
+        "args": "last",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
+        "command": "qcfg.treeMode.selectSibling",
         "key": "left",
-        "command": "qcfg.treeMode.selectSibling",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "left"
+        "args": "left",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
-        "key": "right",
         "command": "qcfg.treeMode.selectSibling",
-        "when": "editorTextFocus && qcfgTreeMode",
-        "args": "right"
+        "key": "right",
+        "args": "right",
+        "when": "editorTextFocus && qcfgTreeMode"
       },
       {
         "command": "qcfg.treeMode.shrink",

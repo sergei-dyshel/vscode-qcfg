@@ -1,9 +1,13 @@
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
+import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
+import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import {
+  Commands,
   locationEquals,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
 import { findInFiles } from "@sergei-dyshel/vscode/builtin-commands";
+import { When } from "@sergei-dyshel/vscode/when";
 import { join } from "node:path";
 import type {
   CancellationToken,
@@ -28,17 +32,14 @@ import {
   TextSearchMatch2,
   workspace,
 } from "vscode";
-import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
+import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { abbrevMatch } from "@sergei-dyshel/typescript/string";
-import { Commands } from "@sergei-dyshel/vscode";
 import { getConfiguration } from "../utils/configuration";
 import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
 import { availableLanguageConfigs, getLanguageConfig } from "./language";
 import { Modules } from "./module";
-import { baseCommandsMetadata } from "../common";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,
@@ -299,12 +300,24 @@ export class SearchCommands {
     return openLastSearchInFilesInView();
   }
 
-  @Commands.GlobalCommand({ title: "Search definitions" })
+  @Commands.GlobalCommand({
+    title: "Search definitions",
+    keybinding: {
+      key: "cmd+d",
+      when: When.and(When.editorHasDefinitionProvider, When.editorTextFocus),
+    },
+  })
   static async definitions() {
     return searchWithCommand("Definitions", executeDefinitionProvider);
   }
 
-  @Commands.GlobalCommand({ title: "Search references" })
+  @Commands.GlobalCommand({
+    title: "Search references",
+    keybinding: {
+      key: "cmd+r",
+      when: When.and(When.editorHasReferenceProvider, When.editorTextFocus),
+    },
+  })
   static async references() {
     return searchWithCommand("References", executeReferenceProvider);
   }

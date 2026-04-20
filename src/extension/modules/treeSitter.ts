@@ -311,7 +311,7 @@ function selectNodeAndDecorate(node: SyntaxNode) {
 
 let status: StatusBarItem | undefined;
 
-const qcfgTreeMode = new When.UserBooleanContext("qcfgTreeMode");
+export const qcfgTreeMode = new When.UserBooleanContext("qcfgTreeMode");
 const treeModeWhen = When.and(When.editorTextFocus, qcfgTreeMode);
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "treeMode" })
@@ -402,6 +402,13 @@ export class TreeModeCommands {
   @Commands.GlobalCommand({
     title: "Tree mode - select sibling node (left/right/first/last)",
     commandPalette: false,
+    when: treeModeWhen,
+    keybinding: [
+      { key: "left", args: "left" },
+      { key: "right", args: "right" },
+      { key: "cmd+left", args: "first" },
+      { key: "cmd+right", args: "last" },
+    ],
   })
   static selectSibling(direction: string) {
     const { reversed, terminal } = parseDirection(direction);
@@ -429,6 +436,11 @@ export class TreeModeCommands {
   @Commands.GlobalCommand({
     title: "Tree mode - swap selected nodes left/right",
     commandPalette: false,
+    when: treeModeWhen,
+    keybinding: [
+      { key: "cmd+alt+left", args: "left" },
+      { key: "cmd+alt+right", args: "right" },
+    ],
   })
   static async moveSelection(direction: string) {
     const reversed = direction === "left";
@@ -446,6 +458,13 @@ export class TreeModeCommands {
     title:
       "Tree mode - extend selection to sibling node (left/right/first/last)",
     commandPalette: false,
+    when: treeModeWhen,
+    keybinding: [
+      { key: "shift+left", args: "left" },
+      { key: "shift+right", args: "right" },
+      { key: "shift+cmd+left", args: "first" },
+      { key: "shift+cmd+right", args: "last" },
+    ],
   })
   static extendSelection(direction: string) {
     const { reversed, terminal } = parseDirection(direction);
