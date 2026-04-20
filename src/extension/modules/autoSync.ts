@@ -45,7 +45,6 @@ function setStatusBar() {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoSync" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class AutoSyncCommands {
   @Commands.GlobalCommand({ title: "AutoSync toggle" })
   static toggle() {

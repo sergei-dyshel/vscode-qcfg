@@ -33,7 +33,6 @@ export function nodeOffsetRange(node: SyntaxNode): NumRange {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
   if (!node_.offsetRange_)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     node_.offsetRange_ = new NumRange(node.startIndex, node.endIndex);
   return node_.offsetRange_;
 }
@@ -41,7 +40,7 @@ export function nodeOffsetRange(node: SyntaxNode): NumRange {
 export function nodeRange(node: SyntaxNode): Range {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+
   if (!node_.range_) node_.range_ = new Range(nodeStart(node), nodeEnd(node));
   return node_.range_;
 }
@@ -51,9 +50,8 @@ export function nodeStart(node: SyntaxNode): Position {
   const node_ = node as any;
   if (!node_.start_)
     node_.start_ = new Position(
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
       node.startPosition.row,
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+
       node.startPosition.column,
     );
   return node_.start_;
@@ -63,7 +61,6 @@ export function nodeEnd(node: SyntaxNode): Position {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
   if (!node_.end_)
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
     node_.end_ = new Position(node.endPosition.row, node.endPosition.column);
   return node_.end_;
 }
@@ -255,7 +252,6 @@ function activate(context: ExtensionContext) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "syntaxTree" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SyntaxTreeCommands {
   @Commands.GlobalCommand({ title: "Verify syntax tree" })
   static verify() {

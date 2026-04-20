@@ -53,7 +53,6 @@ export function startPerfObserver() {
 }
 
 export function dumpPerfHistograms() {
-  // eslint-disable-next-line guard-for-in
   for (const name in histograms) {
     const histogram = histograms[name];
     const data = Object.entries({

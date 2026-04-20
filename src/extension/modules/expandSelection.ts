@@ -12,9 +12,7 @@ async function smartSelectShrink() {
   return commands.executeCommand("editor.action.smartSelect.shrink");
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ExpandSelectionCommands {
   @Commands.GlobalCommand({
     title: "Expand selection faster",

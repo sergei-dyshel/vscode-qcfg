@@ -111,7 +111,6 @@ async function showOsNotificationAsync(
   nameInfix: "test",
   commandPalette: false,
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class OsNotificationCommands {
   @Commands.GlobalCommand({ title: "Test OS notification" })
   static osNotification() {

@@ -315,7 +315,6 @@ const qcfgTreeMode = new When.UserBooleanContext("qcfgTreeMode");
 const treeModeWhen = When.and(When.editorTextFocus, qcfgTreeMode);
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "treeMode" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class TreeModeCommands {
   @Commands.GlobalCommand({
     title: "Tree mode - enter",

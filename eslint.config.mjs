@@ -58,8 +58,7 @@ export default tseslint.config(
       },
     },
     linterOptions: {
-      // TODO: enable this
-      // reportUnusedDisableDirectives: warn,
+      reportUnusedDisableDirectives: warn,
     },
     rules: {
       strict: off,

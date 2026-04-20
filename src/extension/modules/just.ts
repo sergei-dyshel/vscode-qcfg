@@ -102,9 +102,7 @@ class JustTaskProvider implements TaskProvider {
       await mapAsync(justfileNames, async (file) =>
         exists(path.join(folder.uri.fsPath, file)),
       )
-    )
-      // eslint-disable-next-line unicorn/no-await-expression-member
-      .some(Boolean);
+    ).some(Boolean);
     if (!folderHasJustfile) return [];
     try {
       const justFile = await this.jsonCache.get(folder.uri.fsPath);

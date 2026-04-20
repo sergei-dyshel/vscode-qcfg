@@ -32,7 +32,6 @@ function stringifyTextEditor(editor: TextEditor) {
   return `<${relpath}>`;
 }
 
-// eslint-disable-next-line @typescript-eslint/ban-types
 function stringifyVscode(x: object): string | undefined {
   if (x instanceof Uri) {
     if (x.scheme === "file") return workspace.asRelativePath(x);

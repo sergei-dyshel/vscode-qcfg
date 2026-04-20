@@ -62,7 +62,7 @@ async function getInfo(editor: TextEditor) {
   const hash = await git.revparse("HEAD");
 
   const file = relative(workdir, document.fileName);
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+
   const info: Info = {
     workdir,
     file,
@@ -80,7 +80,7 @@ async function getInfo(editor: TextEditor) {
           "--symbolic-full-name",
           "@{u}",
         ]);
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
+
         const [remoteName, remoteBranch] = splitWithRemainder(
           upstream,
           /\//,
@@ -103,7 +103,6 @@ async function getInfo(editor: TextEditor) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "git" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class GitCommands {
   @Commands.GlobalCommand({ title: "Git - dump info" })
   static async dump() {

@@ -185,7 +185,6 @@ async function getCtagsDefinitions(document: TextDocument, word: string) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CtagsCommands {
   @Commands.GlobalCommand({
     title: "Find definitions using gtags/ctags",

@@ -80,7 +80,6 @@ const multiSelWhen = When.and(
 );
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "multipleSelection" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class MultipleSelectionCommands {
   @Commands.GlobalCommand({
     title: "Multiple selections - unselect marked",

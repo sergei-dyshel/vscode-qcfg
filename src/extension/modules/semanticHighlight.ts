@@ -103,7 +103,6 @@ function decodeAllTokens(
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "semanticHighlight" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SemanticHighlightCommands {
   @Commands.GlobalCommand({ title: "Dump semantic tokens on selection" })
   static async dump() {

@@ -194,7 +194,7 @@ export class TaskRun {
     self.terminal = await findTerminalByPid(self.pid);
     if (!self.task.isBackground) {
       self.status = window.createStatusBarItem();
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
       const { command, disposable } = registerSyncTemporaryCommand(() => {
         if (self.terminal) self.terminal.show();
       });

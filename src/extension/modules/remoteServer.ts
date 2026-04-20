@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { createHTTPServer, initTRPC } from "@sergei-dyshel/node/trpc";
 import { str } from "@sergei-dyshel/typescript";
 import { zod } from "@sergei-dyshel/typescript/zod";
@@ -97,7 +96,6 @@ const remoteRouter = trpc.router({
       return openFolder(path, true /* newWindow */).then(() => {});
     }),
 
-  // eslint-disable-next-line @typescript-eslint/require-await
   reloadWindow: procedure.mutation(() => {
     setTimeout(() => {
       handleAsyncStd(commands.executeCommand("workbench.action.reloadWindow"));
@@ -140,7 +138,6 @@ function startServer() {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "remote" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class RemoteServerCommands {
   @Commands.GlobalCommand({ title: "Set as default remote server" })
   static setDefault() {

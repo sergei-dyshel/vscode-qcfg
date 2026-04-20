@@ -14,9 +14,9 @@ async function searchWordUnderCursor(allFolders: boolean) {
     "search_word",
     {
       type: Config.Tasks.TaskType.SEARCH,
-      // eslint-disable-next-line no-template-curly-in-string
+
       searchTitle: 'Word "${cursorWord}"',
-      // eslint-disable-next-line no-template-curly-in-string
+
       query: "${cursorWord}",
       flags: [Config.Tasks.Flag.CASE, Config.Tasks.Flag.WORD],
     },
@@ -32,9 +32,9 @@ async function searchSelectedText(allFolders: boolean) {
     "search_selection",
     {
       type: Config.Tasks.TaskType.SEARCH,
-      // eslint-disable-next-line no-template-curly-in-string
+
       searchTitle: 'Selected text "${selectedText}"',
-      // eslint-disable-next-line no-template-curly-in-string
+
       query: "${selectedText}",
       flags: [Config.Tasks.Flag.CASE],
     },
@@ -43,7 +43,6 @@ async function searchSelectedText(allFolders: boolean) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SearchTasksCommands {
   @Commands.GlobalCommand({
     title: "Search word under cursor (CURRENT workspace folder only)",

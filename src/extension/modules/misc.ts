@@ -66,7 +66,6 @@ function activate(context: ExtensionContext) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "terminal" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class TerminalCommands {
   @Commands.GlobalCommand({
     title: "Open terminal in current workspace folder",
@@ -88,9 +87,7 @@ export class TerminalCommands {
   }
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class MiscCommands {
   @Commands.GlobalCommand({
     title: "Run command",

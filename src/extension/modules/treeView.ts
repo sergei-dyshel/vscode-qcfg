@@ -139,7 +139,6 @@ export namespace QcfgTreeView {
   }
 }
 
-// eslint-disable-next-line import/export
 export class StaticTreeNode implements TreeNode {
   constructor(label?: TreeItemLabel | string) {
     if (label) {
@@ -249,7 +248,6 @@ function treeItemLabelToString(item: TreeItem): string {
   return label?.label ?? "";
 }
 
-// eslint-disable-next-line import/export
 export namespace StaticTreeNode {
   export type Compare = (a: StaticTreeNode, b: StaticTreeNode) => number;
 
@@ -301,7 +299,7 @@ function removeNode(...args: any[]) {
   const node = args[0] as TreeNode;
   assertNotNull(node);
   assertNotNull(currentProvider);
-  // eslint-disable-next-line @typescript-eslint/unbound-method
+
   if (!currentProvider.removeNode)
     throw new Error(
       "TreeProvider with removable nodes must provide removeNode method",

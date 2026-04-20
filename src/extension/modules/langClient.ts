@@ -99,7 +99,7 @@ abstract class LanguageClientWrapper {
     const params: client.DidSaveTextDocumentParams = {
       textDocument: {
         uri: c2pConverter.asUri(document.uri),
-        // eslint-disable-next-line unicorn/no-null
+
         version: null,
       },
     };
@@ -414,7 +414,6 @@ function activate(context: ExtensionContext) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "langClient" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class LangClientCommands {
   @Commands.GlobalCommand({ title: "Restart language clients" })
   static async restart() {
@@ -485,7 +484,6 @@ export class LangClientCommands {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "clangd" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ClangdCommands {
   @Commands.GlobalCommand({ title: "Clangd - dump AST" })
   static async dumpAST() {
@@ -508,7 +506,6 @@ export class ClangdCommands {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "ccls" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CclsCommands {
   @Commands.GlobalCommand({ title: "ccls - find assignments" })
   static async assignments() {

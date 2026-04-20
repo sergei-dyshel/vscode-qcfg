@@ -11,7 +11,6 @@ async function createDb() {
   nameInfix: "tagdb",
   commandPalette: false,
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class TagDbCommands {
   @Commands.GlobalCommand({ title: "Create tag database" })
   static async create() {

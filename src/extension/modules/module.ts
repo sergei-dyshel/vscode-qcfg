@@ -5,7 +5,7 @@ import { parse } from "node:path";
 import { getCallsite } from "../../library/sourceMap";
 
 declare global {
-  // eslint-disable-next-line vars-on-top, no-var
+  // eslint-disable-next-line no-var
   var qcfg: Record<string, object>;
 }
 

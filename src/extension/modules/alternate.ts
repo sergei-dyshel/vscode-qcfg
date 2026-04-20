@@ -13,7 +13,6 @@ import { getConfiguration } from "../utils/configuration";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "alternate" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class AlternateCommands {
   @Commands.GlobalCommand({
     title: "Switch to alternate file",

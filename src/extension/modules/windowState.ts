@@ -71,7 +71,6 @@ async function getInitialWindowId() {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "window" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class WindowStateCommands {
   @Commands.GlobalCommand({ title: "Focus window" })
   static async focus() {
@@ -79,7 +78,6 @@ export class WindowStateCommands {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-empty-function
 function activate(context: ExtensionContext) {
   handleAsyncStd(getInitialWindowId());
 

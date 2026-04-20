@@ -110,9 +110,7 @@ const savedSearches: SavedSearch[] = [];
 let lastName: string | undefined;
 const lastLocations = new DisposableHolder<LiveLocationArray>();
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SavedSearchCommands {
   @Commands.GlobalCommand({
     title: "Show search last locations in panel",

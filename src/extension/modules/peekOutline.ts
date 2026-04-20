@@ -69,7 +69,6 @@ function symbolIsBlock(symbol: SymbolInformation | DocumentSymbol) {
 }
 
 function shouldSkipChildren(symbol: DocumentSymbol): boolean {
-  // eslint-disable-next-line sonarjs/no-small-switch
   switch (symbol.kind) {
     case SymbolKind.Interface:
       return true;
@@ -78,9 +77,7 @@ function shouldSkipChildren(symbol: DocumentSymbol): boolean {
   }
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class PeekOutlineCommands {
   @Commands.GlobalCommand({
     title: "Peek document outline (flat)",
@@ -91,7 +88,7 @@ export class PeekOutlineCommands {
     const document = editor.document;
     const symbols = await retrieveDocumentSymbols(document.uri);
     if (!symbols) return;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     const flatSymbols = flattenOutline(symbols, document);
     const qp = new QuickPickLocations<DocumentSymbol>(
       (sym) => ({

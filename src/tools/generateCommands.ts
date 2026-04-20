@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/prefer-top-level-await */
 import { Commands } from "@sergei-dyshel/vscode";
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 

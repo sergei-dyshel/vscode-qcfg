@@ -55,7 +55,6 @@ async function onDidChangeActiveTextEditor(editor?: TextEditor) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoResize" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class AutoResizeCommands {
   @Commands.GlobalCommand({ title: "Toggle auto-resize" })
   static async toggle() {

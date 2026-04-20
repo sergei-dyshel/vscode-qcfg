@@ -181,7 +181,6 @@ const peekWhen = When.and(
 );
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "history" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class HistoryCommands {
   @Commands.GlobalCommand({
     title: "Update history after running command (passed as argument)",
@@ -211,7 +210,6 @@ export class HistoryCommands {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "peek" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class PeekCommands {
   @Commands.GlobalCommand({
     title: "Open reference",

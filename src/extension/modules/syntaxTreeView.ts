@@ -31,7 +31,6 @@ const treeProvider: TreeProvider = {
     const document = editor.document;
     const tree = SyntaxTrees.get(document);
     if (!currentRoot || currentRoot.syntaxNode !== tree.rootNode) {
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion
       if (rootCache.has(document)) currentRoot = rootCache.get(document)!;
       else {
         currentRoot = new SyntaxTreeViewNode(tree.rootNode, document);
@@ -237,7 +236,6 @@ function findContainingNode(
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "syntaxTree" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SyntaxTreeViewCommands {
   @Commands.GlobalCommand({ title: "Show syntax tree in side panel" })
   static async show() {

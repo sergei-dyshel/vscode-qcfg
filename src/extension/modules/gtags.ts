@@ -352,13 +352,12 @@ async function searchDefinition(
 
 export async function getGtagsDefinitionsInWorkspace() {
   const params: Config.Tasks.ProcessTaskParams = {
-    // eslint-disable-next-line no-template-curly-in-string
     command: "global -d -x -n ${cursorWord}",
     type: Config.Tasks.TaskType.PROCESS,
-    // eslint-disable-next-line no-template-curly-in-string
+
     parseOutput: {
       format: Config.Tasks.LocationFormat.GTAGS,
-      // eslint-disable-next-line no-template-curly-in-string
+
       tag: "\\b${cursorWord}\\b",
     },
     flags: [Config.Tasks.Flag.FOLDER],
@@ -405,7 +404,6 @@ class GtagsHoverProvider implements HoverProvider {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "gtags" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class GtagsCommands {
   @Commands.GlobalCommand({
     title: "Open gtags definition (current folder and up)",

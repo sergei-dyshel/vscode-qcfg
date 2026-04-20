@@ -50,7 +50,6 @@ async function executeCodeActionProvider(
   kind?: CodeActionKind,
   itemResolveCount?: number,
 ): Promise<CodeAction[]> {
-  // eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style
   return commands.executeCommand<CodeAction[]>(
     "vscode.executeCodeActionProvider",
     uri,
@@ -256,7 +255,6 @@ async function applyCodeActions(actions: CodeAction[]) {
   ...baseCommandsMetadata,
   nameInfix: "codeActions",
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CodeActionsCommands {
   @Commands.GlobalCommand({
     title: "Choose and apply quick fixes for current file",

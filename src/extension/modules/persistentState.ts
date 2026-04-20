@@ -138,7 +138,6 @@ async function openStorageDirectory(scope: PersistentScope) {
   ...baseCommandsMetadata,
   nameInfix: "persistent",
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class PersistentStateCommands {
   @Commands.GlobalCommand({ title: "Browse GLOBAL persistent state" })
   static async browseGlobal() {

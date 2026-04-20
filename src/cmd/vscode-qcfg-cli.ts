@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/filename-case */
 /* eslint-disable class-methods-use-this */
 import { existsSync } from "node:fs";
 import {

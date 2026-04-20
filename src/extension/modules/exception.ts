@@ -206,7 +206,6 @@ function handleErrorDuringEvent(error: any) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "errors" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ErrorCommands {
   @Commands.GlobalCommand({
     title: "Toggle displaying qcfg errors as messages",

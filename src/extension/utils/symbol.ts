@@ -16,7 +16,6 @@ const symbolKindUtil = enumUtil(
 );
 
 declare module "vscode" {
-  // eslint-disable-next-line @typescript-eslint/no-shadow
   export namespace SymbolKind {
     function stringKey(kind: SymbolKind): string;
     function themeIcon(kind: SymbolKind): ThemeIcon;
@@ -48,7 +47,6 @@ SymbolKind.labelIcon = function (kind: SymbolKind) {
 export async function executeDocumentSymbolProvider(
   uri: Uri,
 ): Promise<DocumentSymbol[] | SymbolInformation[] | undefined> {
-  // eslint-disable-next-line @typescript-eslint/non-nullable-type-assertion-style
   return commands.executeCommand<
     DocumentSymbol[] | SymbolInformation[] | undefined
   >("vscode.executeDocumentSymbolProvider", uri);
@@ -117,7 +115,6 @@ export function getContainingSymbol(
 }
 
 declare module "vscode" {
-  // eslint-disable-next-line @typescript-eslint/no-shadow
   export interface DocumentSymbol {
     /**
      * Parent symbol in tree returned by document symbol provider

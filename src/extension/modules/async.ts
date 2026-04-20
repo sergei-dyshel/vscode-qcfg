@@ -1,13 +1,13 @@
-import { Iterator } from "@sergei-dyshel/typescript";
-import type { ExtensionContext } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
-import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
+import { Iterator } from "@sergei-dyshel/typescript";
 import { zipArrays } from "@sergei-dyshel/typescript/array";
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
+import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { Commands } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import { Modules } from "./module";
+import type { ExtensionContext } from "vscode";
 import { baseCommandsMetadata } from "../common";
+import { Modules } from "./module";
 
 type Callback = () => Promise<void>;
 type Resolve = () => void;
@@ -126,7 +126,6 @@ export async function mapAsyncSequential<V, R>(
   return result;
 }
 
-// eslint-disable-next-line @typescript-eslint/unbound-method
 export async function setMapAsync<K, V>(
   set: Set<K>,
   func: (k: K) => Thenable<V>,
@@ -246,7 +245,6 @@ function activate(_: ExtensionContext) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "debug" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class AsyncCommands {
   @Commands.GlobalCommand({
     title: "Make mapAsync SEQUENTIAL",

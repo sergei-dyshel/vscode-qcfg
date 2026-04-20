@@ -182,7 +182,6 @@ function onDidChangeActiveTextEditor(_: TextEditor | undefined) {
   ...baseCommandsMetadata,
   nameInfix: "edit",
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class EditHistoryCommands {
   @Commands.GlobalCommand({
     title: "Select previous text edit",

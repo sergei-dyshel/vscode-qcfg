@@ -60,7 +60,6 @@ async function onConfigurationChanged() {
   ...baseCommandsMetadata,
   nameInfix: "colors",
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ColorThemeCommands {
   @Commands.GlobalCommand({ title: "Select workspace color theme" })
   static async select() {

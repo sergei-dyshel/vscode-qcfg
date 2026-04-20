@@ -247,9 +247,7 @@ class CallTreeProvider implements TreeProvider {
   };
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CallHierarchyCommands {
   @Commands.GlobalCommand({ title: "Show call hierachy in side panel" })
   static async showCallHierarchyInPanel() {

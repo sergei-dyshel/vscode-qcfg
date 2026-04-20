@@ -18,7 +18,6 @@ const logger = new ModuleLogger({ name: "quickPickDemo" });
   nameInfix: "demo",
   commandPalette: false,
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class QuickPickDemoCommands {
   @Commands.GlobalCommand({ title: "Demo: origShowQuickPick" })
   static async origShowQuickPick() {

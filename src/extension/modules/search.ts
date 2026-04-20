@@ -293,7 +293,6 @@ function activate(context: ExtensionContext) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SearchCommands {
   @Commands.GlobalCommand({ title: "Open last search in Find in Files view" })
   static showLastInView() {
@@ -331,9 +330,7 @@ export class SearchCommands {
   }
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class SearchGlobalCommands {
   @Commands.GlobalCommand({ title: "Peek Type Hierarchy" })
   static showTypeHierarchy() {

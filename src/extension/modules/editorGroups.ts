@@ -74,9 +74,7 @@ async function syncEditorToDirection(args: unknown[]) {
   newEditor.revealRange(visible, TextEditorRevealType.InCenter);
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class EditorGroupsCommands {
   @Commands.GlobalCommand({
     title: "Focus editor beside",

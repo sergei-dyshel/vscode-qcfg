@@ -5,7 +5,6 @@ import { updateHistory } from "./history";
 import { baseCommandsMetadata } from "../common";
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "historyWrap" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class HistoryWrapCommands {
   @Commands.GlobalCommand({
     title: "Go to file...",

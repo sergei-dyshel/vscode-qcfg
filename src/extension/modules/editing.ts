@@ -192,7 +192,6 @@ function goToBlockStart(up: boolean, select: boolean) {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "editor" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class EditingCommands {
   @Commands.GlobalCommand({ title: "Reveal selection at top" })
   static revealAtTop() {
@@ -210,7 +209,6 @@ export class EditingCommands {
 const qcfgTreeMode = new When.BooleanContext("qcfgTreeMode");
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "block" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class BlockCommands {
   @Commands.GlobalCommand({
     title: "Jump up to the start of nearest block",
@@ -251,9 +249,7 @@ export class BlockCommands {
   }
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class EditingGlobalCommands {
   @Commands.GlobalCommand({
     title: "Select lines",

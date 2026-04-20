@@ -137,7 +137,6 @@ function handleValidationError(
   context: TaskContext | undefined,
   err: unknown,
 ) {
-  // eslint-disable-next-line no-nested-ternary
   const contextStr = context
     ? context.workspaceFolder
       ? "folder " + context.workspaceFolder.name
@@ -462,7 +461,6 @@ function fetchAllParams() {
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "tasks" })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class TaskCommands {
   @Commands.GlobalCommand({
     title: "Run last build task",
@@ -491,9 +489,7 @@ export class TaskCommands {
   }
 }
 
-// eslint-disable-next-line unicorn/no-null
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class TaskGlobalCommands {
   @Commands.GlobalCommand({
     title: "Jump to line",

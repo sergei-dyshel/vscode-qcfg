@@ -8,11 +8,10 @@ import { logger } from "../logging";
 
 @Commands.Global({
   ...baseCommandsMetadata,
-  // eslint-disable-next-line unicorn/no-null
+
   nameInfix: null,
   commandPalette: false,
 })
-// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class DevelopmentCommands {
   @Commands.GlobalCommand({ title: "Dump context" })
   static async dumpContext() {
