@@ -1,5 +1,13 @@
-import { getActiveTextEditor, rangeToString } from "@sergei-dyshel/vscode";
-import { Commands } from "@sergei-dyshel/vscode";
+import { lazyValue, str } from "@sergei-dyshel/typescript";
+import {
+  Commands,
+  getActiveTextEditor,
+  rangeToString,
+} from "@sergei-dyshel/vscode";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
 import type {
   ExtensionContext,
@@ -7,11 +15,8 @@ import type {
   TextEditorSelectionChangeEvent,
 } from "vscode";
 import { window } from "vscode";
-import { logger } from "../logging";
-import { lazyValue, str } from "@sergei-dyshel/typescript";
 import { baseCommandsMetadata } from "../common";
-import { handleAsyncStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
+import { logger } from "../logging";
 import { Modules } from "./module";
 
 const qcfgMultipleSelectionsMarker = new When.UserBooleanContext(
@@ -28,7 +33,7 @@ const decorationType = lazyValue(() =>
 function clearMark(editor: TextEditor) {
   selectionIndex.delete(editor);
   editor.setDecorations(decorationType(), []);
-  handleAsyncStd(qcfgMultipleSelectionsMarker.unset());
+  reportAsyncErrors(qcfgMultipleSelectionsMarker.unset());
 }
 
 function updateMark(editor: TextEditor, index: number) {
@@ -40,7 +45,7 @@ function updateMark(editor: TextEditor, index: number) {
   editor.setDecorations(decorationType(), []);
   editor.setDecorations(decorationType(), [range]);
   editor.revealRange(range);
-  handleAsyncStd(qcfgMultipleSelectionsMarker.set());
+  reportAsyncErrors(qcfgMultipleSelectionsMarker.set());
   logger.debug(
     str`${editor}: marking selection #${index} out of ${selections.length}, range ${rangeToString(range)}`,
   );

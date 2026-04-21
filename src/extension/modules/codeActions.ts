@@ -13,6 +13,7 @@ import {
   rangeCompare,
   URI,
 } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CodeAction,
   Diagnostic,
@@ -32,7 +33,6 @@ import {
 import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { ConfigRules } from "./configRules";
-import { handleAsyncStd } from "./exception";
 import { preserveActiveLocation } from "./windowUtils";
 
 const DEFAULT_PRIORITY = 5;
@@ -211,7 +211,7 @@ async function chooseFixes(actions: QuickFixAction[], showFilenames: boolean) {
   qp.options.matchOnDescription = true;
   qp.options.placeholder = "Select quick fix code actions to apply";
   qp.onDidActivateItem = (action) => {
-    handleAsyncStd(
+    reportAsyncErrors(
       window.showTextDocument(action.uri, {
         preview: true,
         preserveFocus: true,

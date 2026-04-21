@@ -1,8 +1,8 @@
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext } from "vscode";
 import { commands } from "vscode";
 import { logger } from "../logging";
 import { MessageDialog } from "../utils/messageDialog";
-import { handleAsyncStd } from "./exception";
 import { Modules } from "./module";
 
 async function run() {
@@ -20,7 +20,7 @@ function activate(_: ExtensionContext) {
   if (process.env["QCFG_ROOT"]) {
     logger.info(`QCFG_ROOT = ${process.env["QCFG_ROOT"]}`);
   } else {
-    handleAsyncStd(run());
+    reportAsyncErrors(run());
   }
 }
 

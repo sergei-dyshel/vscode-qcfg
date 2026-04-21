@@ -11,6 +11,7 @@ import {
   rangeAsSelection,
   StringQuickPick,
 } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ExtensionContext } from "vscode";
@@ -19,7 +20,6 @@ import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
-import { handleAsyncStd } from "./exception";
 import { Modules } from "./module";
 
 const BACKUP_COPIES_TO_KEEP = 100;
@@ -166,7 +166,7 @@ export class PersistentStateCommands {
 }
 
 function activate(_context: ExtensionContext) {
-  handleAsyncStd(backupPersistentState(PersistentScope.GLOBAL));
+  reportAsyncErrors(backupPersistentState(PersistentScope.GLOBAL));
 }
 
 Modules.register(activate);

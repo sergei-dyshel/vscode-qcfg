@@ -1,9 +1,9 @@
 import { TimeoutTimer } from "@sergei-dyshel/node";
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import type { StatusBarItem, TextEditor, ThemeColor, ViewColumn } from "vscode";
 import { window } from "vscode";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
-import { handleAsyncStd } from "./exception";
 
 const DEFAULT_TIMEOUT_MS = 3000;
 
@@ -59,7 +59,7 @@ export async function preserveActiveLocation<T>(
         (newEditor !== prevEditor ||
           !prevSelection!.isEqual(newEditor.selection))
       ) {
-        handleAsyncStd(
+        reportAsyncErrors(
           window.showTextDocument(prevEditor.document, {
             selection: prevSelection,
           }),

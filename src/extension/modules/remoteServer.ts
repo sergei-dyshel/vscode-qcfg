@@ -10,12 +10,13 @@ import {
   rangeAsSelection,
 } from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import { commands, Position, Uri, window, workspace } from "vscode";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { handleAsyncStd, handleErrors } from "./exception";
+import { handleErrors } from "./exception";
 import { Modules } from "./module";
 import { openRemoteFileViaSsh } from "./sshFs";
 import { focusWindow } from "./windowState";
@@ -98,7 +99,9 @@ const remoteRouter = trpc.router({
 
   reloadWindow: procedure.mutation(() => {
     setTimeout(() => {
-      handleAsyncStd(commands.executeCommand("workbench.action.reloadWindow"));
+      reportAsyncErrors(
+        commands.executeCommand("workbench.action.reloadWindow"),
+      );
     }, 1000);
   }),
 });

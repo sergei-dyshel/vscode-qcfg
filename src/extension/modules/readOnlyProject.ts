@@ -1,4 +1,8 @@
 import { Commands } from "@sergei-dyshel/vscode";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import type {
   ExtensionContext,
   StatusBarItem,
@@ -7,8 +11,6 @@ import type {
 import { window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { MessageDialog } from "../utils/messageDialog";
-import { handleAsyncStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const MEMENTO_KEY = "qcfgIsReadOnly";
@@ -40,7 +42,7 @@ function updateStatus() {
 function onDidChangeTextDocument(_: TextDocumentChangeEvent) {
   if (!getState()) return;
 
-  handleAsyncStd(
+  reportAsyncErrors(
     MessageDialog.showModal(
       MessageDialog.ERROR,
       "Current workspace is marked as READ-ONLY",

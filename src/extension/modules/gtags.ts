@@ -8,6 +8,7 @@ import {
   splitWithRemainder,
 } from "@sergei-dyshel/typescript/string";
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import {
   spawn,
   type ChildProcess,
@@ -42,7 +43,7 @@ import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { PromiseQueue } from "./async";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { handleAsyncStd, handleErrors } from "./exception";
+import { handleErrors } from "./exception";
 import { openTagLocation } from "./fileUtils";
 import { wrapWithHistoryUpdate } from "./history";
 import { isAnyLangClientRunning } from "./langClient";
@@ -152,7 +153,7 @@ namespace WorkspaceGtags {
   function onDidAccept() {
     const selected = quickPick!.selectedItems[0];
     const absPath = join(gtagsDir, selected.file);
-    handleAsyncStd(
+    reportAsyncErrors(
       openTagLocation(absPath, {
         line: selected.line,
         tag: selected.name,
@@ -216,7 +217,7 @@ namespace WorkspaceGtags {
     searchProcess.on("exit", (code, signal) => {
       logger.debug(`Search process exited with code ${code} signal ${signal}`);
       if (!!code || (signal && signal !== "SIGTERM" && signal !== "SIGPIPE")) {
-        handleAsyncStd(
+        reportAsyncErrors(
           window.showErrorMessage(
             `gtags (pattern: ${pattern} exited with code ${code} signal ${signal}`,
           ),
@@ -449,9 +450,9 @@ export class GtagsCommands {
 
 function activate(context: ExtensionContext) {
   const queue = new PromiseQueue("gtags");
-  handleAsyncStd(queue.add(updateDB, GTAGS_CHECK));
+  reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
   setInterval(() => {
-    handleAsyncStd(queue.add(updateDB, GTAGS_CHECK));
+    reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
   }, 30_000);
   context.subscriptions.push(
     saveAll.onEvent(queue.queued(onSaveAll, "save all")),

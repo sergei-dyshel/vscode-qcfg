@@ -1,11 +1,13 @@
 import { asyncWait } from "@sergei-dyshel/node/async";
 import { Commands } from "@sergei-dyshel/vscode";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, WindowState } from "vscode";
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { handleAsyncStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { runSubprocessSync } from "./subprocess";
 
@@ -32,7 +34,7 @@ export async function focusWindow() {
   }
   logger.info("Focusing current window");
   await callHammerspoon("ipcFocusWindow", windowId);
-  handleAsyncStd(
+  reportAsyncErrors(
     asyncWait(
       `window ${windowId} to be focused`,
       100, // intervalMs
@@ -80,7 +82,7 @@ export class WindowStateCommands {
 }
 
 function activate(context: ExtensionContext) {
-  handleAsyncStd(getInitialWindowId());
+  reportAsyncErrors(getInitialWindowId());
 
   context.subscriptions.push(
     listen(window.onDidChangeWindowState, windowStateChanged),

@@ -1,15 +1,15 @@
 import { MultiDictionary } from "@buzz-dee/typescript-collections";
+import { stringify } from "@sergei-dyshel/typescript";
 import { removeFirst } from "@sergei-dyshel/typescript/array";
+import { asInstanceOf, assert } from "@sergei-dyshel/typescript/error";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { URI } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
+import { join, sep } from "node:path";
 import type { ExtensionContext, Location, TextDocument } from "vscode";
 import { ThemeIcon, Uri, window, workspace } from "vscode";
-import { assert, asInstanceOf } from "@sergei-dyshel/typescript/error";
-import { join, sep } from "node:path";
-import { stringify } from "@sergei-dyshel/typescript";
 import { documentRangePreview } from "../utils/document";
 import { mapSomeAsyncAndZip } from "./async";
-import { handleAsyncStd } from "./exception";
 import { LiveLocation } from "./liveLocation";
 import { Modules } from "./module";
 import type { TreeNode, TreeProvider } from "./treeView";
@@ -342,7 +342,7 @@ const locationTreeProvider: TreeProvider = {
     if (nodes.length !== 1) return;
     const node = nodes[0];
     if (node instanceof LocationNode) {
-      handleAsyncStd(node.show());
+      reportAsyncErrors(node.show());
     }
   },
   onUnset() {

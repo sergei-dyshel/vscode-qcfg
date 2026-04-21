@@ -4,10 +4,16 @@
  */
 
 import { isErrnoException } from "@sergei-dyshel/node";
+import { exists } from "@sergei-dyshel/node/filesystem";
+import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { AsyncCache } from "@sergei-dyshel/typescript";
 import { filterNonNull, mapAsync } from "@sergei-dyshel/typescript/array";
 import { split } from "@sergei-dyshel/typescript/string";
 import { zod } from "@sergei-dyshel/typescript/zod";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import path, { basename, join } from "node:path";
 import {
   CancellationToken,
@@ -27,12 +33,8 @@ import {
   workspace,
   WorkspaceFolder,
 } from "vscode";
-import { exists } from "@sergei-dyshel/node/filesystem";
-import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { perfTimerifyMethod } from "../../library/performance";
 import { getConfiguration } from "../utils/configuration";
-import { handleAsyncStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
 
@@ -187,7 +189,7 @@ function clearCacheIfNeeded(paths: ReadonlyArray<string | Uri>) {
         `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
       );
       miseTaskProvider.clearCache();
-      handleAsyncStd(miseTaskProvider.provideTasks());
+      reportAsyncErrors(miseTaskProvider.provideTasks());
     }
   }
 }
@@ -219,7 +221,7 @@ function activate(context: ExtensionContext) {
     ),
     listen(workspace.onDidChangeWorkspaceFolders, () => {
       miseTaskProvider.clearCache();
-      handleAsyncStd(miseTaskProvider.provideTasks());
+      reportAsyncErrors(miseTaskProvider.provideTasks());
     }),
   );
 }

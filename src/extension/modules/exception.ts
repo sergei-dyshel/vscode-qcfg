@@ -9,6 +9,7 @@ import type {
   AsyncFunction,
 } from "@sergei-dyshel/typescript/types";
 import { Commands, Message, showLogChannel } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext } from "vscode";
 import { commands, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
@@ -78,21 +79,12 @@ export function handleErrorsAsync<T extends AsyncFunction>(
 }
 
 /**
- * Evaluate promise and handle async error with {@link stdErrorHandler}
- */
-export function handleAsyncStd(promise: unknown): void {
-  if (promise instanceof Promise)
-    promise.then(undefined, (err) => {
-      stdErrorHandler(err);
-    });
-}
-
-/**
  * Call async function and handle sync/async errors
  */
 export function handleStd(func: () => unknown): void {
   try {
-    handleAsyncStd(func());
+    const result = func();
+    if (result instanceof Promise) reportAsyncErrors(result);
   } catch (err: unknown) {
     stdErrorHandler(err);
   }
@@ -103,7 +95,7 @@ export function handleStd(func: () => unknown): void {
  */
 export function executeCommandHandled(command: string, ...rest: any[]) {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-  handleAsyncStd(commands.executeCommand(command, ...rest));
+  reportAsyncErrors(commands.executeCommand(command, ...rest));
 }
 
 // private

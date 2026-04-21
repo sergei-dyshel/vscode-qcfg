@@ -1,11 +1,13 @@
 import { assert } from "@sergei-dyshel/typescript/error";
 import { Commands, StringQuickPick } from "@sergei-dyshel/vscode";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext } from "vscode";
 import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { handleAsyncStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { colorThemeFiles } from "./language";
 import { Modules } from "./module";
 
@@ -110,7 +112,7 @@ export class ColorThemeCommands {
 
 function activate(context: ExtensionContext) {
   extContext = context;
-  handleAsyncStd(onConfigurationChanged());
+  reportAsyncErrors(onConfigurationChanged());
   context.subscriptions.push(
     listen(workspace.onDidChangeConfiguration, onConfigurationChanged),
   );

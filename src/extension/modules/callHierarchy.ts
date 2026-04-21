@@ -10,6 +10,7 @@ import {
   locationCompare,
   PersistentRecordQuickPick,
 } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CallHierarchyOutgoingCall,
   CallHierarchyProvider,
@@ -40,7 +41,6 @@ import { CclsCallHierarchyProvider } from "../utils/ccls";
 import { getContainingSymbol, qualifiedName } from "../utils/symbol";
 import { mapAsync } from "./async";
 import { getCachedDocumentSymbols } from "./documentSymbolsCache";
-import { handleAsyncStd } from "./exception";
 import { cclsWrapper } from "./langClient";
 import { Modules } from "./module";
 import { executeDefinitionProvider, findProperReferences } from "./search";
@@ -243,7 +243,7 @@ class CallTreeProvider implements TreeProvider {
 
   onDidChangeSelection = (nodes: readonly TreeNode[]) => {
     if (nodes.length > 0)
-      handleAsyncStd((nodes[0] as unknown as CallTreeNode).show());
+      reportAsyncErrors((nodes[0] as unknown as CallTreeNode).show());
   };
 }
 

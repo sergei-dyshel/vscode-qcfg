@@ -1,5 +1,12 @@
+import { str } from "@sergei-dyshel/typescript";
+import { assert } from "@sergei-dyshel/typescript/error";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { ArrayOfDisposables } from "@sergei-dyshel/vscode";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import type {
   ConfigurationChangeEvent,
   ConfigurationScope,
@@ -7,18 +14,13 @@ import type {
   WorkspaceFolder,
 } from "vscode";
 import { Uri, workspace } from "vscode";
-import { assert } from "@sergei-dyshel/typescript/error";
 import { logger } from "../logging";
-import { str } from "@sergei-dyshel/typescript";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import type {
   ConfigSection,
   Configuration,
   ConfigValue,
 } from "../utils/configuration";
 import { getConfiguration } from "../utils/configuration";
-import { handleAsyncStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 /**
@@ -37,11 +39,17 @@ export class ConfigurationWatcher<S extends ConfigSection> {
 
   register(): DisposableLike {
     this.registered = true;
-    if (this.callback) handleAsyncStd(this.callback());
+    if (this.callback) {
+      const result = this.callback();
+      if (result) reportAsyncErrors(result);
+    }
     this.initialized = false;
     return watchers.pushDisposable(this, () => {
       this.registered = false;
-      if (this.options?.onDispose) handleAsyncStd(this.options.onDispose);
+      if (this.options?.onDispose) {
+        const result = this.options.onDispose();
+        if (result) reportAsyncErrors(result);
+      }
     });
   }
 
@@ -93,7 +101,10 @@ export class ConfigurationWatcher<S extends ConfigSection> {
       }
       if (affects) {
         watcher.reset();
-        if (watcher.callback) handleAsyncStd(watcher.callback());
+        if (watcher.callback) {
+          const result = watcher.callback();
+          if (result) reportAsyncErrors(result);
+        }
       }
     }
   }

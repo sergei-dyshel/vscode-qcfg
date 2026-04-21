@@ -1,6 +1,6 @@
 import { Commands, getWindowTitle } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import { baseCommandsMetadata } from "../common";
-import { handleAsyncStd } from "./exception";
 import { executeSubprocess } from "./subprocess";
 import { focusWindow, isWindowFocused } from "./windowState";
 
@@ -86,7 +86,7 @@ export function showOsNotification(
   message: string,
   options?: OsNotificationOptions,
 ) {
-  handleAsyncStd(showOsNotificationAsync(message, options));
+  reportAsyncErrors(showOsNotificationAsync(message, options));
 }
 
 async function showOsNotificationAsync(
