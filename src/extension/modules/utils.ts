@@ -1,9 +1,9 @@
+import type { VoidFunction } from "@sergei-dyshel/typescript/types";
 import { getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { registerCommand } from "@sergei-dyshel/vscode/error-handling";
 import type { Range, TextEditor, WorkspaceFolder } from "vscode";
 import { commands, Location, window } from "vscode";
-import type { VoidFunction } from "@sergei-dyshel/typescript/types";
 import { getDocumentWorkspaceFolder } from "../utils/document";
-import { registerSyncCommandWrapped } from "./exception";
 
 // REFACTOR: use `UserBooleanContext` instead
 export namespace WhenContext {
@@ -28,13 +28,10 @@ export namespace WhenContext {
   }
 }
 
-export function registerSyncTemporaryCommand(
-  callback: VoidFunction,
-  thisArg?: unknown,
-) {
+export function registerSyncTemporaryCommand(callback: VoidFunction) {
   tempCmdCounter += 1;
   const command = `qcfg.temp.${tempCmdCounter}`;
-  const disposable = registerSyncCommandWrapped(command, callback, thisArg);
+  const disposable = registerCommand(command, callback);
   return { command, disposable };
 }
 

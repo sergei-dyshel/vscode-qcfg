@@ -7,14 +7,8 @@ import {
 import type {
   AnyFunction,
   AsyncFunction,
-  VoidFunction,
 } from "@sergei-dyshel/typescript/types";
-import {
-  Commands,
-  type DisposableLike,
-  Message,
-  showLogChannel,
-} from "@sergei-dyshel/vscode";
+import { Commands, Message, showLogChannel } from "@sergei-dyshel/vscode";
 import type { ExtensionContext } from "vscode";
 import { commands, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
@@ -83,28 +77,6 @@ export function handleErrorsAsync<T extends AsyncFunction>(
   return wrapWithCatch(func, createStdErrorHandler(prefix));
 }
 
-export function registerCommandWrapped(
-  command: string,
-  callback: (...args: any[]) => void | Promise<void>,
-  thisArg?: any,
-): DisposableLike {
-  return commands.registerCommand(
-    command,
-    wrapWithCatch(callback, (error) => {
-      handleErrorDuringCommand(command, error);
-    }),
-    thisArg,
-  );
-}
-
-export function registerSyncCommandWrapped(
-  command: string,
-  callback: VoidFunction,
-  thisArg?: any,
-): DisposableLike {
-  return registerCommandWrapped(command, callback, thisArg);
-}
-
 /**
  * Evaluate promise and handle async error with {@link stdErrorHandler}
  */
@@ -140,16 +112,6 @@ function simplifyErrorStack(stack: string) {
   const idx = stack.search(/\n\s+at.*extensionHostProcess.js/);
   if (idx !== -1) stack = stack.slice(0, Math.max(0, idx));
   return stack.replaceAll(extensionContext().extensionPath + "/", "");
-}
-
-function handleErrorDuringCommand(command: string, error: any) {
-  try {
-    stdErrorHandler(error, `Command "${command}": `, {
-      alwaysShowMessage: true,
-    });
-  } catch {
-    // prevent vscode showing error popup again
-  }
 }
 
 function createStdErrorHandler(prefix?: string) {
