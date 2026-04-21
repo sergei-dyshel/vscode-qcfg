@@ -1,9 +1,14 @@
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
+import { Commands } from "@sergei-dyshel/vscode";
+import { EditingGlobalCommands } from "../extension/modules/editing";
 
 const START_LINE = 5;
 const END_LINE = START_LINE * 10;
 
 export function generateRelativeJumps() {
+  const commandName = Commands.getCommandMetadata(
+    EditingGlobalCommands.gotoLineRelative,
+  ).name;
   const keybindings: ExtensionPackageJson.KeyBinding[] = [];
 
   function createKey(
@@ -32,13 +37,13 @@ export function generateRelativeJumps() {
     for (const key of createKey(i, "ctrl", "cmd"))
       keybindings.push({
         ...key,
-        command: "qcfg.gotoLineRelative",
+        command: commandName,
         args: i,
       });
     for (const key of createKey(i, "alt", "alt"))
       keybindings.push({
         ...key,
-        command: "qcfg.gotoLineRelative",
+        command: commandName,
         args: -i,
       });
   }

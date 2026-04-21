@@ -13,7 +13,6 @@ import {
 import { When } from "@sergei-dyshel/vscode/when";
 import type {
   CompletionList,
-  ExtensionContext,
   TextDocument,
   TextEditor,
   TextEditorEdit,
@@ -31,9 +30,7 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { lineIndentation } from "./documentUtils";
-import { registerSyncCommandWrapped } from "./exception";
 import { expandHome } from "./fileUtils";
-import { Modules } from "./module";
 import {
   offsetPosition,
   selectRange,
@@ -74,13 +71,6 @@ export async function touchDocument(editor: TextEditor) {
     },
     { undoStopBefore: false, undoStopAfter: false },
   );
-}
-
-function gotoLineRelative(delta: number) {
-  const editor = getActiveTextEditor();
-  const active = editor.selection.active;
-  const pos = new Position(active.line + delta, active.character);
-  editor.selection = new Selection(pos, pos);
 }
 
 async function wrapWithBracketsInline(args: string[]) {
@@ -395,12 +385,15 @@ export class EditingGlobalCommands {
     editor.selection = new Selection(pos, pos);
     console.log("Selection:", editor.selection);
   }
-}
 
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    registerSyncCommandWrapped("qcfg.gotoLineRelative", gotoLineRelative),
-  );
+  @Commands.GlobalCommand({
+    title: "Go to line relative",
+    commandPalette: false,
+  })
+  static gotoLineRelative(delta: number) {
+    const editor = getActiveTextEditor();
+    const active = editor.selection.active;
+    const pos = new Position(active.line + delta, active.character);
+    editor.selection = new Selection(pos, pos);
+  }
 }
-
-Modules.register(activate);

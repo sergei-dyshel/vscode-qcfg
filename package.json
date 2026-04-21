@@ -240,6 +240,10 @@
           "when": "false"
         },
         {
+          "command": "qcfg.gotoLineRelative",
+          "when": "false"
+        },
+        {
           "command": "qcfg.history.wrapCmd",
           "when": "false"
         },
@@ -597,6 +601,11 @@
         "category": "qcfg",
         "command": "qcfg.goToDefinition",
         "title": "Go to definition"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.gotoLineRelative",
+        "title": "Go to line relative"
       },
       {
         "category": "qcfg",
