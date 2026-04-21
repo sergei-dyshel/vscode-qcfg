@@ -3,6 +3,11 @@ import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { assert } from "@sergei-dyshel/typescript/error";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
+import { terminalScrollToBottom } from "@sergei-dyshel/vscode/builtin-commands";
+import {
+  listen,
+  reportAsyncErrors,
+} from "@sergei-dyshel/vscode/error-handling";
 import type {
   ExtensionContext,
   StatusBarItem,
@@ -16,8 +21,6 @@ import type {
 import { tasks, TaskScope, window } from "vscode";
 import { MessageDialog } from "../utils/messageDialog";
 import { PromiseContextHolder } from "./async";
-import { executeCommandHandled } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { registerSyncTemporaryCommand } from "./utils";
 
@@ -210,7 +213,7 @@ export class TaskRun {
       self.status.show();
     }
     if (self.terminal && window.activeTerminal === self.terminal) {
-      executeCommandHandled("workbench.action.terminal.scrollToBottom");
+      reportAsyncErrors(terminalScrollToBottom());
     }
     self.waitForStartContextHolder.context?.resolve();
   }

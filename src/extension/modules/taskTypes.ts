@@ -1,3 +1,5 @@
+import { LogLevel } from "@sergei-dyshel/node/logging";
+import { basename as baseName, stripExt } from "@sergei-dyshel/node/path";
 import {
   dashesToUnderscores,
   expandTemplateLiteral,
@@ -5,6 +7,8 @@ import {
 } from "@sergei-dyshel/typescript/string";
 import type { BaseQuickPickItem } from "@sergei-dyshel/vscode";
 import { QuickPickButtons } from "@sergei-dyshel/vscode";
+import { terminalMoveIntoNewWindow } from "@sergei-dyshel/vscode/builtin-commands";
+import { dirname as dirName, relative } from "node:path";
 import type {
   FindTextInFilesOptions2,
   Location,
@@ -26,16 +30,13 @@ import {
   workspace,
 } from "vscode";
 import { Config } from "../../library/config";
-import { LogLevel } from "@sergei-dyshel/node/logging";
 import { logger } from "../logging";
-import { dirname as dirName, relative } from "node:path";
-import { basename as baseName, stripExt } from "@sergei-dyshel/node/path";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";
 import { mapAsync, mapAsyncSequential } from "./async";
-import { executeCommandHandled } from "./exception";
 import { peekLocations } from "./fileUtils";
 import { editJsonPath } from "./json";
+import { LangClientCommands } from "./langClient";
 import { showOsNotification } from "./osNotification";
 import {
   findPatternInParsedLocations,
@@ -49,7 +50,6 @@ import { TaskCancelledError, TaskConfilictPolicy, TaskRun } from "./taskRunner";
 import { currentWorkspaceFolder, getCursorWordContext } from "./utils";
 
 import Cfg = Config.Tasks;
-import { terminalMoveIntoNewWindow } from "@sergei-dyshel/vscode/builtin-commands";
 
 /** Source of task definition (workspace, folder etc.) */
 export interface ParamsSource {
@@ -388,8 +388,7 @@ export class TerminalTask extends BaseQcfgTask {
     const success = exitCodes.includes(this.taskRun.exitCode!);
     const term = this.taskRun.terminal;
     if (success && params.flags?.includes(Cfg.Flag.REINDEX)) {
-      // avoid circular dependency
-      executeCommandHandled("qcfg.langClient.refresh");
+      void LangClientCommands.refresh();
     }
     if (!success && params.flags?.includes(Cfg.Flag.NOTIFY_ON_FAILURE)) {
       showOsNotification(
@@ -466,8 +465,7 @@ export class TerminalMultiTask extends BaseQcfgTask {
       () => {},
     );
     if (this.params.flags?.includes(Cfg.Flag.REINDEX)) {
-      // avoid circular dependency
-      executeCommandHandled("qcfg.langClient.refresh");
+      void LangClientCommands.refresh();
     }
   }
 }
