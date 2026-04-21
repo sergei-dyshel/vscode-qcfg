@@ -19,7 +19,6 @@ import "./modules/editing";
 import "./modules/editorGroups";
 import "./modules/ensureQcfg";
 import "./modules/eslintDiagnostic";
-import "./modules/exception";
 import "./modules/expandSelection";
 import "./modules/fileUtils";
 import "./modules/formatting";

@@ -1,8 +1,8 @@
 // Must not import any modules
+import { getCallsite } from "@sergei-dyshel/node/callsites";
 import { reverseIter } from "@sergei-dyshel/typescript/array";
-import type { ExtensionContext } from "vscode";
 import { parse } from "node:path";
-import { getCallsite } from "../../library/sourceMap";
+import type { ExtensionContext } from "vscode";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -16,12 +16,12 @@ export namespace Modules {
     activate: ActivationFunc,
     deactivate?: DeactivationFunc,
   ) {
-    const name = parse(getCallsite(2).fileName).name;
+    const name = parse(getCallsite(1).file).name;
     modules.push({ name, activate, deactivate });
   }
 
   export function exportObject(obj: object) {
-    const name = parse(getCallsite(2).fileName).name;
+    const name = parse(getCallsite(1).file).name;
     globalThis.qcfg[name] = obj;
   }
 

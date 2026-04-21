@@ -554,11 +554,6 @@
       },
       {
         "category": "qcfg",
-        "command": "qcfg.errors.toggleMessages",
-        "title": "Toggle displaying qcfg errors as messages"
-      },
-      {
-        "category": "qcfg",
         "command": "qcfg.expandSelectionFaster",
         "title": "Expand selection faster"
       },
