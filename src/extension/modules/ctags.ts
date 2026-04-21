@@ -1,5 +1,6 @@
 import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { Commands } from "@sergei-dyshel/vscode";
+import { handleError } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CancellationToken,
   DocumentSymbolProvider,
@@ -9,7 +10,6 @@ import type {
 import { DocumentSymbol, languages, Location, SymbolKind } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { getDocumentRoot } from "../utils/document";
-import { stdErrorHandler } from "./exception";
 import { getGtagsDefinitionsInWorkspace } from "./gtags";
 import { isAnyLangClientRunning } from "./langClient";
 import { Modules } from "./module";
@@ -172,7 +172,8 @@ const documentSymbolProvider: DocumentSymbolProvider = {
     try {
       return await getDocumentSymbolsFromCtags(document, token);
     } catch (err: unknown) {
-      stdErrorHandler(err);
+      handleError(err);
+      throw err;
     }
   },
 };

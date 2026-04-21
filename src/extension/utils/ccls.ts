@@ -1,6 +1,9 @@
 import { arrayGroup } from "@sergei-dyshel/typescript/array";
 import { assert } from "@sergei-dyshel/typescript/error";
-import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
+import {
+  handleError,
+  reportErrorsAndRethrow,
+} from "@sergei-dyshel/vscode/error-handling";
 import type {
   CallHierarchyProvider,
   CancellationToken,
@@ -19,7 +22,6 @@ import {
 import type { TextDocumentPositionParams } from "vscode-languageclient";
 import * as client from "vscode-languageclient";
 import { logger } from "../logging";
-import { stdErrorHandler } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";
 import { c2pTextDocumentPosition, p2cConverter } from "./langClientConv";
 
@@ -300,7 +302,8 @@ export class CclsTypeHierarchyProvider
     try {
       return await this.getChildren(item, true /* derived */, token);
     } catch (err) {
-      stdErrorHandler(err);
+      handleError(err);
+      throw err;
     }
   }
 
@@ -311,7 +314,8 @@ export class CclsTypeHierarchyProvider
     try {
       return await this.getChildren(item, false /* derived */, token);
     } catch (err) {
-      stdErrorHandler(err);
+      handleError(err);
+      throw err;
     }
   }
 }
