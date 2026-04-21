@@ -1,4 +1,6 @@
 import { arrayGroup } from "@sergei-dyshel/typescript/array";
+import { assert } from "@sergei-dyshel/typescript/error";
+import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CallHierarchyProvider,
   CancellationToken,
@@ -16,9 +18,8 @@ import {
 } from "vscode";
 import type { TextDocumentPositionParams } from "vscode-languageclient";
 import * as client from "vscode-languageclient";
-import { assert } from "@sergei-dyshel/typescript/error";
 import { logger } from "../logging";
-import { handleErrorsAsync, stdErrorHandler } from "../modules/exception";
+import { stdErrorHandler } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";
 import { c2pTextDocumentPosition, p2cConverter } from "./langClientConv";
 
@@ -128,7 +129,7 @@ export class CclsCallHierarchyProvider
     return new CclsCallHierarchyItem(node);
   }
 
-  prepareCallHierarchy = handleErrorsAsync(
+  prepareCallHierarchy = reportErrorsAndRethrow(
     this.prepareCallHierarchyImpl.bind(this),
   );
 
@@ -152,7 +153,7 @@ export class CclsCallHierarchyProvider
     return results;
   }
 
-  provideCallHierarchyIncomingCalls = handleErrorsAsync(
+  provideCallHierarchyIncomingCalls = reportErrorsAndRethrow(
     this.provideCallHierarchyIncomingCallsImpl.bind(this),
   );
 
@@ -168,7 +169,7 @@ export class CclsCallHierarchyProvider
     );
   }
 
-  provideCallHierarchyOutgoingCalls = handleErrorsAsync(
+  provideCallHierarchyOutgoingCalls = reportErrorsAndRethrow(
     this.provideCallHierarchyOutgoingCallsImpl.bind(this),
   );
 
@@ -266,7 +267,7 @@ export class CclsTypeHierarchyProvider
     return new CclsTypeHierarchyItem(node);
   }
 
-  prepareTypeHierarchy = handleErrorsAsync(
+  prepareTypeHierarchy = reportErrorsAndRethrow(
     this.prepareTypeHierarchyImpl.bind(this),
   );
 

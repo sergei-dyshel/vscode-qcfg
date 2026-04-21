@@ -1,9 +1,9 @@
 // Borrowed from https://github.com/jacobdufault/vscode-fuzzy-search by Jacob Dufault
 
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import * as vscode from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { handleErrors } from "./exception";
 
 class Item implements vscode.QuickPickItem {
   constructor(
@@ -67,7 +67,7 @@ export class FuzzySearchCommands {
     // Save the item the user selected so it can be pre-selected next time fuzzy
     // search is invoked.
     pick.onDidAccept(
-      handleErrors(() => {
+      reportErrorsAndRethrow(() => {
         lastSelected = pick.selectedItems[0];
         pick.hide();
       }),
@@ -75,7 +75,7 @@ export class FuzzySearchCommands {
 
     // Show the currently selected item in the editor.
     pick.onDidChangeActive(
-      handleErrors((items) => {
+      reportErrorsAndRethrow((items) => {
         if (items.length === 0) return;
 
         const p = new vscode.Position(items[0].line - 1, 0);
@@ -93,7 +93,7 @@ export class FuzzySearchCommands {
     const previewValue = valueFromPreviousInvocation;
     let hasPreviewValue = previewValue.length > 0;
     pick.onDidChangeValue(
-      handleErrors((value: string) => {
+      reportErrorsAndRethrow((value: string) => {
         if (!hasPreviewValue) {
           return;
         }
@@ -118,7 +118,7 @@ export class FuzzySearchCommands {
     // If fuzzy-search was cancelled navigate to the previous location.
     const startingSelection = editor.selection;
     pick.onDidHide(
-      handleErrors(() => {
+      reportErrorsAndRethrow(() => {
         if (pick.selectedItems.length === 0) {
           editor.revealRange(
             new vscode.Range(startingSelection.start, startingSelection.end),

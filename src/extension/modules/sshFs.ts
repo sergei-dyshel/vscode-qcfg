@@ -1,3 +1,5 @@
+import { assert } from "@sergei-dyshel/typescript/error";
+import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import type {
   Disposable,
   ExtensionContext,
@@ -6,8 +8,6 @@ import type {
   FileSystemProvider,
 } from "vscode";
 import { EventEmitter, FileType, Uri, window, workspace } from "vscode";
-import { assert } from "@sergei-dyshel/typescript/error";
-import { handleErrorsAsync } from "./exception";
 import { getTempFile } from "./fileUtils";
 import { Modules } from "./module";
 import { runSubprocessAndWait } from "./subprocess";
@@ -100,7 +100,7 @@ const sshFsProvider: FileSystemProvider = {
     throw new Error("unimplemented");
   },
 
-  readFile: handleErrorsAsync(async (uri: Uri): Promise<Uint8Array> => {
+  readFile: reportErrorsAndRethrow(async (uri: Uri): Promise<Uint8Array> => {
     const temp = getTempFile();
     await runSubprocessAndWait(["scp", uriToArg(uri), temp]);
     return workspace.fs.readFile(Uri.file(temp));

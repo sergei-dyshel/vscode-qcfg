@@ -3,6 +3,11 @@ import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import {
+  listen,
+  reportErrorsAndRethrow,
+  reportErrorsNoRethrow,
+} from "@sergei-dyshel/vscode/error-handling";
 import { parse } from "node:path";
 import type * as vscode from "vscode";
 import type {
@@ -22,8 +27,6 @@ import { nodeCompare, TreeSitter } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { NumRange } from "./documentUtils";
-import { handleErrors, handleStd } from "./exception";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 const UPDATE_DELAY_MS = 1000;
@@ -160,9 +163,9 @@ class DocumentContext {
 
   scheduleUpdate() {
     this.timer.start(() => {
-      handleStd(() => {
+      reportErrorsNoRethrow(() => {
         this.updateTree();
-      });
+      })();
     }, UPDATE_DELAY_MS);
   }
 
@@ -213,7 +216,7 @@ function onDidChangeActiveTextEditor(editor: TextEditor | undefined) {
 function onDidChangeVisibleTextEditors(editors: readonly TextEditor[]) {
   void mapAsync(
     editors,
-    handleErrors(async (editor: TextEditor) => {
+    reportErrorsAndRethrow(async (editor: TextEditor) => {
       const languageId = editor.document.languageId;
       if (!TreeSitter.languageSupported(languageId)) return;
       const language = TreeSitter.language(languageId);

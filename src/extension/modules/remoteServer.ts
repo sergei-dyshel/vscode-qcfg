@@ -10,13 +10,15 @@ import {
   rangeAsSelection,
 } from "@sergei-dyshel/vscode";
 import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
-import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
+import {
+  reportAsyncErrors,
+  reportErrorsAndRethrow,
+} from "@sergei-dyshel/vscode/error-handling";
 import { commands, Position, Uri, window, workspace } from "vscode";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { handleErrors } from "./exception";
 import { Modules } from "./module";
 import { openRemoteFileViaSsh } from "./sshFs";
 import { focusWindow } from "./windowState";
@@ -149,7 +151,7 @@ export class RemoteServerCommands {
 }
 
 function activate(context: ExtensionContext) {
-  handleErrors(startServer)();
+  reportErrorsAndRethrow(startServer)();
 
   const watcher = new ConfigSectionWatcher("qcfg.remote.setDefault", () => {
     if (watcher.value) setDefaultServer();

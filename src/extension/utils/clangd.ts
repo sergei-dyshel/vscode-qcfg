@@ -1,4 +1,6 @@
 import { normalizeArray } from "@sergei-dyshel/typescript/array";
+import { assert } from "@sergei-dyshel/typescript/error";
+import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CancellationToken,
   Position,
@@ -7,9 +9,7 @@ import type {
 } from "vscode";
 import { TypeHierarchyItem } from "vscode";
 import * as vsclc from "vscode-languageclient";
-import { assert } from "@sergei-dyshel/typescript/error";
 import { logger } from "../logging";
-import { handleErrorsAsync } from "../modules/exception";
 import { BaseLangClientProvider } from "./langClientCommon";
 import { c2pConverter, p2cConverter } from "./langClientConv";
 
@@ -132,7 +132,7 @@ export class ClangdTypeHierarchyProvider
     return undefined;
   }
 
-  prepareTypeHierarchy = handleErrorsAsync(
+  prepareTypeHierarchy = reportErrorsAndRethrow(
     this.prepareTypeHierarchyImpl.bind(this),
   );
 
@@ -157,7 +157,7 @@ export class ClangdTypeHierarchyProvider
     return subtypes.map((x) => new ClangdTypeHierarchyItem(x));
   }
 
-  provideTypeHierarchySubtypes = handleErrorsAsync(
+  provideTypeHierarchySubtypes = reportErrorsAndRethrow(
     this.provideTypeHierarchySubtypesImpl.bind(this),
   );
 
@@ -182,7 +182,7 @@ export class ClangdTypeHierarchyProvider
     return subtypes.map((x) => new ClangdTypeHierarchyItem(x));
   }
 
-  provideTypeHierarchySupertypes = handleErrorsAsync(
+  provideTypeHierarchySupertypes = reportErrorsAndRethrow(
     this.provideTypeHierarchySupertypesImpl.bind(this),
   );
 }

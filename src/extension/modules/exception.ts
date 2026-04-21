@@ -1,13 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-import {
-  NonCriticalError,
-  wrapWithCatch,
-} from "@sergei-dyshel/typescript/error";
-import type {
-  AnyFunction,
-  AsyncFunction,
-} from "@sergei-dyshel/typescript/types";
+import { NonCriticalError } from "@sergei-dyshel/typescript/error";
 import { Commands, Message, showLogChannel } from "@sergei-dyshel/vscode";
 import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext } from "vscode";
@@ -59,38 +52,6 @@ export function stdErrorHandler(
 }
 
 /**
- * Takes sync or async function and returns it where exceptions are handled
- */
-export function handleErrors<T extends AnyFunction>(func: T) {
-  return wrapWithCatch(func, stdErrorHandler);
-}
-
-/**
- * Takes async function and returns it where sync/async exceptions are
- * standardly handled.
- *
- * `error` - error message prefix
- */
-export function handleErrorsAsync<T extends AsyncFunction>(
-  func: T,
-  prefix?: string,
-) {
-  return wrapWithCatch(func, createStdErrorHandler(prefix));
-}
-
-/**
- * Call async function and handle sync/async errors
- */
-export function handleStd(func: () => unknown): void {
-  try {
-    const result = func();
-    if (result instanceof Promise) reportAsyncErrors(result);
-  } catch (err: unknown) {
-    stdErrorHandler(err);
-  }
-}
-
-/**
  * Execute command and handle errors with standardly
  */
 export function executeCommandHandled(command: string, ...rest: any[]) {
@@ -104,10 +65,6 @@ function simplifyErrorStack(stack: string) {
   const idx = stack.search(/\n\s+at.*extensionHostProcess.js/);
   if (idx !== -1) stack = stack.slice(0, Math.max(0, idx));
   return stack.replaceAll(extensionContext().extensionPath + "/", "");
-}
-
-function createStdErrorHandler(prefix?: string) {
-  return (error: any) => stdErrorHandler(error, prefix);
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "errors" })

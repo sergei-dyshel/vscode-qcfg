@@ -1,15 +1,15 @@
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import {
   positionAsRange,
   positionToString,
   rangeStrictlyContains,
 } from "@sergei-dyshel/vscode";
+import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { languages, SelectionRange } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { logger } from "../logging";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
-import { handleErrors } from "./exception";
+import { logger } from "../logging";
 import { Modules } from "./module";
 import { nodeRange, SyntaxTrees } from "./syntaxTree";
 import { trimInner } from "./textUtils";
@@ -59,7 +59,7 @@ function provideSelectionRanges(document: TextDocument, positions: Position[]) {
 function activate(extContext: ExtensionContext) {
   extContext.subscriptions.push(
     languages.registerSelectionRangeProvider(TreeSitter.supportedLanguages(), {
-      provideSelectionRanges: handleErrors(provideSelectionRanges),
+      provideSelectionRanges: reportErrorsAndRethrow(provideSelectionRanges),
     }),
   );
 }

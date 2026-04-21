@@ -8,7 +8,10 @@ import {
   splitWithRemainder,
 } from "@sergei-dyshel/typescript/string";
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
-import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
+import {
+  reportAsyncErrors,
+  reportErrorsAndRethrow,
+} from "@sergei-dyshel/vscode/error-handling";
 import {
   spawn,
   type ChildProcess,
@@ -43,7 +46,6 @@ import { baseCommandsMetadata } from "../common";
 import { getConfiguration } from "../utils/configuration";
 import { PromiseQueue } from "./async";
 import { ConfigSectionWatcher } from "./configWatcher";
-import { handleErrors } from "./exception";
 import { openTagLocation } from "./fileUtils";
 import { wrapWithHistoryUpdate } from "./history";
 import { isAnyLangClientRunning } from "./langClient";
@@ -132,10 +134,10 @@ namespace WorkspaceGtags {
     assertNotNull(dir);
     gtagsDir = dir;
     quickPick = window.createQuickPick();
-    quickPick.onDidHide(handleErrors(onHide));
-    quickPick.onDidAccept(handleErrors(abortSearch));
-    quickPick.onDidChangeValue(handleErrors(onNewQuery));
-    quickPick.onDidAccept(handleErrors(onDidAccept));
+    quickPick.onDidHide(reportErrorsAndRethrow(onHide));
+    quickPick.onDidAccept(reportErrorsAndRethrow(abortSearch));
+    quickPick.onDidChangeValue(reportErrorsAndRethrow(onNewQuery));
+    quickPick.onDidAccept(reportErrorsAndRethrow(onDidAccept));
     quickPick.show();
     onNewQuery("");
   }
@@ -370,7 +372,7 @@ export async function getGtagsDefinitionsInWorkspace() {
 const gtagsHoverEnabled = new ConfigSectionWatcher("qcfg.gtags.hover");
 
 class GtagsHoverProvider implements HoverProvider {
-  provideHover = handleErrors(this.provideHoverImpl.bind(this));
+  provideHover = reportErrorsAndRethrow(this.provideHoverImpl.bind(this));
 
   // eslint-disable-next-line class-methods-use-this
   private async provideHoverImpl(

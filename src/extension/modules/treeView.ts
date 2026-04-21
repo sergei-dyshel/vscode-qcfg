@@ -1,7 +1,10 @@
 import { removeFirst } from "@sergei-dyshel/typescript/array";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { Commands } from "@sergei-dyshel/vscode";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
+import {
+  listen,
+  reportErrorsAndRethrow,
+} from "@sergei-dyshel/vscode/error-handling";
 import { BuiltinIcon } from "@sergei-dyshel/vscode/icon";
 import { When } from "@sergei-dyshel/vscode/when";
 import type {
@@ -23,7 +26,6 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { handleErrorsAsync } from "./exception";
 import { Modules } from "./module";
 
 const VIEW_ID = "qcfgTreeView";
@@ -316,8 +318,10 @@ const onChangeEmitter = new EventEmitter<TreeNode | undefined>();
 
 const treeDataProvider: TreeDataProvider<TreeNode> = {
   onDidChangeTreeData: onChangeEmitter.event,
-  getTreeItem: handleErrorsAsync(async (node: TreeNode) => node.getTreeItem()),
-  getChildren: handleErrorsAsync(async (node?: TreeNode) => {
+  getTreeItem: reportErrorsAndRethrow(async (node: TreeNode) =>
+    node.getTreeItem(),
+  ),
+  getChildren: reportErrorsAndRethrow(async (node?: TreeNode) => {
     if (node) return node.getChildren();
     if (currentProvider) {
       logger.debug("Refreshing the tree");
@@ -325,7 +329,7 @@ const treeDataProvider: TreeDataProvider<TreeNode> = {
     }
     return undefined;
   }),
-  getParent: handleErrorsAsync(async (node: TreeNode) => node.getParent()),
+  getParent: reportErrorsAndRethrow(async (node: TreeNode) => node.getParent()),
 };
 
 let treeView: TreeView<TreeNode>;
