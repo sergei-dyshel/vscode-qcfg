@@ -1,9 +1,9 @@
 import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
+import type { Config } from "@sergei-dyshel/vscode/config";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { extensions, workspace } from "vscode";
-import type { ConfigSection } from "./configuration";
 
 const logger = new ModuleLogger({ name: "ConditionalResource" });
 
@@ -22,7 +22,7 @@ export class ConditionalResource implements DisposableLike {
     private readonly createFunc: () => DisposableLike,
     private readonly options: {
       extensionId?: string;
-      configSection?: ConfigSection;
+      configProperty?: Config.PropertyObject;
     },
   ) {
     this.logger = new InstanceLogger(name, { parent: logger });
@@ -30,11 +30,11 @@ export class ConditionalResource implements DisposableLike {
       this.extListener = listen(extensions.onDidChange, () => {
         this.checkResource();
       });
-    if (options.configSection)
+    if (options.configProperty)
       this.configListener = listen(
         workspace.onDidChangeConfiguration,
         (change) => {
-          if (change.affectsConfiguration(this.options.configSection!))
+          if (change.affectsConfiguration(this.options.configProperty!.key))
             this.checkResource();
         },
       );
@@ -58,10 +58,7 @@ export class ConditionalResource implements DisposableLike {
       this.disposeResource();
       return;
     }
-    if (
-      this.options.configSection &&
-      !workspace.getConfiguration().get<boolean>(this.options.configSection)
-    ) {
+    if (this.options.configProperty && !this.options.configProperty.get()) {
       this.disposeResource();
       return;
     }

@@ -8,8 +8,8 @@ import {
 } from "@sergei-dyshel/vscode";
 import { extname, relative } from "node:path";
 import { RelativePattern, Uri, window, workspace } from "vscode";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
-import { getConfiguration } from "../utils/configuration";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "alternate" })
@@ -25,7 +25,7 @@ export class AlternateCommands {
     const filePath = document.fileName;
     const relPath = workspace.asRelativePath(document.fileName);
     const ext = extname(filePath);
-    const mapping = getConfiguration().getNotNull("qcfg.alternate.mapping");
+    const mapping = configuration.alternate.mapping.get();
     const altExts = mapping[ext];
     assertNotNull(altExts, `No alternate mapping configured for ${ext}`);
     const altFiles = altExts.map((altExt) => stripExt(filePath) + altExt);

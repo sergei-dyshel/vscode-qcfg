@@ -2634,648 +2634,790 @@
         }
       }
     ],
-    "configuration": {
-      "title": "Qcfg configuration",
-      "properties": {
-        "qcfg.alternate.mapping": {
-          "type": "object",
-          "additionalProperties": {
+    "configuration": [
+      {
+        "title": "vscode-qcfg",
+        "order": 0,
+        "properties": {
+          "qcfg.autoMarkdownPreview": {
+            "type": "boolean",
+            "order": 0,
+            "description": "Open preview automatically when opening markdown documents."
+          },
+          "qcfg.configRules": {
             "type": "array",
             "items": {
-              "type": "string"
-            }
+              "type": "object",
+              "properties": {
+                "glob": {
+                  "type": "string",
+                  "description": "Glob pattern to match against file name."
+                },
+                "language": {
+                  "type": "string",
+                  "description": "Language ID of file"
+                },
+                "quickFixCodeActions": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "additionalProperties": false
+            },
+            "default": [],
+            "order": 1,
+            "description": "Array of configuration rules per file type, name etc."
           },
-          "default": {},
-          "description": "Mapping for alternate (header/source) switch."
-        },
-        "qcfg.autoMarkdownPreview": {
-          "type": "boolean",
-          "description": "Open preview automatically when opening markdown documents."
-        },
-        "qcfg.autoResize.enabled": {
-          "type": "boolean",
-          "default": false,
-          "description": "Whether auto-resize enabled"
-        },
-        "qcfg.autoResize.steps": {
-          "type": "number",
-          "default": 1,
-          "description": "Number of steps by which to auto-resize active editor"
-        },
-        "qcfg.autoSync.command": {
-          "type": "string",
-          "description": "AutoSync command."
-        },
-        "qcfg.autoSync.enabled": {
-          "type": "boolean",
-          "default": false,
-          "description": "AutoSync enabled on start"
-        },
-        "qcfg.ccls.callHierarchy": {
-          "type": "boolean",
-          "default": true,
-          "description": "Add ccls provider for call hierarchy"
-        },
-        "qcfg.ccls.clearCacheCommand": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Command to clear ccls cache"
-        },
-        "qcfg.ccls.typeHierarchy": {
-          "type": "boolean",
-          "default": true,
-          "description": "Add ccls provider for type hierarchy"
-        },
-        "qcfg.clangd.clearCacheCommand": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Command to clear clangd cache"
-        },
-        "qcfg.clangd.restartCommand": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Custom command for restarting clangd (e.g. kill server)"
-        },
-        "qcfg.clangd.typeHierarchy": {
-          "type": "boolean",
-          "default": true,
-          "description": "Add clangd provider for type hierarchy"
-        },
-        "qcfg.configDir.global": {
-          "type": "string",
-          "default": "~",
-          "description": "Global configuration directory for vscode-qcfg specific features (defaults to HOME directory)"
-        },
-        "qcfg.configDir.workspace": {
-          "type": "string",
-          "default": ".",
-          "description": "Workspace configuration direcotry for vsdode-qcfg specific features,relative to workspace file's directory or the only folder by default"
-        },
-        "qcfg.configRules": {
-          "type": "array",
-          "items": {
+          "qcfg.tasks": {
             "type": "object",
-            "properties": {
-              "glob": {
-                "type": "string",
-                "description": "Glob pattern to match against file name."
-              },
-              "language": {
-                "type": "string",
-                "description": "Language ID of file"
-              },
-              "quickFixCodeActions": {
-                "type": "array",
-                "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
                   "anyOf": [
                     {
-                      "type": "string"
-                    },
-                    {
-                      "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
-                      "items": [
-                        {
+                      "type": "object",
+                      "properties": {
+                        "title": {
                           "type": "string"
                         },
-                        {
-                          "type": "number"
+                        "type": {
+                          "type": "string",
+                          "const": "terminal"
+                        },
+                        "when": {
+                          "type": "object",
+                          "properties": {
+                            "fileExists": {
+                              "type": "string",
+                              "description": "File exists of given glob pattern"
+                            },
+                            "fileMatches": {
+                              "type": "string",
+                              "description": "Current file matches glob pattern"
+                            },
+                            "fileExistsInParent": {
+                              "type": "string",
+                              "description": "File exists in current or parent directories and matches given glob pattern"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "flags": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "build",
+                                "description": "Build task.\n\nBuild tasks are also always folder tasks."
+                              },
+                              {
+                                "type": "string",
+                                "const": "folder",
+                                "description": "Task applies to any workspace folder (i.e. not current dir/file)"
+                              },
+                              {
+                                "type": "string",
+                                "const": "hidden",
+                                "description": "Task is hidden when from pick list, i.e. can be run only directly"
+                              },
+                              {
+                                "type": "string",
+                                "const": "clear"
+                              },
+                              {
+                                "type": "string",
+                                "const": "dedicatedPanel"
+                              },
+                              {
+                                "type": "string",
+                                "const": "reindex"
+                              },
+                              {
+                                "type": "string",
+                                "const": "autoRestart"
+                              },
+                              {
+                                "type": "string",
+                                "const": "background"
+                              },
+                              {
+                                "type": "string",
+                                "const": "newWindow"
+                              },
+                              {
+                                "type": "string",
+                                "const": "notifyOnFailure",
+                                "description": "Notify on failure"
+                              }
+                            ]
+                          }
+                        },
+                        "folders": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "default": [],
+                          "description": "Workspace folders in which this task is valid"
+                        },
+                        "command": {
+                          "type": "string"
+                        },
+                        "cwd": {
+                          "type": "string"
+                        },
+                        "exitCodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "default": [],
+                          "description": "Expected process exit codes"
+                        },
+                        "reveal": {
+                          "type": "string",
+                          "enum": [
+                            "focus",
+                            "yes",
+                            "no"
+                          ],
+                          "default": "yes",
+                          "description": "Reveal terminal when running"
+                        },
+                        "onSuccess": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "auto",
+                            "hide",
+                            "dispose",
+                            "show",
+                            "notify"
+                          ],
+                          "default": "auto"
+                        },
+                        "onFailure": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "auto",
+                            "hide",
+                            "dispose",
+                            "show",
+                            "notify"
+                          ],
+                          "default": "auto"
+                        },
+                        "problemMatchers": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "gcc-relative",
+                                "gcc-absolute"
+                              ]
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "gcc-relative",
+                                      "gcc-absolute"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          ],
+                          "default": []
                         }
-                      ]
+                      },
+                      "required": [
+                        "type",
+                        "command"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "process"
+                        },
+                        "when": {
+                          "type": "object",
+                          "properties": {
+                            "fileExists": {
+                              "type": "string",
+                              "description": "File exists of given glob pattern"
+                            },
+                            "fileMatches": {
+                              "type": "string",
+                              "description": "Current file matches glob pattern"
+                            },
+                            "fileExistsInParent": {
+                              "type": "string",
+                              "description": "File exists in current or parent directories and matches given glob pattern"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "flags": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "build",
+                                "description": "Build task.\n\nBuild tasks are also always folder tasks."
+                              },
+                              {
+                                "type": "string",
+                                "const": "folder",
+                                "description": "Task applies to any workspace folder (i.e. not current dir/file)"
+                              },
+                              {
+                                "type": "string",
+                                "const": "hidden",
+                                "description": "Task is hidden when from pick list, i.e. can be run only directly"
+                              }
+                            ]
+                          }
+                        },
+                        "folders": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "default": [],
+                          "description": "Workspace folders in which this task is valid"
+                        },
+                        "command": {
+                          "type": "string"
+                        },
+                        "cwd": {
+                          "type": "string"
+                        },
+                        "exitCodes": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "default": [],
+                          "description": "Expected process exit codes"
+                        },
+                        "parseOutput": {
+                          "type": "object",
+                          "properties": {
+                            "format": {
+                              "type": "string",
+                              "enum": [
+                                "vimgrep",
+                                "gtags"
+                              ]
+                            },
+                            "tag": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "format"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Extract locations from output using predefined format or custom regular expression"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "command"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string",
+                          "const": "search"
+                        },
+                        "when": {
+                          "type": "object",
+                          "properties": {
+                            "fileExists": {
+                              "type": "string",
+                              "description": "File exists of given glob pattern"
+                            },
+                            "fileMatches": {
+                              "type": "string",
+                              "description": "Current file matches glob pattern"
+                            },
+                            "fileExistsInParent": {
+                              "type": "string",
+                              "description": "File exists in current or parent directories and matches given glob pattern"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "flags": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "hidden",
+                                "description": "Task is hidden when from pick list, i.e. can be run only directly"
+                              },
+                              {
+                                "type": "string",
+                                "const": "regex"
+                              },
+                              {
+                                "type": "string",
+                                "const": "word"
+                              },
+                              {
+                                "type": "string",
+                                "const": "case"
+                              }
+                            ]
+                          }
+                        },
+                        "folders": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "default": [],
+                          "description": "Workspace folders in which this task is valid"
+                        },
+                        "query": {
+                          "type": "string"
+                        },
+                        "searchTitle": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "query"
+                      ],
+                      "additionalProperties": false
                     }
                   ]
                 }
-              }
+              ]
             },
-            "additionalProperties": false
+            "default": {},
+            "order": 2,
+            "description": "Dictionary of tasks",
+            "scope": "resource"
+          }
+        }
+      },
+      {
+        "id": "autoResize",
+        "title": "Auto Resize",
+        "order": 1,
+        "properties": {
+          "qcfg.autoResize.steps": {
+            "type": "number",
+            "default": 1,
+            "order": 0,
+            "description": "Number of steps by which to auto-resize active editor"
           },
-          "default": [],
-          "description": "Array of configuration rules per file type, name etc."
-        },
-        "qcfg.fileDiagnostics.excludeCodes": {
-          "type": "array",
-          "items": {
-            "type": [
-              "number",
-              "string"
-            ]
-          },
-          "description": "Exclude diagnostics whose code matches any of these"
-        },
-        "qcfg.fileDiagnostics.excludeMessage": {
-          "type": "string",
-          "description": "Exclude diagnostics whose message matches this pattern"
-        },
-        "qcfg.fileDiagnostics.excludeSource": {
-          "type": "string",
-          "description": "Exclude diagnostics whose source matches this pattern"
-        },
-        "qcfg.fileDiagnostics.show": {
-          "type": "boolean",
-          "default": true,
-          "description": "Whether do show per-file diagnostic counts in statusbar"
-        },
-        "qcfg.git.web": {
-          "type": "array",
-          "items": {
+          "qcfg.autoResize.enabled": {
+            "type": "boolean",
+            "default": false,
+            "order": 1,
+            "description": "Whether auto-resize enabled"
+          }
+        }
+      },
+      {
+        "id": "alternate",
+        "title": "Alternate",
+        "order": 2,
+        "properties": {
+          "qcfg.alternate.mapping": {
             "type": "object",
-            "properties": {
-              "remotes": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "List of remote patterns"
-              },
-              "links": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "title": {
-                      "type": "string",
-                      "description": "Description of Web link"
-                    },
-                    "url": {
-                      "type": "string",
-                      "description": "Web url"
-                    }
-                  },
-                  "required": [
-                    "title",
-                    "url"
-                  ],
-                  "additionalProperties": false
-                },
-                "description": "Description of Web link"
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
               }
             },
-            "required": [
-              "remotes",
-              "links"
-            ],
-            "additionalProperties": false
+            "default": {},
+            "order": 0,
+            "description": "Mapping for alternate (header/source) switch."
+          }
+        }
+      },
+      {
+        "id": "autoSync",
+        "title": "Auto Sync",
+        "order": 3,
+        "properties": {
+          "qcfg.autoSync.enabled": {
+            "type": "boolean",
+            "default": false,
+            "order": 0,
+            "description": "AutoSync enabled on start"
           },
-          "default": [],
-          "description": "List of rules to open current line in Git Web UI."
-        },
-        "qcfg.gtags.hover": {
-          "type": "boolean",
-          "default": false,
-          "description": "Use gtags hover symbol provider"
-        },
-        "qcfg.gtags.workspaceSymbols": {
-          "type": "boolean",
-          "default": false,
-          "description": "Use gtags as workspace symbols provider"
-        },
-        "qcfg.just.cache": {
-          "type": "boolean",
-          "default": false,
-          "description": "Cache scanned tasks until any Just file changes"
-        },
-        "qcfg.just.command": {
-          "anyOf": [
-            {
+          "qcfg.autoSync.command": {
+            "type": "string",
+            "order": 1,
+            "description": "AutoSync command."
+          }
+        }
+      },
+      {
+        "id": "newNote",
+        "title": "New Note",
+        "order": 4,
+        "properties": {
+          "qcfg.newNote.folder": {
+            "type": "string",
+            "order": 0,
+            "description": "Workspace folder name for creating new notes."
+          },
+          "qcfg.newNote.path": {
+            "type": "string",
+            "order": 1,
+            "description": "Path of notes directory relative to workspace folder root"
+          }
+        }
+      },
+      {
+        "id": "git",
+        "title": "Git",
+        "order": 5,
+        "properties": {
+          "qcfg.git.web": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "remotes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "List of remote patterns"
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "description": "Description of Web link"
+                      },
+                      "url": {
+                        "type": "string",
+                        "description": "Web url"
+                      }
+                    },
+                    "required": [
+                      "title",
+                      "url"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "Description of Web link"
+                }
+              },
+              "required": [
+                "remotes",
+                "links"
+              ],
+              "additionalProperties": false
+            },
+            "default": [],
+            "order": 0,
+            "description": "List of rules to open current line in Git Web UI."
+          }
+        }
+      },
+      {
+        "id": "remote",
+        "title": "Remote",
+        "order": 6,
+        "properties": {
+          "qcfg.remote.setDefault": {
+            "type": "boolean",
+            "default": false,
+            "order": 0,
+            "description": "Per-workspace/folder setting to set it as default remote server"
+          }
+        }
+      },
+      {
+        "id": "gtags",
+        "title": "Gtags",
+        "order": 7,
+        "properties": {
+          "qcfg.gtags.workspaceSymbols": {
+            "type": "boolean",
+            "default": false,
+            "order": 0,
+            "description": "Use gtags as workspace symbols provider"
+          },
+          "qcfg.gtags.hover": {
+            "type": "boolean",
+            "default": false,
+            "order": 1,
+            "description": "Use gtags hover symbol provider"
+          }
+        }
+      },
+      {
+        "id": "configDir",
+        "title": "Config Directory",
+        "order": 8,
+        "properties": {
+          "qcfg.configDir.global": {
+            "type": "string",
+            "default": "~",
+            "order": 0,
+            "description": "Global configuration directory for vscode-qcfg specific features (defaults to HOME directory)"
+          },
+          "qcfg.configDir.workspace": {
+            "type": "string",
+            "default": ".",
+            "order": 1,
+            "description": "Workspace configuration direcotry for vsdode-qcfg specific features,relative to workspace file's directory or the only folder by default"
+          }
+        }
+      },
+      {
+        "id": "fileDiagnostics",
+        "title": "File Diagnostics",
+        "order": 9,
+        "properties": {
+          "qcfg.fileDiagnostics.show": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Whether do show per-file diagnostic counts in statusbar"
+          },
+          "qcfg.fileDiagnostics.excludeMessage": {
+            "type": "string",
+            "order": 1,
+            "description": "Exclude diagnostics whose message matches this pattern"
+          },
+          "qcfg.fileDiagnostics.excludeSource": {
+            "type": "string",
+            "order": 2,
+            "description": "Exclude diagnostics whose source matches this pattern"
+          },
+          "qcfg.fileDiagnostics.excludeCodes": {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "string"
+              ]
+            },
+            "order": 3,
+            "description": "Exclude diagnostics whose code matches any of these"
+          }
+        }
+      },
+      {
+        "id": "langClient",
+        "title": "Language Client",
+        "order": 10,
+        "properties": {
+          "qcfg.langClient.remote": {
+            "type": "boolean",
+            "default": false,
+            "order": 0,
+            "description": "C/C++ language clients are remote (over SSH)"
+          }
+        }
+      },
+      {
+        "id": "clangd",
+        "title": "Clangd",
+        "order": 11,
+        "properties": {
+          "qcfg.clangd.restartCommand": {
+            "type": "array",
+            "items": {
               "type": "string"
             },
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          ],
-          "default": "just",
-          "description": "Command to run just.\n\nCan be either excutable or array of executable and arguments."
-        },
-        "qcfg.just.enable": {
-          "type": "boolean",
-          "default": true,
-          "description": "Enable Just task provider"
-        },
-        "qcfg.just.runWithNpx": {
-          "type": "boolean",
-          "default": false,
-          "description": "Run Just commands inside npx environment"
-        },
-        "qcfg.langClient.remote": {
-          "type": "boolean",
-          "default": false,
-          "description": "C/C++ language clients are remote (over SSH)"
-        },
-        "qcfg.mise.cache": {
-          "type": "boolean",
-          "default": false,
-          "description": "Cache scanned tasks until any Just file changes"
-        },
-        "qcfg.mise.command": {
-          "anyOf": [
-            {
+            "order": 0,
+            "description": "Custom command for restarting clangd (e.g. kill server)"
+          },
+          "qcfg.clangd.typeHierarchy": {
+            "type": "boolean",
+            "default": true,
+            "order": 1,
+            "description": "Add clangd provider for type hierarchy"
+          },
+          "qcfg.clangd.clearCacheCommand": {
+            "type": "array",
+            "items": {
               "type": "string"
             },
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
-            }
-          ],
-          "default": "mise",
-          "description": "Command to run mise.\n\nCan be either excutable or array of executable and arguments."
-        },
-        "qcfg.newNote.folder": {
-          "type": "string",
-          "description": "Workspace folder name for creating new notes."
-        },
-        "qcfg.newNote.path": {
-          "type": "string",
-          "description": "Path of notes directory relative to workspace folder root"
-        },
-        "qcfg.remote.setDefault": {
-          "type": "boolean",
-          "default": false,
-          "description": "Per-workspace/folder setting to set it as default remote server"
-        },
-        "qcfg.tasks": {
-          "type": "object",
-          "additionalProperties": {
+            "order": 2,
+            "description": "Command to clear clangd cache"
+          }
+        }
+      },
+      {
+        "id": "ccls",
+        "title": "CCLS",
+        "order": 12,
+        "properties": {
+          "qcfg.ccls.clearCacheCommand": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "order": 0,
+            "description": "Command to clear ccls cache"
+          },
+          "qcfg.ccls.typeHierarchy": {
+            "type": "boolean",
+            "default": true,
+            "order": 1,
+            "description": "Add ccls provider for type hierarchy"
+          },
+          "qcfg.ccls.callHierarchy": {
+            "type": "boolean",
+            "default": true,
+            "order": 2,
+            "description": "Add ccls provider for call hierarchy"
+          }
+        }
+      },
+      {
+        "id": "todo",
+        "title": "TODO",
+        "order": 13,
+        "properties": {
+          "qcfg.todo.keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "order": 0,
+            "description": "List of TODO keywords"
+          }
+        }
+      },
+      {
+        "id": "just",
+        "title": "Just",
+        "order": 14,
+        "properties": {
+          "qcfg.just.enable": {
+            "type": "boolean",
+            "default": true,
+            "order": 0,
+            "description": "Enable Just task provider"
+          },
+          "qcfg.just.command": {
             "anyOf": [
               {
                 "type": "string"
               },
               {
-                "anyOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "title": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string",
-                        "const": "terminal"
-                      },
-                      "when": {
-                        "type": "object",
-                        "properties": {
-                          "fileExists": {
-                            "type": "string",
-                            "description": "File exists of given glob pattern"
-                          },
-                          "fileMatches": {
-                            "type": "string",
-                            "description": "Current file matches glob pattern"
-                          },
-                          "fileExistsInParent": {
-                            "type": "string",
-                            "description": "File exists in current or parent directories and matches given glob pattern"
-                          }
-                        },
-                        "additionalProperties": false
-                      },
-                      "flags": {
-                        "type": "array",
-                        "items": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "const": "build",
-                              "description": "Build task.\n\nBuild tasks are also always folder tasks."
-                            },
-                            {
-                              "type": "string",
-                              "const": "folder",
-                              "description": "Task applies to any workspace folder (i.e. not current dir/file)"
-                            },
-                            {
-                              "type": "string",
-                              "const": "hidden",
-                              "description": "Task is hidden when from pick list, i.e. can be run only directly"
-                            },
-                            {
-                              "type": "string",
-                              "const": "clear"
-                            },
-                            {
-                              "type": "string",
-                              "const": "dedicatedPanel"
-                            },
-                            {
-                              "type": "string",
-                              "const": "reindex"
-                            },
-                            {
-                              "type": "string",
-                              "const": "autoRestart"
-                            },
-                            {
-                              "type": "string",
-                              "const": "background"
-                            },
-                            {
-                              "type": "string",
-                              "const": "newWindow"
-                            },
-                            {
-                              "type": "string",
-                              "const": "notifyOnFailure",
-                              "description": "Notify on failure"
-                            }
-                          ]
-                        }
-                      },
-                      "folders": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        },
-                        "default": [],
-                        "description": "Workspace folders in which this task is valid"
-                      },
-                      "command": {
-                        "type": "string"
-                      },
-                      "cwd": {
-                        "type": "string"
-                      },
-                      "exitCodes": {
-                        "type": "array",
-                        "items": {
-                          "type": "number"
-                        },
-                        "default": [],
-                        "description": "Expected process exit codes"
-                      },
-                      "reveal": {
-                        "type": "string",
-                        "enum": [
-                          "focus",
-                          "yes",
-                          "no"
-                        ],
-                        "default": "yes",
-                        "description": "Reveal terminal when running"
-                      },
-                      "onSuccess": {
-                        "type": "string",
-                        "enum": [
-                          "none",
-                          "auto",
-                          "hide",
-                          "dispose",
-                          "show",
-                          "notify"
-                        ],
-                        "default": "auto"
-                      },
-                      "onFailure": {
-                        "type": "string",
-                        "enum": [
-                          "none",
-                          "auto",
-                          "hide",
-                          "dispose",
-                          "show",
-                          "notify"
-                        ],
-                        "default": "auto"
-                      },
-                      "problemMatchers": {
-                        "anyOf": [
-                          {
-                            "type": "string"
-                          },
-                          {
-                            "type": "string",
-                            "enum": [
-                              "gcc-relative",
-                              "gcc-absolute"
-                            ]
-                          },
-                          {
-                            "type": "array",
-                            "items": {
-                              "anyOf": [
-                                {
-                                  "type": "string"
-                                },
-                                {
-                                  "type": "string",
-                                  "enum": [
-                                    "gcc-relative",
-                                    "gcc-absolute"
-                                  ]
-                                }
-                              ]
-                            }
-                          }
-                        ],
-                        "default": []
-                      }
-                    },
-                    "required": [
-                      "type",
-                      "command"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "title": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string",
-                        "const": "process"
-                      },
-                      "when": {
-                        "type": "object",
-                        "properties": {
-                          "fileExists": {
-                            "type": "string",
-                            "description": "File exists of given glob pattern"
-                          },
-                          "fileMatches": {
-                            "type": "string",
-                            "description": "Current file matches glob pattern"
-                          },
-                          "fileExistsInParent": {
-                            "type": "string",
-                            "description": "File exists in current or parent directories and matches given glob pattern"
-                          }
-                        },
-                        "additionalProperties": false
-                      },
-                      "flags": {
-                        "type": "array",
-                        "items": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "const": "build",
-                              "description": "Build task.\n\nBuild tasks are also always folder tasks."
-                            },
-                            {
-                              "type": "string",
-                              "const": "folder",
-                              "description": "Task applies to any workspace folder (i.e. not current dir/file)"
-                            },
-                            {
-                              "type": "string",
-                              "const": "hidden",
-                              "description": "Task is hidden when from pick list, i.e. can be run only directly"
-                            }
-                          ]
-                        }
-                      },
-                      "folders": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        },
-                        "default": [],
-                        "description": "Workspace folders in which this task is valid"
-                      },
-                      "command": {
-                        "type": "string"
-                      },
-                      "cwd": {
-                        "type": "string"
-                      },
-                      "exitCodes": {
-                        "type": "array",
-                        "items": {
-                          "type": "number"
-                        },
-                        "default": [],
-                        "description": "Expected process exit codes"
-                      },
-                      "parseOutput": {
-                        "type": "object",
-                        "properties": {
-                          "format": {
-                            "type": "string",
-                            "enum": [
-                              "vimgrep",
-                              "gtags"
-                            ]
-                          },
-                          "tag": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "format"
-                        ],
-                        "additionalProperties": false,
-                        "description": "Extract locations from output using predefined format or custom regular expression"
-                      }
-                    },
-                    "required": [
-                      "type",
-                      "command"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "title": {
-                        "type": "string"
-                      },
-                      "type": {
-                        "type": "string",
-                        "const": "search"
-                      },
-                      "when": {
-                        "type": "object",
-                        "properties": {
-                          "fileExists": {
-                            "type": "string",
-                            "description": "File exists of given glob pattern"
-                          },
-                          "fileMatches": {
-                            "type": "string",
-                            "description": "Current file matches glob pattern"
-                          },
-                          "fileExistsInParent": {
-                            "type": "string",
-                            "description": "File exists in current or parent directories and matches given glob pattern"
-                          }
-                        },
-                        "additionalProperties": false
-                      },
-                      "flags": {
-                        "type": "array",
-                        "items": {
-                          "anyOf": [
-                            {
-                              "type": "string",
-                              "const": "hidden",
-                              "description": "Task is hidden when from pick list, i.e. can be run only directly"
-                            },
-                            {
-                              "type": "string",
-                              "const": "regex"
-                            },
-                            {
-                              "type": "string",
-                              "const": "word"
-                            },
-                            {
-                              "type": "string",
-                              "const": "case"
-                            }
-                          ]
-                        }
-                      },
-                      "folders": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        },
-                        "default": [],
-                        "description": "Workspace folders in which this task is valid"
-                      },
-                      "query": {
-                        "type": "string"
-                      },
-                      "searchTitle": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "type",
-                      "query"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
-            ]
+            ],
+            "default": "just",
+            "order": 1,
+            "description": "Command to run just.\n\nCan be either excutable or array of executable and arguments."
           },
-          "default": {},
-          "description": "Dictionary of tasks",
-          "scope": "resource"
-        },
-        "qcfg.todo.keywords": {
-          "type": "array",
-          "items": {
-            "type": "string"
+          "qcfg.just.runWithNpx": {
+            "type": "boolean",
+            "default": false,
+            "order": 2,
+            "description": "Run Just commands inside npx environment"
           },
-          "default": [],
-          "description": "List of TODO keywords"
+          "qcfg.just.cache": {
+            "type": "boolean",
+            "default": false,
+            "order": 3,
+            "description": "Cache scanned tasks until any Just file changes"
+          }
+        }
+      },
+      {
+        "id": "mise",
+        "title": "Mise",
+        "order": 15,
+        "properties": {
+          "qcfg.mise.command": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "default": "mise",
+            "order": 0,
+            "description": "Command to run mise.\n\nCan be either excutable or array of executable and arguments."
+          },
+          "qcfg.mise.cache": {
+            "type": "boolean",
+            "default": false,
+            "order": 1,
+            "description": "Cache scanned tasks until any Just file changes"
+          }
         }
       }
-    }
+    ]
   }
 }

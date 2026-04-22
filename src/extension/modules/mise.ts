@@ -33,10 +33,12 @@ import {
   workspace,
   WorkspaceFolder,
 } from "vscode";
+import { configuration } from "../../library/config";
 import { perfTimerifyMethod } from "../../library/performance";
-import { getConfiguration } from "../utils/configuration";
 import { Modules } from "./module";
 import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
+
+const config = configuration.mise;
 
 const logger = new ModuleLogger({ name: "mise" });
 
@@ -56,7 +58,7 @@ class MiseTaskProvider implements TaskProvider {
   private jsonCache: AsyncCache<string, MiseTasks>;
 
   constructor() {
-    const cacheEnabled = getConfiguration().get("qcfg.mise.cache");
+    const cacheEnabled = config.cache.get();
     this.jsonCache = new AsyncCache(
       async (cwd) => this.parseMiseTasksJson(cwd),
       {
@@ -162,8 +164,7 @@ class MiseTaskProvider implements TaskProvider {
 }
 
 function getMiseCmd(): string[] {
-  const configuration = getConfiguration();
-  const cmd = configuration.get("qcfg.mise.command");
+  const cmd = config.command.get();
   const fullCmd = typeof cmd === "string" ? [cmd] : cmd;
   return [...fullCmd];
 }

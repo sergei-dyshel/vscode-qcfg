@@ -4,3 +4,4 @@ node_modules
 *.vsix
 dist
 tree-sitter/tree-sitter.wasm*
+package.json.bak

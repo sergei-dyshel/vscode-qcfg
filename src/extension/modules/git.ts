@@ -15,10 +15,9 @@ import type { SimpleGit } from "simple-git";
 import { default as simpleGit } from "simple-git";
 import type { TextEditor } from "vscode";
 import { env, Uri, window } from "vscode";
-import type { Config } from "../../library/config";
+import { Configuration, configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { getConfiguration } from "../utils/configuration";
 
 const SHORT_SHA_LEN = 7;
 
@@ -43,7 +42,7 @@ interface Info {
   origin?: RemoteInfo;
 }
 
-interface Link extends Config.Git.Link {
+interface Link extends Configuration.Git.Link {
   tag: string;
 }
 
@@ -119,7 +118,7 @@ export class GitCommands {
 
   @Commands.GlobalCommand({ title: "Git - Web links" })
   static async weblinks() {
-    const config = getConfiguration().getNotNull("qcfg.git.web");
+    const config = configuration.git.web.get();
     assert(config.length > 0, "Git web links not configured");
 
     const editor = getActiveTextEditor();

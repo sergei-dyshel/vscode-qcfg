@@ -1,10 +1,10 @@
-import type { TextDocument } from "vscode";
-import { Uri, workspace } from "vscode";
-import { Config } from "../../library/config";
 import { fileMatch } from "@sergei-dyshel/node";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
+import type { TextDocument } from "vscode";
+import { Uri, workspace } from "vscode";
+import { Configuration, configuration } from "../../library/config";
 
-import Cfg = Config.ConfigRules;
+import Cfg = Configuration.ConfigRules;
 
 export class ConfigRules {
   constructor(documentOrUri: TextDocument | Uri) {
@@ -42,8 +42,7 @@ export class ConfigRules {
 function gatherRules(documentOrUri: TextDocument | Uri) {
   const uri = documentOrUri instanceof Uri ? documentOrUri : documentOrUri.uri;
   const folder = workspace.getWorkspaceFolder(uri);
-  const config = workspace.getConfiguration(undefined, folder);
-  const allConfigs = config.inspect("qcfg.configRules");
+  const allConfigs = configuration.configRules.inspect(folder);
   const rules: Cfg.Rule[] = [];
 
   for (const scope of [
@@ -53,7 +52,7 @@ function gatherRules(documentOrUri: TextDocument | Uri) {
   ]) {
     if (!scope) continue;
 
-    rules.push(...(scope as Cfg.Rule[]));
+    rules.push(...scope);
   }
   return rules;
 }

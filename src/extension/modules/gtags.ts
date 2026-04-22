@@ -41,11 +41,9 @@ import {
   window,
   workspace,
 } from "vscode";
-import { Config } from "../../library/config";
+import { Configuration, configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
-import { getConfiguration } from "../utils/configuration";
 import { PromiseQueue } from "./async";
-import { ConfigSectionWatcher } from "./configWatcher";
 import { openTagLocation } from "./fileUtils";
 import { wrapWithHistoryUpdate } from "./history";
 import { isAnyLangClientRunning } from "./langClient";
@@ -53,6 +51,8 @@ import { Modules } from "./module";
 import * as saveAll from "./saveAll";
 import * as subprocess from "./subprocess";
 import { runTaskAndGetLocations } from "./tasks";
+
+const config = configuration.gtags;
 
 const GTAGS_CHECK = "gtags check";
 
@@ -297,7 +297,7 @@ function tag2Symbol(tag: TagInfo, gtagsDir: string): SymbolInformation {
 const gtagsGlobalSymbolsProvider: WorkspaceSymbolProvider = {
   async provideWorkspaceSymbols(query: string, token: CancellationToken) {
     const editor = getActiveTextEditor();
-    if (!getConfiguration().get("qcfg.gtags.workspaceSymbols")) {
+    if (!config.workspaceSymbols.get()) {
       return;
     }
 
@@ -354,22 +354,20 @@ async function searchDefinition(
 }
 
 export async function getGtagsDefinitionsInWorkspace() {
-  const params: Config.Tasks.ProcessTaskParams = {
+  const params: Configuration.Tasks.ProcessTaskParams = {
     command: "global -d -x -n ${cursorWord}",
-    type: Config.Tasks.TaskType.PROCESS,
+    type: Configuration.Tasks.TaskType.PROCESS,
 
     parseOutput: {
-      format: Config.Tasks.LocationFormat.GTAGS,
+      format: Configuration.Tasks.LocationFormat.GTAGS,
 
       tag: "\\b${cursorWord}\\b",
     },
-    flags: [Config.Tasks.Flag.FOLDER],
+    flags: [Configuration.Tasks.Flag.FOLDER],
     when: { fileExists: "GTAGS" },
   };
   return runTaskAndGetLocations("gtags_def", params, { folder: "all" });
 }
-
-const gtagsHoverEnabled = new ConfigSectionWatcher("qcfg.gtags.hover");
 
 class GtagsHoverProvider implements HoverProvider {
   provideHover = reportErrorsAndRethrow(this.provideHoverImpl.bind(this));
@@ -380,7 +378,7 @@ class GtagsHoverProvider implements HoverProvider {
     position: Position,
     token: CancellationToken,
   ): Promise<Hover | undefined> {
-    if (!gtagsHoverEnabled.value) return;
+    if (!config.hover.get()) return;
 
     switch (document.languageId) {
       case "cpp":
@@ -459,7 +457,6 @@ function activate(context: ExtensionContext) {
   context.subscriptions.push(
     saveAll.onEvent(queue.queued(onSaveAll, "save all")),
     languages.registerWorkspaceSymbolProvider(gtagsGlobalSymbolsProvider),
-    gtagsHoverEnabled.register(),
     languages.registerHoverProvider("*", new GtagsHoverProvider()),
   );
 }

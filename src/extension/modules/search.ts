@@ -32,9 +32,9 @@ import {
   TextSearchMatch2,
   workspace,
 } from "vscode";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { getConfiguration } from "../utils/configuration";
 import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
@@ -48,6 +48,8 @@ import {
 import { saveAndPeekSearch } from "./savedSearch";
 import { Subprocess } from "./subprocess";
 import { currentWorkspaceFolder, getCursorWordContext } from "./utils";
+
+const todoConfig = configuration.todo;
 
 export async function executeDefinitionProvider(uri: Uri, position: Position) {
   const locationOrLinks = await commands.executeCommand<
@@ -179,10 +181,7 @@ async function openLastSearchInFilesInView() {
 async function searchTodos() {
   const folder = currentWorkspaceFolder();
   assertNotNull(folder);
-  const qp = new PersistentStringQuickPick(
-    "todos",
-    getConfiguration().get("qcfg.todo.keywords", []),
-  );
+  const qp = new PersistentStringQuickPick("todos", todoConfig.keywords.get());
   qp.options.canSelectMany = true;
   const filterCategories = await qp.selectMany();
   if (!filterCategories) return;
@@ -269,8 +268,8 @@ namespace TodoCompletion {
       const prefix = getCompletionPrefix(document, position);
       if (prefix === "") return [];
       const items: CompletionItem[] = [];
-      const filtered = getConfiguration()
-        .get("qcfg.todo.keywords", [])
+      const filtered = todoConfig.keywords
+        .get()
         .filter((cat) => abbrevMatch(cat, prefix));
       for (const category of filtered)
         generateItems(document.languageId, category, items);

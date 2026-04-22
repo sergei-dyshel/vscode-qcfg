@@ -1,7 +1,7 @@
 import { NonCriticalError } from "@sergei-dyshel/typescript/error";
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import { Config } from "../../library/config";
+import { Configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { runTask } from "./tasks";
 import { getCursorWordContext } from "./utils";
@@ -13,12 +13,12 @@ async function searchWordUnderCursor(allFolders: boolean) {
   return runTask(
     "search_word",
     {
-      type: Config.Tasks.TaskType.SEARCH,
+      type: Configuration.Tasks.TaskType.SEARCH,
 
       searchTitle: 'Word "${cursorWord}"',
 
       query: "${cursorWord}",
-      flags: [Config.Tasks.Flag.CASE, Config.Tasks.Flag.WORD],
+      flags: [Configuration.Tasks.Flag.CASE, Configuration.Tasks.Flag.WORD],
     },
     { folder: allFolders ? "all" : undefined },
   );
@@ -31,12 +31,12 @@ async function searchSelectedText(allFolders: boolean) {
   return runTask(
     "search_selection",
     {
-      type: Config.Tasks.TaskType.SEARCH,
+      type: Configuration.Tasks.TaskType.SEARCH,
 
       searchTitle: 'Selected text "${selectedText}"',
 
       query: "${selectedText}",
-      flags: [Config.Tasks.Flag.CASE],
+      flags: [Configuration.Tasks.Flag.CASE],
     },
     { folder: allFolders ? "all" : undefined },
   );

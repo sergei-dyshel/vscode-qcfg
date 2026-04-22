@@ -1,4 +1,7 @@
 import { Dictionary } from "@buzz-dee/typescript-collections";
+import { isEmptyRegExp } from "@sergei-dyshel/typescript";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type {
   DiagnosticChangeEvent,
   ExtensionContext,
@@ -13,13 +16,12 @@ import {
   StatusBarAlignment,
   window,
 } from "vscode";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
-import { isEmptyRegExp } from "@sergei-dyshel/typescript";
+import { configuration } from "../../library/config";
 import { setStatusBarBackground } from "../utils/statusBar";
-import { ConfigurationWatcher } from "./configWatcher";
 import { registerDocumentUriDict } from "./documentCache";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
+
+const config = configuration.fileDiagnostics;
 
 let status!: StatusBarItem;
 const cache = new Dictionary<
@@ -27,18 +29,10 @@ const cache = new Dictionary<
   { errors: number; warnings: number } | "hidden"
 >();
 
-const configWatcher = new ConfigurationWatcher(
-  [
-    "qcfg.fileDiagnostics.show",
-    "qcfg.fileDiagnostics.excludeMessage",
-    "qcfg.fileDiagnostics.excludeSource",
-    "qcfg.fileDiagnostics.excludeCodes",
-  ] as const,
-  () => {
-    cache.clear();
-    updateStatus();
-  },
-);
+function onConfigChanged() {
+  cache.clear();
+  updateStatus();
+}
 
 function onDidChangeDiagnostics(event: DiagnosticChangeEvent) {
   for (const uri of event.uris) cache.remove(uri);
@@ -50,21 +44,17 @@ function editorChanged(_?: TextEditor) {
 }
 
 function countDiags(document: TextDocument) {
-  const config = configWatcher.getConfiguration({
+  const scope = {
     uri: document.uri,
     languageId: document.languageId,
-  });
-  const show = config.getNotNull("qcfg.fileDiagnostics.show");
+  };
+  const show = config.show.get(scope);
   if (!show) {
     return "hidden";
   }
-  const excludeMessage = new RegExp(
-    config.getNotNull("qcfg.fileDiagnostics.excludeMessage"),
-  );
-  const excludeSource = new RegExp(
-    config.get("qcfg.fileDiagnostics.excludeSource"),
-  );
-  const excludeCodes = config.get("qcfg.fileDiagnostics.excludeCodes", []);
+  const excludeMessage = new RegExp(config.excludeMessage.get(scope) ?? "");
+  const excludeSource = new RegExp(config.excludeSource.get(scope) ?? "");
+  const excludeCodes = config.excludeCodes.get(scope) ?? [];
 
   const diags = languages.getDiagnostics(document.uri);
   const diagsBySev = new DefaultMap<DiagnosticSeverity, number>(0);
@@ -124,7 +114,10 @@ function activate(context: ExtensionContext) {
     status,
     listen(languages.onDidChangeDiagnostics, onDidChangeDiagnostics),
     listen(window.onDidChangeActiveTextEditor, editorChanged),
-    configWatcher.register(),
+    config.show.onDidChange(onConfigChanged),
+    config.excludeMessage.onDidChange(onConfigChanged),
+    config.excludeSource.onDidChange(onConfigChanged),
+    config.excludeCodes.onDidChange(onConfigChanged),
   );
   registerDocumentUriDict(cache);
 }

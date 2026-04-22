@@ -14,6 +14,7 @@ import { realpathSync } from "node:fs";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { commands, extensions, languages, Location, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import {
   Ccls,
@@ -22,7 +23,6 @@ import {
 } from "../utils/ccls";
 import type { Clangd } from "../utils/clangd";
 import { ClangdTypeHierarchyProvider } from "../utils/clangd";
-import { getConfiguration } from "../utils/configuration";
 import { ConditionalResource } from "../utils/disposable";
 import {
   c2pConverter,
@@ -39,6 +39,9 @@ import { Modules } from "./module";
 import { searchWithCommand } from "./search";
 import { executeSubprocess } from "./subprocess";
 import { currentWorkspaceFolder } from "./utils";
+
+const cclsConfig = configuration.ccls;
+const clangdConfig = configuration.clangd;
 
 export function isAnyLangClientRunning(): boolean {
   return ALL_CLIENTS.map((wrapper) => wrapper.isClientRunning).some(Boolean);
@@ -226,11 +229,7 @@ class CclsWrapper extends LanguageClientWrapper {
 
   // eslint-disable-next-line class-methods-use-this
   protected override getClearCacheCmd() {
-    return getConfiguration().get("qcfg.ccls.clearCacheCommand", [
-      "rm",
-      "-rf",
-      ".ccls-cache",
-    ]);
+    return cclsConfig.clearCacheCommand.get() ?? ["rm", "-rf", ".ccls-cache"];
   }
 }
 
@@ -244,8 +243,8 @@ class ClangdWrapper extends LanguageClientWrapper {
   }
 
   protected override async runRefreshCmd() {
-    const cmd = getConfiguration().get("qcfg.clangd.restartCommand");
-    if (cmd.length > 0) {
+    const cmd = clangdConfig.restartCommand.get();
+    if (cmd && cmd.length > 0) {
       return executeSubprocess(cmd, {
         cwd: currentWorkspaceFolder()?.uri.fsPath,
       }).then(() => {});
@@ -261,11 +260,9 @@ class ClangdWrapper extends LanguageClientWrapper {
   // eslint-disable-next-line class-methods-use-this
   protected override getClearCacheCmd() {
     // no -rf - we want command to fail if directory not present
-    return getConfiguration().get("qcfg.clangd.clearCacheCommand", [
-      "rm",
-      "-r",
-      ".cache/clangd",
-    ]);
+    return (
+      clangdConfig.clearCacheCommand.get() ?? ["rm", "-r", ".cache/clangd"]
+    );
   }
 
   async getAST(uri: Uri, range: Range) {
@@ -383,7 +380,7 @@ function activate(context: ExtensionContext) {
         ),
       {
         extensionId: clangdWrapper.extentsionId,
-        configSection: "qcfg.clangd.typeHierarchy",
+        configProperty: clangdConfig.typeHierarchy,
       },
     ),
     new ConditionalResource(
@@ -395,7 +392,7 @@ function activate(context: ExtensionContext) {
         ),
       {
         extensionId: cclsWrapper.extentsionId,
-        configSection: "qcfg.ccls.typeHierarchy",
+        configProperty: cclsConfig.typeHierarchy,
       },
     ),
     new ConditionalResource(
@@ -407,7 +404,7 @@ function activate(context: ExtensionContext) {
         ),
       {
         extensionId: cclsWrapper.extentsionId,
-        configSection: "qcfg.ccls.callHierarchy",
+        configProperty: cclsConfig.callHierarchy,
       },
     ),
   );

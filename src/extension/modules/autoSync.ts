@@ -3,15 +3,16 @@ import { relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import type { ExtensionContext, StatusBarItem } from "vscode";
 import { window } from "vscode";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { getConfiguration } from "../utils/configuration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
-import { ConfigSectionWatcher } from "./configWatcher";
 import { sendDidSaveToLangClients } from "./langClient";
 import { Modules } from "./module";
 import * as saveAll from "./saveAll";
 import * as subprocess from "./subprocess";
+
+const config = configuration.autoSync;
 
 enum State {
   OFF,
@@ -55,7 +56,7 @@ export class AutoSyncCommands {
 async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   if (state === State.OFF) return;
 
-  const command = getConfiguration().get("qcfg.autoSync.command");
+  const command = config.command.get();
 
   if (!command) return;
 
@@ -90,23 +91,27 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   } finally {
     setStatusBar();
   }
-  if (getConfiguration().get("qcfg.langClient.remote")) {
+  if (configuration.langClient.remote.get()) {
     logger.debug("Waiting before sending didSave to clients");
     await setTimeout(500);
     for (const doc of docs.documents) sendDidSaveToLangClients(doc);
   }
 }
 
-const enabled = new ConfigSectionWatcher("qcfg.autoSync.enabled", () => {
-  state = enabled.value ? State.ON : State.OFF;
-  setStatusBar();
-});
-
 function activate(context: ExtensionContext) {
   status = window.createStatusBarItem();
   status.command = "qcfg.autoSync.toggle";
 
-  context.subscriptions.push(enabled.register(), saveAll.onEvent(onSaveAll));
+  context.subscriptions.push(
+    config.enabled.onDidChange(
+      (value) => {
+        state = value ? State.ON : State.OFF;
+        setStatusBar();
+      },
+      { initial: true },
+    ),
+    saveAll.onEvent(onSaveAll),
+  );
 }
 
 Modules.register(activate);

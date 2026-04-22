@@ -1,7 +1,9 @@
 import { dedent } from "@sergei-dyshel/typescript/string";
 import { zod } from "@sergei-dyshel/typescript/zod";
+import { Config } from "@sergei-dyshel/vscode/config";
+import * as packageJson from "../../package.json";
 
-export namespace Config {
+export namespace Configuration {
   export namespace Git {
     export const linkSchema = zod.object({
       title: zod.string().describe("Description of Web link"),
@@ -302,142 +304,240 @@ export namespace Config {
 
     export type ConfParamsSet = zod.infer<typeof confParamsSetSchema>;
   }
+}
 
-  export const allSchema = zod.object({
-    "qcfg.autoResize.steps": zod
-      .number()
-      .default(1)
-      .describe("Number of steps by which to auto-resize active editor"),
-    "qcfg.autoResize.enabled": zod
-      .boolean()
-      .default(false)
-      .describe("Whether auto-resize enabled"),
-    "qcfg.alternate.mapping": zod
-      .record(zod.string(), zod.array(zod.string()))
-      .default({})
-      .describe("Mapping for alternate (header/source) switch."),
-    "qcfg.autoSync.enabled": zod
-      .boolean()
-      .default(false)
-      .describe("AutoSync enabled on start"),
-    "qcfg.autoSync.command": zod.string().describe("AutoSync command."),
-    "qcfg.autoMarkdownPreview": zod
-      .boolean()
-      .describe("Open preview automatically when opening markdown documents."),
-    "qcfg.newNote.folder": zod
-      .string()
-      .describe("Workspace folder name for creating new notes."),
-    "qcfg.newNote.path": zod
-      .string()
-      .describe("Path of notes directory relative to workspace folder root"),
-    "qcfg.git.web": zod
-      .array(Git.entrySchema)
-      .default([])
-      .describe("List of rules to open current line in Git Web UI."),
-    "qcfg.remote.setDefault": zod
-      .boolean()
-      .default(false)
-      .describe(
-        "Per-workspace/folder setting to set it as default remote server",
-      ),
-    "qcfg.gtags.workspaceSymbols": zod
-      .boolean()
-      .default(false)
-      .describe("Use gtags as workspace symbols provider"),
-    "qcfg.gtags.hover": zod
-      .boolean()
-      .default(false)
-      .describe("Use gtags hover symbol provider"),
-    "qcfg.configDir.global": zod
-      .string()
-      .default("~")
-      .describe(
-        "Global configuration directory for vscode-qcfg specific features (defaults to HOME directory)",
-      ),
-    "qcfg.configDir.workspace": zod
-      .string()
-      .default(".")
-      .describe(
-        "Workspace configuration direcotry for vsdode-qcfg specific features,relative to workspace file's directory or the only folder by default",
-      ),
-    "qcfg.fileDiagnostics.show": zod
-      .boolean()
-      .default(true)
-      .describe("Whether do show per-file diagnostic counts in statusbar"),
-    "qcfg.fileDiagnostics.excludeMessage": zod
-      .string()
-      .describe("Exclude diagnostics whose message matches this pattern"),
-    "qcfg.fileDiagnostics.excludeSource": zod
-      .string()
-      .describe("Exclude diagnostics whose source matches this pattern"),
-    "qcfg.fileDiagnostics.excludeCodes": zod
-      .array(zod.union([zod.number(), zod.string()]))
-      .describe("Exclude diagnostics whose code matches any of these"),
-    "qcfg.langClient.remote": zod
-      .boolean()
-      .default(false)
-      .describe("C/C++ language clients are remote (over SSH)"),
-    "qcfg.clangd.restartCommand": zod
-      .array(zod.string())
-      .describe("Custom command for restarting clangd (e.g. kill server)"),
-    "qcfg.clangd.typeHierarchy": zod
-      .boolean()
-      .default(true)
-      .describe("Add clangd provider for type hierarchy"),
-    "qcfg.clangd.clearCacheCommand": zod
-      .array(zod.string())
-      .describe("Command to clear clangd cache"),
-    "qcfg.ccls.clearCacheCommand": zod
-      .array(zod.string())
-      .describe("Command to clear ccls cache"),
-    "qcfg.ccls.typeHierarchy": zod
-      .boolean()
-      .default(true)
-      .describe("Add ccls provider for type hierarchy"),
-    "qcfg.ccls.callHierarchy": zod
-      .boolean()
-      .default(true)
-      .describe("Add ccls provider for call hierarchy"),
-    "qcfg.configRules": zod
-      .array(ConfigRules.ruleSchema)
-      .default([])
-      .describe("Array of configuration rules per file type, name etc."),
-    "qcfg.tasks": Tasks.confParamsSetSchema
-      .default({})
-      .describe("Dictionary of tasks"),
-    "qcfg.todo.keywords": zod
-      .array(zod.string())
-      .default([])
-      .describe("List of TODO keywords"),
-    "qcfg.just.enable": zod
-      .boolean()
-      .default(true)
-      .describe("Enable Just task provider"),
-    "qcfg.just.command": zod
-      .union([zod.string(), zod.array(zod.string())])
-      .default("just")
-      .describe(
-        "Command to run just.\n\nCan be either excutable or array of executable and arguments.",
-      ),
-    "qcfg.just.runWithNpx": zod
-      .boolean()
-      .default(false)
-      .describe("Run Just commands inside npx environment"),
-    "qcfg.just.cache": zod
-      .boolean()
-      .default(false)
-      .describe("Cache scanned tasks until any Just file changes"),
-    "qcfg.mise.command": zod
-      .union([zod.string(), zod.array(zod.string())])
-      .default("mise")
-      .describe(
-        "Command to run mise.\n\nCan be either excutable or array of executable and arguments.",
-      ),
-    "qcfg.mise.cache": zod
-      .boolean()
-      .default(false)
-      .describe("Cache scanned tasks until any Just file changes"),
-  });
+export const CONFIG_PREFIX = "qcfg";
 
-  export type All = zod.infer<typeof allSchema>;
+const spec = {
+  autoResize: Config.section({
+    title: "Auto Resize",
+    properties: {
+      steps: Config.property({
+        schema: zod.number().default(1),
+        description: "Number of steps by which to auto-resize active editor",
+      }),
+      enabled: Config.property({
+        schema: Config.boolean(false),
+        description: "Whether auto-resize enabled",
+      }),
+    },
+  }),
+  alternate: Config.section({
+    title: "Alternate",
+    properties: {
+      mapping: Config.property({
+        schema: zod.record(zod.string(), zod.array(zod.string())).default({}),
+        description: "Mapping for alternate (header/source) switch.",
+      }),
+    },
+  }),
+  autoSync: Config.section({
+    title: "Auto Sync",
+    properties: {
+      enabled: Config.property({
+        schema: Config.boolean(false),
+        description: "AutoSync enabled on start",
+      }),
+      command: Config.property({
+        schema: zod.string(),
+        description: "AutoSync command.",
+      }),
+    },
+  }),
+  newNote: Config.section({
+    title: "New Note",
+    properties: {
+      folder: Config.property({
+        schema: zod.string(),
+        description: "Workspace folder name for creating new notes.",
+      }),
+      path: Config.property({
+        schema: zod.string(),
+        description:
+          "Path of notes directory relative to workspace folder root",
+      }),
+    },
+  }),
+  git: Config.section({
+    title: "Git",
+    properties: {
+      web: Config.property({
+        schema: zod.array(Configuration.Git.entrySchema).default([]),
+        description: "List of rules to open current line in Git Web UI.",
+      }),
+    },
+  }),
+  remote: Config.section({
+    title: "Remote",
+    properties: {
+      setDefault: Config.property({
+        schema: Config.boolean(false),
+        description:
+          "Per-workspace/folder setting to set it as default remote server",
+      }),
+    },
+  }),
+  gtags: Config.section({
+    title: "Gtags",
+    properties: {
+      workspaceSymbols: Config.property({
+        schema: Config.boolean(false),
+        description: "Use gtags as workspace symbols provider",
+      }),
+      hover: Config.property({
+        schema: Config.boolean(false),
+        description: "Use gtags hover symbol provider",
+      }),
+    },
+  }),
+  configDir: Config.section({
+    title: "Config Directory",
+    properties: {
+      global: Config.property({
+        schema: Config.string("~"),
+        description:
+          "Global configuration directory for vscode-qcfg specific features (defaults to HOME directory)",
+      }),
+      workspace: Config.property({
+        schema: Config.string("."),
+        description:
+          "Workspace configuration direcotry for vsdode-qcfg specific features,relative to workspace file's directory or the only folder by default",
+      }),
+    },
+  }),
+  fileDiagnostics: Config.section({
+    title: "File Diagnostics",
+    properties: {
+      show: Config.property({
+        schema: Config.boolean(true),
+        description: "Whether do show per-file diagnostic counts in statusbar",
+      }),
+      excludeMessage: Config.property({
+        schema: zod.string(),
+        description: "Exclude diagnostics whose message matches this pattern",
+      }),
+      excludeSource: Config.property({
+        schema: zod.string(),
+        description: "Exclude diagnostics whose source matches this pattern",
+      }),
+      excludeCodes: Config.property({
+        schema: zod.array(zod.union([zod.number(), zod.string()])),
+        description: "Exclude diagnostics whose code matches any of these",
+      }),
+    },
+  }),
+  langClient: Config.section({
+    title: "Language Client",
+    properties: {
+      remote: Config.property({
+        schema: Config.boolean(false),
+        description: "C/C++ language clients are remote (over SSH)",
+      }),
+    },
+  }),
+  clangd: Config.section({
+    title: "Clangd",
+    properties: {
+      restartCommand: Config.property({
+        schema: zod.array(zod.string()),
+        description: "Custom command for restarting clangd (e.g. kill server)",
+      }),
+      typeHierarchy: Config.property({
+        schema: Config.boolean(true),
+        description: "Add clangd provider for type hierarchy",
+      }),
+      clearCacheCommand: Config.property({
+        schema: zod.array(zod.string()),
+        description: "Command to clear clangd cache",
+      }),
+    },
+  }),
+  ccls: Config.section({
+    title: "CCLS",
+    properties: {
+      clearCacheCommand: Config.property({
+        schema: zod.array(zod.string()),
+        description: "Command to clear ccls cache",
+      }),
+      typeHierarchy: Config.property({
+        schema: Config.boolean(true),
+        description: "Add ccls provider for type hierarchy",
+      }),
+      callHierarchy: Config.property({
+        schema: Config.boolean(true),
+        description: "Add ccls provider for call hierarchy",
+      }),
+    },
+  }),
+  todo: Config.section({
+    title: "TODO",
+    properties: {
+      keywords: Config.property({
+        schema: zod.array(zod.string()).default([]),
+        description: "List of TODO keywords",
+      }),
+    },
+  }),
+  just: Config.section({
+    title: "Just",
+    properties: {
+      enable: Config.property({
+        schema: Config.boolean(true),
+        description: "Enable Just task provider",
+      }),
+      command: Config.property({
+        schema: zod
+          .union([zod.string(), zod.array(zod.string())])
+          .default("just"),
+        description:
+          "Command to run just.\n\nCan be either excutable or array of executable and arguments.",
+      }),
+      runWithNpx: Config.property({
+        schema: Config.boolean(false),
+        description: "Run Just commands inside npx environment",
+      }),
+      cache: Config.property({
+        schema: Config.boolean(false),
+        description: "Cache scanned tasks until any Just file changes",
+      }),
+    },
+  }),
+  mise: Config.section({
+    title: "Mise",
+    properties: {
+      command: Config.property({
+        schema: zod
+          .union([zod.string(), zod.array(zod.string())])
+          .default("mise"),
+        description:
+          "Command to run mise.\n\nCan be either excutable or array of executable and arguments.",
+      }),
+      cache: Config.property({
+        schema: Config.boolean(false),
+        description: "Cache scanned tasks until any Just file changes",
+      }),
+    },
+  }),
+  /* Top-level properties (no section prefix in the config key) */
+  autoMarkdownPreview: Config.property({
+    schema: zod.boolean(),
+    description: "Open preview automatically when opening markdown documents.",
+  }),
+  configRules: Config.property({
+    schema: zod.array(Configuration.ConfigRules.ruleSchema).default([]),
+    description: "Array of configuration rules per file type, name etc.",
+  }),
+  tasks: Config.property({
+    schema: Configuration.Tasks.confParamsSetSchema.default({}),
+    description: "Dictionary of tasks",
+    scope: "resource",
+  }),
+};
+
+export type ConfigSpec = typeof spec;
+
+export const configuration = Config.createObject(CONFIG_PREFIX, spec);
+
+export function generateConfigurationManifest() {
+  return Config.generateManifest(CONFIG_PREFIX, spec, packageJson.displayName);
 }

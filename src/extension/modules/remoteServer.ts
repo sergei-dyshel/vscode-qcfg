@@ -15,10 +15,10 @@ import {
   reportErrorsAndRethrow,
 } from "@sergei-dyshel/vscode/error-handling";
 import { commands, Position, Uri, window, workspace } from "vscode";
+import { configuration } from "../../library/config";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { ConfigSectionWatcher } from "./configWatcher";
 import { Modules } from "./module";
 import { openRemoteFileViaSsh } from "./sshFs";
 import { focusWindow } from "./windowState";
@@ -153,11 +153,15 @@ export class RemoteServerCommands {
 function activate(context: ExtensionContext) {
   reportErrorsAndRethrow(startServer)();
 
-  const watcher = new ConfigSectionWatcher("qcfg.remote.setDefault", () => {
-    if (watcher.value) setDefaultServer();
-    else lastSetDefaultTimestamp = 0;
-  });
-  context.subscriptions.push(watcher.register());
+  context.subscriptions.push(
+    configuration.remote.setDefault.onDidChange(
+      (value) => {
+        if (value) setDefaultServer();
+        else lastSetDefaultTimestamp = 0;
+      },
+      { initial: true },
+    ),
+  );
 }
 
 Modules.register(activate);

@@ -6,11 +6,10 @@ import { Commands, PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
 import { dirname } from "node:path";
 import type { Task, WorkspaceFolder } from "vscode";
 import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
-import { Config } from "../../library/config";
+import { Configuration, configuration } from "../../library/config";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { getConfiguration } from "../utils/configuration";
 import { getValidWorkspaceFolders } from "../utils/workspace";
 import { filterAsync, MAP_UNDEFINED, mapSomeAsync } from "./async";
 import type {
@@ -35,7 +34,9 @@ import {
 } from "./taskTypes";
 import { currentWorkspaceFolder } from "./utils";
 
-import Cfg = Config.Tasks;
+const config = configuration.tasks;
+
+import Cfg = Configuration.Tasks;
 
 export async function runTask(
   label: string,
@@ -437,7 +438,7 @@ function combineParamsWithSource(
 }
 
 function fetchAllParams() {
-  const inspect = getConfiguration().inspect("qcfg.tasks");
+  const inspect = config.inspect();
   // when just folder is opened `inspect` will return its config value
   // as `workspaceValue` so we throw it away as we populate tasks from folders
   // separately
@@ -446,7 +447,7 @@ function fetchAllParams() {
     : {};
   const allTasks: FetchedParams[] = [];
   for (const folder of workspace.workspaceFolders ?? []) {
-    const inspectFolder = getConfiguration(folder).inspect("qcfg.tasks");
+    const inspectFolder = config.inspect(folder);
     allTasks.push(
       ...combineParamsWithSource(inspectFolder?.workspaceFolderValue, {
         folder,

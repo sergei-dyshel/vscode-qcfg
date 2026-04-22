@@ -29,7 +29,7 @@ import {
   window,
   workspace,
 } from "vscode";
-import { Config } from "../../library/config";
+import { Configuration } from "../../library/config";
 import { logger } from "../logging";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";
@@ -49,7 +49,7 @@ import { ExecResult, Subprocess } from "./subprocess";
 import { TaskCancelledError, TaskConfilictPolicy, TaskRun } from "./taskRunner";
 import { currentWorkspaceFolder, getCursorWordContext } from "./utils";
 
-import Cfg = Config.Tasks;
+import Cfg = Configuration.Tasks;
 
 /** Source of task definition (workspace, folder etc.) */
 export interface ParamsSource {

@@ -1,16 +1,13 @@
 import { Commands } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, TextEditor, ViewColumn } from "vscode";
 import { commands, window } from "vscode";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { ConfigurationWatcher } from "./configWatcher";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
-const configWatcher = new ConfigurationWatcher(
-  ["qcfg.autoResize.steps", "qcfg.autoResize.enabled"] as const,
-  async () => updateEnabled(),
-);
+const config = configuration.autoResize;
 
 let featureEnabled: boolean | undefined;
 let prevActiveViewColumn: ViewColumn | undefined;
@@ -20,8 +17,7 @@ async function evenEditorWidths() {
 }
 
 async function updateEnabled(enabled?: boolean) {
-  if (enabled === undefined)
-    enabled = configWatcher.getConfiguration().get("qcfg.autoResize.enabled");
+  if (enabled === undefined) enabled = config.enabled.get();
   if (featureEnabled !== !!enabled) {
     featureEnabled = !!enabled;
     logger.info(`Auto-resize ${featureEnabled ? "enabled" : "disabled"}`);
@@ -32,11 +28,7 @@ async function updateEnabled(enabled?: boolean) {
 async function doAutoResize() {
   if (featureEnabled && window.tabGroups.all.length === 2) {
     await evenEditorWidths();
-    for (
-      let i = 0;
-      i < configWatcher.getConfiguration().getNotNull("qcfg.autoResize.steps");
-      i++
-    )
+    for (let i = 0; i < config.steps.get(); i++)
       await commands.executeCommand("workbench.action.increaseViewWidth");
   }
 }
@@ -65,7 +57,8 @@ export class AutoResizeCommands {
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
     listen(window.onDidChangeActiveTextEditor, onDidChangeActiveTextEditor),
-    configWatcher.register(),
+    config.enabled.onDidChange(updateEnabled),
+    config.steps.onDidChange(() => updateEnabled()),
   );
 }
 

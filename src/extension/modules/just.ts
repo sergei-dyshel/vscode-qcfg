@@ -32,10 +32,12 @@ import {
   workspace,
   WorkspaceFolder,
 } from "vscode";
+import { configuration } from "../../library/config";
 import { perfTimerifyMethod } from "../../library/performance";
-import { getConfiguration } from "../utils/configuration";
 import { Modules } from "./module";
 import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
+
+const config = configuration.just;
 
 const justfileNames = ["Justfile", "justfile", "JUSTFILE", ".justfile"];
 
@@ -62,7 +64,7 @@ class JustTaskProvider implements TaskProvider {
   private jsonCache: AsyncCache<string, JustFile>;
 
   constructor() {
-    const cacheEnabled = getConfiguration().get("qcfg.just.cache");
+    const cacheEnabled = config.cache.get();
     this.jsonCache = new AsyncCache(async (cwd) => this.parseJustJson(cwd), {
       timeoutMs: cacheEnabled ? undefined : 5000,
     });
@@ -75,7 +77,7 @@ class JustTaskProvider implements TaskProvider {
   @perfTimerifyMethod
   async provideTasks(_token?: CancellationToken) {
     if (!workspace.workspaceFolders) return;
-    if (!getConfiguration().get("qcfg.just.enable")) return;
+    if (!config.enable.get()) return;
     const tasksByFolder = await mapAsync(
       workspace.workspaceFolders,
       async (folder) => this.getFolderTasks(folder),
@@ -136,7 +138,7 @@ class JustTaskProvider implements TaskProvider {
 
     let cmd = [...getJustCmd(), recipe.name];
 
-    if (getConfiguration().get("qcfg.just.runWithNpx")) {
+    if (config.runWithNpx.get()) {
       cmd = ["npx", ...cmd];
     }
 
@@ -158,8 +160,7 @@ class JustTaskProvider implements TaskProvider {
 }
 
 function getJustCmd(): string[] {
-  const configuration = getConfiguration();
-  const cmd = configuration.get("qcfg.just.command");
+  const cmd = config.command.get();
   const fullCmd = typeof cmd === "string" ? [cmd] : cmd;
   return [...fullCmd];
 }
