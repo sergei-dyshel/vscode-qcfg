@@ -1,10 +1,11 @@
-import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
-import { join } from "node:path";
 import { str } from "@sergei-dyshel/typescript";
+import { join } from "node:path";
+import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
 import { TreeSitter } from "../library/treeSitter";
 import { Modules } from "./modules/module";
 import { setExtensionContext } from "./utils/extensionContext";
 
+import { installSourceMapSupport } from "@sergei-dyshel/node/callsites";
 import { pick } from "@sergei-dyshel/typescript/object";
 import {
   Commands,
@@ -14,6 +15,8 @@ import {
 } from "@sergei-dyshel/vscode";
 import "./allModules";
 import { logger, setupLogging } from "./logging";
+
+installSourceMapSupport();
 
 export async function activate(context: VscodeExtensionContext) {
   setExtensionContext(context);
