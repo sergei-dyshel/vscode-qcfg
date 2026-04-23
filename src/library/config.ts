@@ -309,6 +309,26 @@ export namespace Configuration {
 export const CONFIG_PREFIX = "qcfg";
 
 const spec = {
+  general: Config.section({
+    title: "vscode-qcfg",
+    isGeneral: true,
+    properties: {
+      autoMarkdownPreview: Config.property({
+        schema: zod.boolean(),
+        description:
+          "Open preview automatically when opening markdown documents.",
+      }),
+      configRules: Config.property({
+        schema: zod.array(Configuration.ConfigRules.ruleSchema).default([]),
+        description: "Array of configuration rules per file type, name etc.",
+      }),
+      tasks: Config.property({
+        schema: Configuration.Tasks.confParamsSetSchema.default({}),
+        description: "Dictionary of tasks",
+        scope: "resource",
+      }),
+    },
+  }),
   autoResize: Config.section({
     title: "Auto Resize",
     properties: {
@@ -518,21 +538,7 @@ const spec = {
       }),
     },
   }),
-  /* Top-level properties (no section prefix in the config key) */
-  autoMarkdownPreview: Config.property({
-    schema: zod.boolean(),
-    description: "Open preview automatically when opening markdown documents.",
-  }),
-  configRules: Config.property({
-    schema: zod.array(Configuration.ConfigRules.ruleSchema).default([]),
-    description: "Array of configuration rules per file type, name etc.",
-  }),
-  tasks: Config.property({
-    schema: Configuration.Tasks.confParamsSetSchema.default({}),
-    description: "Dictionary of tasks",
-    scope: "resource",
-  }),
-};
+  };
 
 export type ConfigSpec = typeof spec;
 

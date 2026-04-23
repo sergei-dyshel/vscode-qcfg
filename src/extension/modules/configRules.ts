@@ -42,7 +42,7 @@ export class ConfigRules {
 function gatherRules(documentOrUri: TextDocument | Uri) {
   const uri = documentOrUri instanceof Uri ? documentOrUri : documentOrUri.uri;
   const folder = workspace.getWorkspaceFolder(uri);
-  const allConfigs = configuration.configRules.inspect(folder);
+  const allConfigs = configuration.general.configRules.inspect(folder);
   const rules: Cfg.Rule[] = [];
 
   for (const scope of [

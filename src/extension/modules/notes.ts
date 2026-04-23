@@ -17,7 +17,7 @@ const config = configuration.newNote;
 async function onEditorChanged(editor: TextEditor | undefined) {
   if (!editor) return;
 
-  if (!configuration.autoMarkdownPreview.get()) return;
+  if (!configuration.general.autoMarkdownPreview.get()) return;
 
   if (editor.document.languageId !== "markdown") return;
 

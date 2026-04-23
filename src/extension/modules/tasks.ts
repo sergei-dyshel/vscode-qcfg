@@ -34,7 +34,7 @@ import {
 } from "./taskTypes";
 import { currentWorkspaceFolder } from "./utils";
 
-const config = configuration.tasks;
+const config = configuration.general.tasks;
 
 import Cfg = Configuration.Tasks;
 
