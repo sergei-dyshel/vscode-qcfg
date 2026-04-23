@@ -2639,9 +2639,34 @@
         "title": "vscode-qcfg",
         "order": 0,
         "properties": {
+          "qcfg.openPathExternal": {
+            "type": "string",
+            "enum": [
+              "Default",
+              "Reveal",
+              "Copy",
+              "Prompt"
+            ],
+            "default": "Default",
+            "order": 0,
+            "scope": "machine",
+            "description": "Action to perform for opening filesystem path externally",
+            "markdownEnumDescriptions": [
+              "`Reveal` for local environment and `Prompt` for remote environment",
+              "Reveal in OS file explorer",
+              "Copy path to clipboard",
+              "Prompt for action"
+            ]
+          },
+          "qcfg.openUriExternal": {
+            "type": "boolean",
+            "default": false,
+            "order": 1,
+            "description": "Prompt before opening URI in browser"
+          },
           "qcfg.autoMarkdownPreview": {
             "type": "boolean",
-            "order": 0,
+            "order": 2,
             "description": "Open preview automatically when opening markdown documents."
           },
           "qcfg.configRules": {
@@ -2684,7 +2709,7 @@
               "additionalProperties": false
             },
             "default": [],
-            "order": 1,
+            "order": 3,
             "description": "Array of configuration rules per file type, name etc."
           },
           "qcfg.tasks": {
@@ -3047,7 +3072,7 @@
               ]
             },
             "default": {},
-            "order": 2,
+            "order": 4,
             "description": "Dictionary of tasks",
             "scope": "resource"
           }

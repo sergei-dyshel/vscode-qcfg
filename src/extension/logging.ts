@@ -10,6 +10,7 @@ import type {
   TextEditor,
 } from "vscode";
 import { Location, Position, Range, Selection, Uri, workspace } from "vscode";
+import { configuration } from "../library/config";
 import type { SyntaxNode, TreeSitter } from "../library/treeSitter";
 import { baseSharedCommandsMetadata } from "./common";
 
@@ -19,7 +20,12 @@ export async function setupLogging() {
   await configureVscodeLogging("qcfg-ws");
 }
 
-defineCommonLoggingCommands({ ...baseSharedCommandsMetadata });
+defineCommonLoggingCommands(
+  { ...baseSharedCommandsMetadata },
+  {
+    openPathExternalConfig: configuration.general.openPathExternal,
+  },
+);
 
 // VSCode-specific stringifiers
 

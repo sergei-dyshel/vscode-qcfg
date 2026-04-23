@@ -1,6 +1,10 @@
 import { dedent } from "@sergei-dyshel/typescript/string";
 import { zod } from "@sergei-dyshel/typescript/zod";
 import { Config } from "@sergei-dyshel/vscode/config";
+import {
+  openPathExternalConfigProperty,
+  openUriExternalConfigProperty,
+} from "@sergei-dyshel/vscode/open-external";
 import * as packageJson from "../../package.json";
 
 export namespace Configuration {
@@ -313,6 +317,8 @@ const spec = {
     title: "vscode-qcfg",
     isGeneral: true,
     properties: {
+      openPathExternal: openPathExternalConfigProperty,
+      openUriExternal: openUriExternalConfigProperty,
       autoMarkdownPreview: Config.property({
         schema: zod.boolean(),
         description:
@@ -538,7 +544,7 @@ const spec = {
       }),
     },
   }),
-  };
+};
 
 export type ConfigSpec = typeof spec;
 

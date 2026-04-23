@@ -4,6 +4,7 @@ import {
   getActiveTextEditor,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -17,10 +18,10 @@ import {
   window,
   workspace,
 } from "vscode";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata, baseSharedCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getDocumentRootThrowing } from "../utils/document";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { executeSubprocess } from "./subprocess";
 
@@ -146,6 +147,8 @@ export class MiscCommands {
   }
 }
 
-defineCommonDebugCommands(baseSharedCommandsMetadata);
+defineCommonDebugCommands(baseSharedCommandsMetadata, {
+  openPathExternalConfig: configuration.general.openPathExternal,
+});
 
 Modules.register(activate);

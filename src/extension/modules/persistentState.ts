@@ -12,10 +12,12 @@ import {
   StringQuickPick,
 } from "@sergei-dyshel/vscode";
 import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
+import { openPathExternal } from "@sergei-dyshel/vscode/open-external";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ExtensionContext } from "vscode";
-import { env, FileType, Uri, window, workspace } from "vscode";
+import { FileType, Uri, window, workspace } from "vscode";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
@@ -131,7 +133,10 @@ async function restorePersistentState(scope: PersistentScope) {
 async function openStorageDirectory(scope: PersistentScope) {
   const path = getStoragePath(scope)!;
   assertNotNull(path);
-  await env.openExternal(Uri.file(path));
+  await openPathExternal(path, {
+    config: configuration.general.openPathExternal,
+    directory: true,
+  });
 }
 
 @Commands.Global({

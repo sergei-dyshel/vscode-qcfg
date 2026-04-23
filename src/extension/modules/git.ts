@@ -10,11 +10,12 @@ import {
   getActiveTextEditor,
   PersistentGenericQuickPick,
 } from "@sergei-dyshel/vscode";
+import { openUriExternal } from "@sergei-dyshel/vscode/open-external";
 import { dirname as dirName, relative } from "node:path";
 import type { SimpleGit } from "simple-git";
 import { default as simpleGit } from "simple-git";
 import type { TextEditor } from "vscode";
-import { env, Uri, window } from "vscode";
+import { Uri, window } from "vscode";
 import { Configuration, configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
@@ -191,6 +192,8 @@ export class GitCommands {
 
     if (!selectedLink) return;
     logger.debug(`Opening Git web link: ${selectedLink.url}`);
-    await env.openExternal(Uri.parse(selectedLink.url, true /* strict */));
+    await openUriExternal(Uri.parse(selectedLink.url, true /* strict */), {
+      config: configuration.general.openUriExternal,
+    });
   }
 }
