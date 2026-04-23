@@ -1,3 +1,4 @@
+import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { isSubPath } from "@sergei-dyshel/node/path";
 import { arrayUniq } from "@sergei-dyshel/typescript/array";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
@@ -18,7 +19,8 @@ import type { TextEditor } from "vscode";
 import { Uri, window } from "vscode";
 import { Configuration, configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
-import { logger } from "../logging";
+
+const logger = new ModuleLogger();
 
 const SHORT_SHA_LEN = 7;
 
@@ -141,6 +143,7 @@ export class GitCommands {
       line: info.line.toString(),
     };
     const remoteUrl = remote.url;
+    logger.debug(`Matching remote URL ${remoteUrl} against configuration`);
     const links: Link[] = [];
     for (const cfgEntry of config) {
       try {
