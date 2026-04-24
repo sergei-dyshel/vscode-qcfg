@@ -35,7 +35,7 @@
   "scripts": {
     "vscode:prepublish": "npm run build",
     "watch": "tsc --watch --noEmit",
-    "build": "mise run build"
+    "build": "MISE_EXPERIMENTAL=1 mise run build"
   },
   "dependencies": {
     "@buzz-dee/typescript-collections": "^2.0.3",
