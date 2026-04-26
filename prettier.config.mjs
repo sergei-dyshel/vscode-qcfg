@@ -6,4 +6,12 @@ import { default as config } from "@sergei-dyshel/prettier-config";
 export default {
   ...config,
   printWidth: 80,
+  overrides: [
+    {
+      files: "eslint.config.mjs",
+      options: {
+        quoteProps: "consistent",
+      },
+    },
+  ],
 };
