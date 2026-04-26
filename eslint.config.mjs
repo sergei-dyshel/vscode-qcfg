@@ -19,9 +19,7 @@ import tseslint from "typescript-eslint";
 // "prettier",
 
 const off = "off";
-const never = "never";
 const warn = "warn";
-const always = "always";
 
 export default tseslint.config(
   eslint.configs.recommended,
@@ -65,26 +63,7 @@ export default tseslint.config(
       // ESLint core rules
       // ──────────────────────────────────────────────────────────
 
-      "arrow-function": off,
-      "arrow-parens": off,
-      "camelcase": [
-        warn,
-        {
-          allow: ["child_process"],
-        },
-      ],
       "class-methods-use-this": [warn, { enforceForClassFields: false }],
-      "comma-dangle": off,
-      "consistent-return": off,
-      "curly": off,
-      "default-case": off,
-      "func-names": [warn, never],
-      "function-paren-newline": off,
-      "global-require": off,
-      "implicit-arrow-linebreak": off,
-      "indent": off,
-      "max-classes-per-file": off,
-      "max-len": off,
       "new-cap": [
         warn,
         {
@@ -93,70 +72,14 @@ export default tseslint.config(
           capIsNewExceptionPattern: "^Commands\\.*",
         },
       ],
-      "no-await-in-loop": off,
-      "no-bitwise": off,
-      "no-confusing-arrow": off,
-      "no-console": off,
       "no-constant-condition": [warn, { checkLoops: false }],
-      "no-continue": off,
-      "no-extend-native": [
-        warn,
-        { exceptions: ["Array", "Set", "Map", "Promise"] },
-      ],
       "no-inner-declarations": off,
-      "no-nested-ternary": off,
-      "no-param-reassign": off,
-      "no-plusplus": [warn, { allowForLoopAfterthoughts: true }],
-      "no-restricted-globals": off,
-      "no-restricted-syntax": off,
-      "no-underscore-dangle": off,
-      "no-useless-constructor": off,
-      "no-useless-return": off,
-      "no-void": [warn, { allowAsStatement: true }],
-      "nonblock-statement-body-position": off,
-      // conflicts with prettier (bracket-spacing)
-      "object-curly-newline": off,
-      "object-curly-spacing": off,
-      "operator-linebreak": off,
-      "prefer-destructuring": off,
-      "prefer-template": off,
-      "radix": off,
-      "semi-spacing": off,
-      // 'space-before-function-paren': [warn, { anonymous: ignore, named: never }],
-      "space-before-function-paren": off,
-      "spaced-comment": [warn, always, { markers: ["/"] }],
-      "strict": off,
 
       // ──────────────────────────────────────────────────────────
       // @typescript-eslint
       // ──────────────────────────────────────────────────────────
 
       "@typescript-eslint/array-type": [warn, { default: "array-simple" }],
-      // see: https://github.com/typescript-eslint/typescript-eslint/issues/2077
-      "@typescript-eslint/camelcase": off,
-      "@typescript-eslint/explicit-function-return-type": off,
-      "@typescript-eslint/explicit-member-accessibility": [
-        warn,
-        {
-          accessibility: "no-public",
-        },
-      ],
-      "@typescript-eslint/explicit-module-boundary-types": off,
-      "@typescript-eslint/generic-type-naming": off,
-      "@typescript-eslint/init-declarations": off,
-      "@typescript-eslint/lines-between-class-members": [
-        warn,
-        always,
-        { exceptAfterSingleLine: true },
-      ],
-      "@typescript-eslint/member-ordering": off,
-      "@typescript-eslint/naming-convention": [
-        warn,
-        {
-          selector: "enumMember",
-          format: ["UPPER_CASE"],
-        },
-      ],
       // allow arrow functions returning void expression
       "@typescript-eslint/no-confusing-void-expression": [
         warn,
@@ -175,29 +98,14 @@ export default tseslint.config(
           allowWithDecorator: true,
         },
       ],
-      "@typescript-eslint/no-magic-numbers": off,
       "@typescript-eslint/no-namespace": off,
       "@typescript-eslint/no-non-null-assertion": off,
-      "@typescript-eslint/no-parameter-properties": off,
-      "@typescript-eslint/no-require-imports": off,
-      "@typescript-eslint/no-type-alias": off,
       // no-explicit-any is enough
-      "@typescript-eslint/no-unsafe-call": off,
       "@typescript-eslint/no-unsafe-member-access": off,
       "@typescript-eslint/no-unsafe-return": off,
-      "@typescript-eslint/no-untyped-public-signature": off,
       "@typescript-eslint/no-unused-vars": off,
-      "@typescript-eslint/no-useless-constructor": "error",
-      "@typescript-eslint/no-var-requires": off,
-      "@typescript-eslint/object-curly-spacing": [warn, always],
-      "@typescript-eslint/parameter-properties": off,
-      "@typescript-eslint/prefer-enum-initializers": off,
       "@typescript-eslint/prefer-literal-enum-member": [off],
-      "@typescript-eslint/prefer-readonly-parameter-types": off,
       "@typescript-eslint/restrict-template-expressions": off,
-      "@typescript-eslint/sort-type-union-intersection-members": off,
-      "@typescript-eslint/strict-boolean-expressions": off,
-      "@typescript-eslint/typedef": off,
       "@typescript-eslint/unbound-method": [warn, { ignoreStatic: true }],
 
       // ──────────────────────────────────────────────────────────
