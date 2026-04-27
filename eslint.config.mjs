@@ -112,21 +112,8 @@ export default tseslint.config(
       // import
       // ──────────────────────────────────────────────────────────
 
-      // we don't need extensions because of tsconfig's "module: preserve"
-      "import/extensions": off,
       "import/no-duplicates": off,
-      "import/no-extraneous-dependencies": [warn, { devDependencies: true }],
       "import/no-unresolved": off,
-      // disable when using organizeImiports
-      // 'import/order': [
-      //   warn,
-      //   {
-      //     alphabetize: { order: 'asc' },
-      //     'newlines-between': 'always',
-      //   },
-      // ],
-      "import/order": off,
-      "import/prefer-default-export": off,
 
       // ──────────────────────────────────────────────────────────
       // sonarjs
