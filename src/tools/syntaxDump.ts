@@ -40,7 +40,7 @@ class TreeAction extends CliAction {
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-empty-function,class-methods-use-this
+  // eslint-disable-next-line class-methods-use-this
   override onDefineParameters() {}
 
   // eslint-disable-next-line @typescript-eslint/require-await

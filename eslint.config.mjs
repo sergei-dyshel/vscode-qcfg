@@ -1,13 +1,11 @@
 // @ts-check
 
-import eslint from "@eslint/js";
 import eslintConfigPrettier from "eslint-config-prettier";
-import eslintImportPlugin from "eslint-plugin-import";
-import eslintPluginNoRelativeImportPaths from "eslint-plugin-no-relative-import-paths";
-import "eslint-plugin-only-warn";
 import eslintPluginSonarJs from "eslint-plugin-sonarjs";
 import eslintPluginUnicorn from "eslint-plugin-unicorn";
 import tseslint from "typescript-eslint";
+
+import myconfig from "@sergei-dyshel/eslint-config";
 
 // "plugin:sonarjs/recommended",
 // "plugin:unicorn/recommended",
@@ -22,17 +20,14 @@ const off = "off";
 const warn = "warn";
 
 export default tseslint.config(
-  eslint.configs.recommended,
-  ...tseslint.configs.strictTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
+  ...myconfig,
+
   // TODO: enable after upgrade
   // eslintPluginSonarJs.configs.recommended,
   // @ts-ignore
   eslintPluginUnicorn.configs["flat/recommended"],
-  eslintImportPlugin.flatConfigs.recommended,
 
-  // prettier must be last one because it disables conflicting rules from other plugins
-  // @ts-ignore
+  // must include prettier again because it disables conflicting rules from other plugins
   eslintConfigPrettier,
   {
     ignores: [
@@ -45,18 +40,7 @@ export default tseslint.config(
   },
   {
     plugins: {
-      "@typescript-eslint": tseslint.plugin,
-      "no-relative-import-paths": eslintPluginNoRelativeImportPaths,
-      "sonarjs": eslintPluginSonarJs,
-    },
-    languageOptions: {
-      parser: tseslint.parser,
-      parserOptions: {
-        project: true,
-      },
-    },
-    linterOptions: {
-      reportUnusedDisableDirectives: warn,
+      sonarjs: eslintPluginSonarJs,
     },
     rules: {
       // ──────────────────────────────────────────────────────────
@@ -64,56 +48,21 @@ export default tseslint.config(
       // ──────────────────────────────────────────────────────────
 
       "class-methods-use-this": [warn, { enforceForClassFields: false }],
-      "new-cap": [
-        warn,
-        {
-          newIsCapExceptions: ["default"],
-          // Commands decorators
-          capIsNewExceptionPattern: "^Commands\\.*",
-        },
-      ],
-      "no-constant-condition": [warn, { checkLoops: false }],
-      "no-inner-declarations": off,
 
       // ──────────────────────────────────────────────────────────
       // @typescript-eslint
       // ──────────────────────────────────────────────────────────
 
+      // TODO: consider removing this rule, like inherited config does
       "@typescript-eslint/array-type": [warn, { default: "array-simple" }],
-      // allow arrow functions returning void expression
-      "@typescript-eslint/no-confusing-void-expression": [
-        warn,
-        { ignoreArrowShorthand: true },
-      ],
-      "@typescript-eslint/no-empty-function": [
-        warn,
-        { allow: ["arrowFunctions", "private-constructors"] },
-      ],
+      // TODO: consider removing this rule, like inherited config does
       "@typescript-eslint/no-explicit-any": [warn, { ignoreRestArgs: true }],
-      "@typescript-eslint/no-extraneous-class": [
-        warn,
-        {
-          allowEmpty: true,
-          // "@Commands." decorator is used on class with static commands
-          allowWithDecorator: true,
-        },
-      ],
-      "@typescript-eslint/no-namespace": off,
-      "@typescript-eslint/no-non-null-assertion": off,
       // no-explicit-any is enough
+      // TODO: consider adding these to main config
       "@typescript-eslint/no-unsafe-member-access": off,
       "@typescript-eslint/no-unsafe-return": off,
-      "@typescript-eslint/no-unused-vars": off,
-      "@typescript-eslint/prefer-literal-enum-member": [off],
+      // TODO: consider fixing and removing
       "@typescript-eslint/restrict-template-expressions": off,
-      "@typescript-eslint/unbound-method": [warn, { ignoreStatic: true }],
-
-      // ──────────────────────────────────────────────────────────
-      // import
-      // ──────────────────────────────────────────────────────────
-
-      "import/no-duplicates": off,
-      "import/no-unresolved": off,
 
       // ──────────────────────────────────────────────────────────
       // sonarjs
@@ -175,10 +124,6 @@ export default tseslint.config(
       // too aggressive
       "unicorn/prevent-abbreviations": off,
       "unicorn/switch-case-braces": off,
-
-      // ──────────────────────────────────────────────────────────
-      // no-relative-import-paths
-      // ──────────────────────────────────────────────────────────
     },
   },
 );

@@ -106,7 +106,7 @@ async function checkCondition(
       '"fileExists" can only be checked in context of workspace folder',
     );
     let cwd = context.workspaceFolder.uri.path;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, no-constant-condition
     while (true) {
       const matches = await globAsync(when.fileExistsInParent, {
         cwd,
@@ -183,7 +183,6 @@ class TaskGenerator<P extends Cfg.BaseTaskParams> {
 
   async createTask(context: TaskContext) {
     await checkCondition(this.params, context);
-    // eslint-disable-next-line new-cap
     return new this.single(this.params, this.info, context);
   }
 
@@ -208,7 +207,6 @@ class TaskGenerator<P extends Cfg.BaseTaskParams> {
     const validContexts = await this.filterValidContexts(folderContexts);
     if (validContexts.length === 0)
       throw new Error(`Task "${this.info.label}" is not valid for any folder`);
-    // eslint-disable-next-line new-cap
     return new this.multi(this.params, this.info, validContexts);
   }
 
@@ -228,7 +226,6 @@ class TaskGenerator<P extends Cfg.BaseTaskParams> {
         })),
       );
       if (this.params.flags?.includes(Cfg.Flag.MULTI)) {
-        // eslint-disable-next-line new-cap
         tasks.push(new this.multi(this.params, this.info, validContexts));
       }
     }

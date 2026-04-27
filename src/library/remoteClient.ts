@@ -1,25 +1,24 @@
 /* TODO: use import type with TS 3.8 */
-import { max } from "@sergei-dyshel/typescript/array";
-import type {
-  IdentifyResult,
-  RemoteRouter,
-} from "../extension/modules/remoteServer";
-import { resolve as resolvePath } from "node:path";
-import { inspect, type InspectOptions } from "node:util";
 import {
   InstanceLogger,
   LogLevel,
   ModuleLogger,
 } from "@sergei-dyshel/node/logging";
-import { str } from "@sergei-dyshel/typescript";
-import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import { isSubPath } from "@sergei-dyshel/node/path";
 import {
   TRPCClient,
   createTRPCClient,
-  loggerLink,
   httpLink,
+  loggerLink,
 } from "@sergei-dyshel/node/trpc";
+import { str } from "@sergei-dyshel/typescript";
+import { filterNonNull, max } from "@sergei-dyshel/typescript/array";
+import { resolve as resolvePath } from "node:path";
+import { inspect, type InspectOptions } from "node:util";
+import type {
+  IdentifyResult,
+  RemoteRouter,
+} from "../extension/modules/remoteServer";
 
 /**
  * Start of port range for connection.
@@ -110,7 +109,7 @@ export class MultiClient {
     );
   }
 
-  /** Safe version of {@link findByPath} */
+  /** Safe version of {@link MultiClient.findByPath} */
   findByPathSafe(path: string): IdentifiedClient | undefined {
     const absPath = resolvePath(process.cwd(), path);
     for (const client of this.clients)

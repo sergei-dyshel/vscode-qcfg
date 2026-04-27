@@ -132,7 +132,7 @@ export class TaskContext {
 
   readonly workspaceFolder?: WorkspaceFolder;
   readonly fileName?: string;
-  // eslint-disable-next-line @typescript-eslint/ban-types
+
   readonly vars: Record<string, string | Function> = {};
 }
 

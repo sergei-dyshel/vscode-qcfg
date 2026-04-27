@@ -13,7 +13,6 @@ const logger = RootLogger.get();
 const histograms: Record<string, RecordableHistogram> = {};
 
 export function perfTimerify<T extends AnyFunction>(fn: T): T {
-  // eslint-disable-next-line @typescript-eslint/ban-types
   const func = fn as Function;
   const histogram = createHistogram();
   histograms[func.name] = histogram;

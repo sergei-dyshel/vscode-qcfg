@@ -1,10 +1,16 @@
+import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
+import { liftOptional } from "@sergei-dyshel/typescript";
+import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import {
+  Commands,
   getActiveTextEditor,
   locationEquals,
   locationToString,
   showLocation,
 } from "@sergei-dyshel/vscode";
-import { Commands } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
 import type {
   ExtensionContext,
@@ -13,14 +19,8 @@ import type {
   ViewColumn,
 } from "vscode";
 import { commands, window, workspace } from "vscode";
-import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
-import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
-import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
-import { liftOptional } from "@sergei-dyshel/typescript";
 import { baseCommandsMetadata } from "../common";
 import { getBesideViewColumn } from "../utils/window";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { LiveLocationArray, LivePosition } from "./liveLocation";
 import { Modules } from "./module";
 import { getVisibleEditor } from "./windowUtils";
@@ -30,14 +30,17 @@ const MAX_HISTORY_SIZE = 20;
 /**
  * Update location before and after awaiting the given promise, which is
  * expected to jump to new location.
- *
- * @param column View column to monitor for changes, defaults to active column.
- * @param onlyWhenChanged Only update history if there was a jump.
  */
 export async function updateHistory<T>(
   jump: Thenable<T>,
   options?: {
+    /**
+     * View column to monitor for changes, defaults to active column.
+     */
     column?: ViewColumn;
+    /**
+     * Only update history if there was a jump.
+     */
     onlyWhenChanged?: boolean;
   },
 ): Promise<T> {
