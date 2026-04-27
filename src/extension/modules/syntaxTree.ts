@@ -36,8 +36,7 @@ const logger = new ModuleLogger({ name: "syntaxTree" });
 export function nodeOffsetRange(node: SyntaxNode): NumRange {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
-  if (!node_.offsetRange_)
-    node_.offsetRange_ = new NumRange(node.startIndex, node.endIndex);
+  node_.offsetRange_ ??= new NumRange(node.startIndex, node.endIndex);
   return node_.offsetRange_;
 }
 
@@ -45,27 +44,24 @@ export function nodeRange(node: SyntaxNode): Range {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
 
-  if (!node_.range_) node_.range_ = new Range(nodeStart(node), nodeEnd(node));
+  node_.range_ ??= new Range(nodeStart(node), nodeEnd(node));
   return node_.range_;
 }
 
 export function nodeStart(node: SyntaxNode): Position {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
-  if (!node_.start_)
-    node_.start_ = new Position(
-      node.startPosition.row,
-
-      node.startPosition.column,
-    );
+  node_.start_ ??= new Position(
+    node.startPosition.row,
+    node.startPosition.column,
+  );
   return node_.start_;
 }
 
 export function nodeEnd(node: SyntaxNode): Position {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-explicit-any
   const node_ = node as any;
-  if (!node_.end_)
-    node_.end_ = new Position(node.endPosition.row, node.endPosition.column);
+  node_.end_ ??= new Position(node.endPosition.row, node.endPosition.column);
   return node_.end_;
 }
 
@@ -105,7 +101,7 @@ class DocumentContext {
   private readonly language: TreeSitter.Language;
 
   get isUpToDate() {
-    return this.tree && this.tree.version === this.document.version;
+    return this.tree?.version === this.document.version;
   }
 
   updateTree() {
@@ -224,9 +220,9 @@ function onDidChangeVisibleTextEditors(editors: readonly TextEditor[]) {
       try {
         await language.load();
       } catch (err) {
-        throw new Error(
-          `Loading tree-sitter language "${languageId} failed: ${String(err)}`,
-        );
+        throw new Error(`Loading tree-sitter language "${languageId} failed`, {
+          cause: err,
+        });
       }
     }),
   );

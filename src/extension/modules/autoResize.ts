@@ -17,9 +17,9 @@ async function evenEditorWidths() {
 }
 
 async function updateEnabled(enabled?: boolean) {
-  if (enabled === undefined) enabled = config.enabled.get();
-  if (featureEnabled !== !!enabled) {
-    featureEnabled = !!enabled;
+  enabled ??= config.enabled.get();
+  if (featureEnabled !== enabled) {
+    featureEnabled = enabled;
     logger.info(`Auto-resize ${featureEnabled ? "enabled" : "disabled"}`);
   }
   await (featureEnabled ? doAutoResize() : evenEditorWidths());

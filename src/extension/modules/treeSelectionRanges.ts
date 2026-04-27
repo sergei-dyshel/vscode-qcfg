@@ -1,3 +1,4 @@
+import { str } from "@sergei-dyshel/typescript";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import {
   positionAsRange,
@@ -39,7 +40,7 @@ function computeSelectionRange(
   }
 
   logger.trace(
-    `Syntax-based selection range for ${positionToString(position)}: ${ranges}`,
+    str`Syntax-based selection range for ${positionToString(position)}: ${ranges}`,
   );
 
   const topSelRange = new SelectionRange(positionAsRange(position));

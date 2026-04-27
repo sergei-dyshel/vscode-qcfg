@@ -62,7 +62,7 @@ class TaskDescriptor {
 }
 
 /**
- * What to do when there is already running task with same @TaskDescriptor.
+ * What to do when there is already running task with same `TaskDescriptor`.
  */
 export enum TaskConfilictPolicy {
   /** Abort current task */
@@ -93,17 +93,15 @@ export class TaskRun {
   async start(conflictPolicy?: TaskConfilictPolicy): Promise<void> {
     const previous = allRuns.getValue(this.desc);
     if (previous) {
-      if (!conflictPolicy) {
-        conflictPolicy = await MessageDialog.showModal(
-          MessageDialog.WARNING,
-          `Task "${this.task.name} is already running. Would like to wait for it, cancel it or abort?`,
-          [
-            TaskConfilictPolicy.WAIT,
-            TaskConfilictPolicy.CANCEL_PREVIOUS,
-            TaskConfilictPolicy.ABORT_CURRENT,
-          ],
-        );
-      }
+      conflictPolicy ??= await MessageDialog.showModal(
+        MessageDialog.WARNING,
+        `Task "${this.task.name} is already running. Would like to wait for it, cancel it or abort?`,
+        [
+          TaskConfilictPolicy.WAIT,
+          TaskConfilictPolicy.CANCEL_PREVIOUS,
+          TaskConfilictPolicy.ABORT_CURRENT,
+        ],
+      );
       switch (conflictPolicy) {
         case undefined:
         case TaskConfilictPolicy.ABORT_CURRENT:

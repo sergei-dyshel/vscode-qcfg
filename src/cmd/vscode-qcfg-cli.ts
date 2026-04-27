@@ -1,18 +1,17 @@
 /* eslint-disable class-methods-use-this */
-import { existsSync } from "node:fs";
+import { optique as opt } from "@sergei-dyshel/node";
 import {
   configureLogging,
   LogLevel,
   LogLevels,
 } from "@sergei-dyshel/node/logging";
-import { IdentifiedClient } from "../library/remoteClient";
-import { MultiClient } from "../library/remoteClient";
-import { parseNumber } from "@sergei-dyshel/typescript/string";
-import { optique as opt } from "@sergei-dyshel/node";
-import { ElementType } from "@sergei-dyshel/typescript/types";
 import { mapAsync } from "@sergei-dyshel/typescript/array";
-import { basename } from "node:path";
 import { assert } from "@sergei-dyshel/typescript/error";
+import { parseNumber } from "@sergei-dyshel/typescript/string";
+import { ElementType } from "@sergei-dyshel/typescript/types";
+import { existsSync } from "node:fs";
+import { basename } from "node:path";
+import { IdentifiedClient, MultiClient } from "../library/remoteClient";
 
 const globalOptions = opt.object({
   verbose: opt.withDefault(
@@ -258,7 +257,7 @@ class CliApp {
   }
 
   async openFile(args: opt.InferValue<typeof openFileCommand>) {
-    const [path, line = undefined, col = undefined] = args.file.split(":");
+    const [path, line, col] = args.file.split(":");
     const client = await this.getClient(args.instance, path);
     assert(existsSync(path), `File "${path}" does not exist`);
     return client.trpc.openFile.mutate({

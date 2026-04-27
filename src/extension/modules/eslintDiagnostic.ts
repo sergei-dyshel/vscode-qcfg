@@ -1,3 +1,5 @@
+import { abbrevMatch } from "@sergei-dyshel/typescript/string";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CompletionItemProvider,
   CompletionList,
@@ -8,9 +10,7 @@ import type {
   TextDocument,
 } from "vscode";
 import { CompletionItem, languages, Range } from "vscode";
-import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import { getCompletionPrefix } from "./documentUtils";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { offsetPosition } from "./textUtils";
 
@@ -58,6 +58,7 @@ function activate(context: ExtensionContext) {
     languages.registerCompletionItemProvider(
       { pattern: "**/.eslintrc.*" },
       CompletionsFromDiagnosticsProvider,
+      // eslint-disable-next-line @typescript-eslint/no-misused-spread
       ..."'\"-/@abcdefghijklmnopqrstuvwxyz",
     ),
     listen(languages.onDidChangeDiagnostics, onDidChangeDiagnostics),

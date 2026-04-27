@@ -5,7 +5,6 @@ import { parse } from "node:path";
 import type { ExtensionContext } from "vscode";
 
 declare global {
-  // eslint-disable-next-line no-var
   var qcfg: Record<string, object>;
 }
 

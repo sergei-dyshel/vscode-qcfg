@@ -1,6 +1,6 @@
+import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import type { LocationLink, TextDocument } from "vscode";
 import { Location, Range, Uri, workspace } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { offsetPosition } from "../modules/textUtils";
 
 /**
@@ -23,8 +23,8 @@ export function resolveLocationLinks(
  * Generate text preview range with some text before and after the range.
  *
  * Produces result similiar to preview texts in Peek dialog. See
- * `FilePreview.preview` in VScode's repo for original algo. If {@param
- * suffixLen} is not specified preview will be until the end of string.
+ * `FilePreview.preview` in VScode's repo for original algo. If `suffixLen` is
+ * not specified preview will be until the end of string.
  *
  * @returns Preview text and offsets of the range inside the preview (usefull
  *   for highlights)
@@ -35,11 +35,11 @@ export function documentRangePreview(
   prefixLen?: number,
   suffixLen?: number,
 ): [preview: string, start: number, end: number] {
-  if (prefixLen === undefined) prefixLen = 8;
+  prefixLen ??= 8;
   range = document.validateRange(range);
   let start = range.start;
   let end = range.end;
-  if (suffixLen === undefined) suffixLen = 1000; // some big value
+  suffixLen ??= 1000; // some big value
   start = start.with(
     undefined /* line */,
     Math.max(start.character - prefixLen, 0),

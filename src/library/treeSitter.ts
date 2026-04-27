@@ -1,4 +1,8 @@
+import { RootLogger } from "@sergei-dyshel/node/logging";
+import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { removePrefix } from "@sergei-dyshel/typescript/string";
+import { readdir } from "node:fs/promises";
+import { join, parse } from "node:path";
 import {
   Edit,
   Language,
@@ -8,10 +12,6 @@ import {
   Point as TreeSitterPoint,
   Range as TreeSitterRange,
 } from "web-tree-sitter";
-import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { readdir } from "node:fs/promises";
-import { join, parse } from "node:path";
-import { RootLogger } from "@sergei-dyshel/node/logging";
 import { perfTimerify } from "./performance";
 
 const logger = RootLogger.get();
@@ -61,11 +61,9 @@ export namespace TreeSitter {
     }
 
     async load() {
-      if (!this.promise) {
-        this.promise = createParser(this.id).then((p) => {
-          this.parser = p;
-        });
-      }
+      this.promise ??= createParser(this.id).then((p) => {
+        this.parser = p;
+      });
       return this.promise;
     }
 
@@ -164,7 +162,7 @@ function treeSitterParse(
     if (tree === null) throw new Error("Timeout when parsing");
     return tree;
   } catch (err) {
-    throw new Error("TreeSitter: " + String(err));
+    throw new Error("TreeSitter parse error", { cause: err });
   }
 }
 

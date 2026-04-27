@@ -3,8 +3,11 @@ import {
   pairIter,
   removeFirst,
 } from "@sergei-dyshel/typescript/array";
+import { assert } from "@sergei-dyshel/typescript/error";
+import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { getActiveTextEditor, positionAsRange } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type {
   ExtensionContext,
   Position,
@@ -15,10 +18,7 @@ import type {
   TextEditor,
 } from "vscode";
 import { Location, workspace } from "vscode";
-import { assert } from "@sergei-dyshel/typescript/error";
-import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import { NumRange, offsetToRange } from "./documentUtils";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 export abstract class LiveLocation extends Location implements DisposableLike {
@@ -65,7 +65,7 @@ export abstract class LiveLocation extends Location implements DisposableLike {
 
   get asPosition(): LivePosition {
     assert(this instanceof LivePosition);
-    return this as LivePosition;
+    return this;
   }
 
   get isRegistered() {

@@ -19,7 +19,8 @@ import { logger } from "../logging";
  * Convert integer to array of bits starting with LSB
  */
 function numberToBitArray(x: number): Array<0 | 1> {
-  return [...x.toString(2)].reverse().map((bit) => {
+  // eslint-disable-next-line @typescript-eslint/no-misused-spread
+  return [...x.toString(2)].toReversed().map((bit) => {
     if (bit === "0") return 0;
     if (bit === "1") return 1;
     throw new Error(

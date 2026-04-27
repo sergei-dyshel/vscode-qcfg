@@ -1,5 +1,9 @@
+import { exists } from "@sergei-dyshel/node/filesystem";
+import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { QuickPickLocations, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { realpathSync } from "node:fs";
+import { join } from "node:path";
 import * as tempy from "tempy";
 import type { Location, Uri, ViewColumn, WorkspaceFolder } from "vscode";
 import {
@@ -11,11 +15,7 @@ import {
   workspace,
 } from "vscode";
 import type { default as Watcher } from "watcher" with { "resolution-mode": "require" };
-import { assertNotNull, assertNull } from "@sergei-dyshel/typescript/error";
-import { exists } from "@sergei-dyshel/node/filesystem";
 import { logger } from "../logging";
-import { join } from "node:path";
-import { realpathSync } from "node:fs";
 import { documentRangePreview } from "../utils/document";
 import { setMapAsync } from "./async";
 
@@ -117,7 +117,7 @@ export async function openTagLocation(
   let col0 = options.column ? options.column - 1 : 0;
 
   const editor = window.activeTextEditor;
-  const mustOpenNewEditor = !editor || editor.document.uri.fsPath !== filePath;
+  const mustOpenNewEditor = editor?.document.uri.fsPath !== filePath;
   const document = mustOpenNewEditor
     ? await workspace.openTextDocument(filePath)
     : editor.document;

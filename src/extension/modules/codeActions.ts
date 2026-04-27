@@ -113,8 +113,12 @@ function workspaceEditConflicts(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
 
 /** Workspace edits are equal if they apply same edits to same documents */
 function workspaceEditsEqual(wse1: WorkspaceEdit, wse2: WorkspaceEdit) {
-  const entries1 = wse1.entries().sort((e1, e2) => URI.compare(e1[0], e2[0]));
-  const entries2 = wse2.entries().sort((e1, e2) => URI.compare(e1[0], e2[0]));
+  const entries1 = wse1
+    .entries()
+    .toSorted((e1, e2) => URI.compare(e1[0], e2[0]));
+  const entries2 = wse2
+    .entries()
+    .toSorted((e1, e2) => URI.compare(e1[0], e2[0]));
   return arrayEquals(
     entries1,
     entries2,

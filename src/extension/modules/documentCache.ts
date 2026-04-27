@@ -1,13 +1,13 @@
 import { Dictionary } from "@buzz-dee/typescript-collections";
+import { str } from "@sergei-dyshel/typescript";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, TextDocument, Uri } from "vscode";
 import { workspace } from "vscode";
 import { logger } from "../logging";
-import { str } from "@sergei-dyshel/typescript";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 
 export function registerDocumentUriDict<V>(dict: Dictionary<Uri, V>) {
-  uriDicts.push(dict as Dictionary<Uri, unknown>);
+  uriDicts.push(dict);
 }
 
 // Private

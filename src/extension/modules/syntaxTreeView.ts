@@ -2,6 +2,7 @@ import { stringify } from "@sergei-dyshel/typescript";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { ellipsize } from "@sergei-dyshel/typescript/string";
 import { Commands, rangeAsSelection } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type {
   ExtensionContext,
   Range,
@@ -12,7 +13,6 @@ import type {
 import { window } from "vscode";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import type { SyntaxTreeUpdatedEvent } from "./syntaxTree";
 import { nodeRange, onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
@@ -30,7 +30,7 @@ const treeProvider: TreeProvider = {
     }
     const document = editor.document;
     const tree = SyntaxTrees.get(document);
-    if (!currentRoot || currentRoot.syntaxNode !== tree.rootNode) {
+    if (currentRoot?.syntaxNode !== tree.rootNode) {
       if (rootCache.has(document)) currentRoot = rootCache.get(document)!;
       else {
         currentRoot = new SyntaxTreeViewNode(tree.rootNode, document);

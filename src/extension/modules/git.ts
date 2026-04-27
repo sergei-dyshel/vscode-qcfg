@@ -14,7 +14,7 @@ import {
 import { openUriExternal } from "@sergei-dyshel/vscode/open-external";
 import { dirname as dirName, relative } from "node:path";
 import type { SimpleGit } from "simple-git";
-import { default as simpleGit } from "simple-git";
+import { simpleGit } from "simple-git";
 import type { TextEditor } from "vscode";
 import { Uri, window } from "vscode";
 import { Configuration, configuration } from "../../library/config";

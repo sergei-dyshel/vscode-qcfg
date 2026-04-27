@@ -23,8 +23,8 @@ export namespace MessageDialog {
    * Should be used as more type-safe version of `window.show...Message` family
    * of functions (e.g. {@link window.showInformationMessage})
    *
-   * @param severity {@link MessageDialog.Severity}
-   * @param message {@link MessageDialog.Message}
+   * @param severity {@link Severity}
+   * @param message {@link Message}
    * @param items Array of actions. For type-safety use `[a, b] as const`
    *   notation.
    * @param onCancel Triggered when user cancels the dialog (presses ESC)
@@ -52,9 +52,8 @@ export namespace MessageDialog {
     message: Message,
     items?: string[],
     onCancel?: string,
-    // eslint-disable-next-line @typescript-eslint/no-invalid-void-type
   ): Promise<string | undefined | void> {
-    if (!items) items = [];
+    items ??= [];
     const messageItems = items.map((title) => ({
       title,
       isCloseAffordance: title === onCancel,

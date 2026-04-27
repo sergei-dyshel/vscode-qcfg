@@ -11,6 +11,7 @@ import {
   rangeAsSelection,
   reverseSelection,
 } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
 import type {
   ExtensionContext,
@@ -26,7 +27,6 @@ import { TreeSitter } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { Modules } from "./module";
 import { nodeEnd, nodeRange, nodeStart, SyntaxTrees } from "./syntaxTree";
 import { revealSelection, swapRanges } from "./textUtils";
@@ -281,8 +281,7 @@ export async function onSelectionChanged(
   event: TextEditorSelectionChangeEvent,
 ) {
   if (
-    !context ||
-    event.textEditor !== context.editor ||
+    event.textEditor !== context?.editor ||
     event.selections.length > 1 ||
     !event.selections[0].isEqual(context.selectedNodes.selection)
   )

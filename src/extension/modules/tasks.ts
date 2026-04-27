@@ -106,7 +106,7 @@ async function checkCondition(
       '"fileExists" can only be checked in context of workspace folder',
     );
     let cwd = context.workspaceFolder.uri.path;
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition, no-constant-condition
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     while (true) {
       const matches = await globAsync(when.fileExistsInParent, {
         cwd,
@@ -289,7 +289,7 @@ async function fetchQcfgTasks(options?: FetchOptions): Promise<BaseQcfgTask[]> {
   // TODO: fetch per folder
   const filteredParams = fetchAllParams().filter((fetchedParams) => {
     const { params } = fetchedParams;
-    if (!params.flags) params.flags = [];
+    params.flags ??= [];
     return !(params.flags.includes(Cfg.Flag.HIDDEN) && !options?.showHidden);
   });
 
@@ -397,14 +397,17 @@ async function createTask(
       return await generator.createTask(new TaskContext(options.folder));
     } catch (err: unknown) {
       throw new Error(
-        `Task "${label}" is not valid in folder "${options.folder.name}": ${err}`,
+        `Task "${label}" is not valid in folder "${options.folder.name}"`,
+        { cause: err },
       );
     }
   }
   try {
     return await generator.createTask(new TaskContext());
   } catch (err: unknown) {
-    throw new Error(`Task "${label}" is not valid current context : ${err}`);
+    throw new Error(`Task "${label}" is not valid current context`, {
+      cause: err,
+    });
   }
 }
 

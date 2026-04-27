@@ -1,5 +1,0 @@
-vscode.proposed.*.d.ts
-prettier.config.mjs
-eslint.config.mjs
-out/*
-dist/*

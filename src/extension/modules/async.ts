@@ -91,7 +91,7 @@ export class PromiseContext<T> {
 
 export class PromiseContextHolder<T> {
   create() {
-    if (!this.context) this.context = new PromiseContext<T>();
+    this.context ??= new PromiseContext<T>();
     return this.context;
   }
 

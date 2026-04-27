@@ -23,7 +23,7 @@ export async function showPersistentOpenDialog(
   );
   const uri = state.get();
   if (uri) {
-    if (!options) options = {};
+    options ??= {};
     options.defaultUri = Uri.file(uri);
   }
 

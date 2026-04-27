@@ -37,7 +37,6 @@ export namespace Ccls {
     ADDRESS = 1 << 7,
     IMPLICIT = 1 << 8,
 
-    // eslint-disable-next-line @typescript-eslint/prefer-literal-enum-member
     ASSIGNMENT = DEFINITION | WRITE | ADDRESS,
   }
 

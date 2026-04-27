@@ -8,13 +8,13 @@ import {
   CommandLineAction,
   CommandLineParser,
 } from "@rushstack/ts-command-line";
-import { readFileSync } from "node:fs";
-import { extname } from "node:path";
 import {
   configureLogging,
   LogLevel,
   LogLevels,
 } from "@sergei-dyshel/node/logging";
+import { readFileSync } from "node:fs";
+import { extname } from "node:path";
 import type { SyntaxTree } from "../library/treeSitter";
 import { nodeToObject, TreeSitter } from "../library/treeSitter";
 
@@ -121,6 +121,7 @@ function detectLanguage(filename: string): string {
 }
 
 async function main() {
+  // eslint-disable-next-line @typescript-eslint/no-deprecated
   await new Cli().executeWithoutErrorHandling();
 }
 
