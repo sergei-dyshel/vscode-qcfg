@@ -150,7 +150,7 @@ export class RemoteServerCommands {
   }
 }
 
-function activate(context: ExtensionContext) {
+function activate(context: ExtensionContext.Type) {
   reportErrorsAndRethrow(startServer)();
 
   context.subscriptions.push(
