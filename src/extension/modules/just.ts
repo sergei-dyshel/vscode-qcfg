@@ -14,28 +14,25 @@ import {
   reportAsyncErrors,
 } from "@sergei-dyshel/vscode/error-handling";
 import path, { basename, extname } from "node:path";
-import {
+import type {
   CancellationToken,
   ExtensionContext,
   FileCreateEvent,
   FileDeleteEvent,
   FileRenameEvent,
-  ProcessExecution,
   ProviderResult,
-  Task,
   TaskProvider,
-  tasks,
   TextDocument,
   TextDocumentChangeEvent,
   Uri,
-  window,
-  workspace,
   WorkspaceFolder,
 } from "vscode";
+import { ProcessExecution, Task, tasks, window, workspace } from "vscode";
 import { configuration } from "../../library/config";
 import { perfTimerifyMethod } from "../../library/performance";
 import { Modules } from "./module";
-import { runSubprocessAndWait, SubprocessOptions } from "./subprocess";
+import type { SubprocessOptions } from "./subprocess";
+import { runSubprocessAndWait } from "./subprocess";
 
 const config = configuration.just;
 

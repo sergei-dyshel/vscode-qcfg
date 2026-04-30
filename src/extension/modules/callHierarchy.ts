@@ -22,6 +22,7 @@ import type {
   Range,
   TextDocument,
   Uri,
+  Location,
 } from "vscode";
 import {
   CallHierarchyIncomingCall,
@@ -29,7 +30,6 @@ import {
   CancellationTokenSource,
   commands,
   languages,
-  Location,
   SymbolKind,
   TreeItem,
   TreeItemCollapsibleState,

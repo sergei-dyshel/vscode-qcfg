@@ -17,7 +17,8 @@ import type { SimpleGit } from "simple-git";
 import { simpleGit } from "simple-git";
 import type { TextEditor } from "vscode";
 import { Uri, window } from "vscode";
-import { Configuration, configuration } from "../../library/config";
+import type { Configuration } from "../../library/config";
+import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 
 const logger = new ModuleLogger();

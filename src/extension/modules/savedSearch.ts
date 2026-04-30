@@ -14,7 +14,7 @@ import {
   URI,
 } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import { type Location, type Uri } from "vscode";
+import type { Location, Uri } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { workspaceResolveSymlink } from "../utils/workspace";

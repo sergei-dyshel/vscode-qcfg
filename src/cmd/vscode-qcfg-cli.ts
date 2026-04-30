@@ -8,7 +8,7 @@ import {
 import { mapAsync } from "@sergei-dyshel/typescript/array";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { parseNumber } from "@sergei-dyshel/typescript/string";
-import { ElementType } from "@sergei-dyshel/typescript/types";
+import type { ElementType } from "@sergei-dyshel/typescript/types";
 import { existsSync } from "node:fs";
 import { basename } from "node:path";
 import { IdentifiedClient, MultiClient } from "../library/remoteClient";

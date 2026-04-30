@@ -10,8 +10,8 @@ import {
   rangeIsLinewise,
 } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import type { ExtensionContext, TextEditor } from "vscode";
-import { commands, env, Range, ThemeColor, workspace } from "vscode";
+import type { ExtensionContext, TextEditor, Range } from "vscode";
+import { commands, env, ThemeColor, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { expandSelectionLinewise, replaceText } from "./editing";

@@ -5,8 +5,8 @@ import {
   ModuleLogger,
 } from "@sergei-dyshel/node/logging";
 import { isSubPath } from "@sergei-dyshel/node/path";
+import type { TRPCClient } from "@sergei-dyshel/node/trpc";
 import {
-  TRPCClient,
   createTRPCClient,
   httpLink,
   loggerLink,

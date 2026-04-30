@@ -11,8 +11,14 @@ import {
   URI,
 } from "@sergei-dyshel/vscode";
 import { realpathSync } from "node:fs";
-import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
-import { commands, extensions, languages, Location, Uri, window } from "vscode";
+import type {
+  ExtensionContext,
+  Position,
+  Range,
+  TextDocument,
+  Location,
+} from "vscode";
+import { commands, extensions, languages, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
 import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";

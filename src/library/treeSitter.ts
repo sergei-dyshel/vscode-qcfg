@@ -3,15 +3,13 @@ import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
 import { removePrefix } from "@sergei-dyshel/typescript/string";
 import { readdir } from "node:fs/promises";
 import { join, parse } from "node:path";
-import {
+import type {
   Edit,
-  Language,
-  Parser,
-  Node as SyntaxNode,
   Tree,
   Point as TreeSitterPoint,
   Range as TreeSitterRange,
 } from "web-tree-sitter";
+import { Language, Parser, Node as SyntaxNode } from "web-tree-sitter";
 import { perfTimerify } from "./performance";
 
 const logger = RootLogger.get();

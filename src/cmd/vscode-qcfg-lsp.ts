@@ -4,12 +4,14 @@ import {
   LogLevel,
   RootLogger,
 } from "@sergei-dyshel/node/logging";
+import type {
+  InitializeParams,
+  InitializeResult,
+} from "vscode-languageserver/node";
 import {
   createConnection,
   ProposedFeatures,
-  InitializeParams,
   TextDocumentSyncKind,
-  InitializeResult,
 } from "vscode-languageserver/node";
 import { open } from "node:fs/promises";
 
