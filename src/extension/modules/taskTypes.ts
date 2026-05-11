@@ -8,7 +8,6 @@ import {
 import type { BaseQuickPickItem } from "@sergei-dyshel/vscode";
 import { QuickPickButtons } from "@sergei-dyshel/vscode";
 import { terminalMoveIntoNewWindow } from "@sergei-dyshel/vscode/builtin-commands";
-import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import { dirname as dirName, relative } from "node:path";
 import type {
   FindTextInFilesOptions2,
@@ -30,6 +29,7 @@ import {
   window,
   workspace,
 } from "vscode";
+import { showOsNotification } from "../../interop";
 import { Configuration } from "../../library/config";
 import { logger } from "../logging";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
@@ -391,15 +391,12 @@ export class TerminalTask extends BaseQcfgTask {
       void LangClientCommands.refresh();
     }
     if (!success && params.flags?.includes(Cfg.Flag.NOTIFY_ON_FAILURE)) {
-      reportAsyncErrors(
-        commands.executeCommand(
-          "qcfg.showOsNotification",
-          `Task "${this.task.name}" failed with code ${this.taskRun.exitCode}`,
-          {
-            timeoutSec: 0,
-            unfocusedOnly: true,
-          },
-        ),
+      void showOsNotification.run(
+        `Task "${this.task.name}" failed with code ${this.taskRun.exitCode}`,
+        {
+          timeoutSec: 0,
+          unfocusedOnly: true,
+        },
       );
     }
     let action = success ? params.onSuccess : params.onFailure;

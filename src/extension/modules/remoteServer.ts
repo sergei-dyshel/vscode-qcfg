@@ -6,6 +6,7 @@ import {
   ExtensionContext,
   getWindowTitle,
   getWorkspaceRoot,
+  Modules,
   positionAsRange,
   rangeAsSelection,
 } from "@sergei-dyshel/vscode";
@@ -15,13 +16,12 @@ import {
   reportErrorsAndRethrow,
 } from "@sergei-dyshel/vscode/error-handling";
 import { commands, Position, Uri, window, workspace } from "vscode";
+import { focusWindow } from "../../interop";
 import { configuration } from "../../library/config";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "@sergei-dyshel/vscode";
 import { openRemoteFileViaSsh } from "./sshFs";
-import { focusWindow } from "./windowState";
 
 export interface IdentifyResult {
   workspaceFile?: string;
@@ -76,14 +76,14 @@ const remoteRouter = trpc.router({
                 new Position(input.line - 1, (input.column ?? 1) - 1),
               ),
             );
-      await focusWindow();
+      await focusWindow.run();
       await window
         .showTextDocument(Uri.file(input.path), { selection })
         .then(() => {});
     }),
 
   openSsh: procedure.input(zod.string()).mutation(async ({ input: path }) => {
-    await focusWindow();
+    await focusWindow.run();
     await openRemoteFileViaSsh(path);
   }),
 

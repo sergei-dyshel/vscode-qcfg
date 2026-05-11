@@ -11,6 +11,9 @@
   "engines": {
     "vscode": "^1.105.0"
   },
+  "exports": {
+    "./interop": "./src/interop.ts"
+  },
   "enabledApiProposals": [
     "quickDiffProvider",
     "findTextInFiles",
@@ -264,10 +267,6 @@
         },
         {
           "command": "qcfg.tagdb.create",
-          "when": "false"
-        },
-        {
-          "command": "qcfg.test.osNotification",
           "when": "false"
         },
         {
@@ -1022,11 +1021,6 @@
       },
       {
         "category": "qcfg",
-        "command": "qcfg.test.osNotification",
-        "title": "Test OS notification"
-      },
-      {
-        "category": "qcfg",
         "command": "qcfg.toggleReadOnly",
         "title": "Toggle workspace READ-ONLY"
       },
@@ -1093,11 +1087,6 @@
         "title": "Remove",
         "enablement": "view == qcfgTreeView && viewItem == removable",
         "icon": "$(close)"
-      },
-      {
-        "category": "qcfg",
-        "command": "qcfg.window.focus",
-        "title": "Focus window"
       },
       {
         "category": "qcfg",
