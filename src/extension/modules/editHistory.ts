@@ -34,7 +34,7 @@ import { baseCommandsMetadata } from "../common";
 import { NumRange } from "./documentUtils";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { LiveRange } from "./liveLocation";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { offsetPosition } from "./textUtils";
 const HISTORY_SIZE = 20;
 

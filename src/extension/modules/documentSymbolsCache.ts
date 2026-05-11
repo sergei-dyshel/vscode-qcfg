@@ -7,7 +7,7 @@ import type {
 import { workspace } from "vscode";
 import { retrieveDocumentSymbols } from "../utils/symbol";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const documentSymbolsCache = new Map<string, DocumentSymbol[]>();
 

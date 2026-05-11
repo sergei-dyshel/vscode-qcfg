@@ -5,7 +5,7 @@ import { str } from "@sergei-dyshel/typescript";
 import { join } from "node:path";
 import { existsSync } from "node:fs";
 import { parseJsonFileSync } from "./json";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 export const colorThemeFiles: Record<string, string | undefined> = {};
 

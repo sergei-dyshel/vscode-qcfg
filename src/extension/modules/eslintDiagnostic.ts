@@ -11,7 +11,7 @@ import type {
 } from "vscode";
 import { CompletionItem, languages, Range } from "vscode";
 import { getCompletionPrefix } from "./documentUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { offsetPosition } from "./textUtils";
 
 const eslintRules = new Set<string>();

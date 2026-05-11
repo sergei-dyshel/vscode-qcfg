@@ -34,7 +34,6 @@ import "./modules/liveLocation";
 import "./modules/locationTree";
 import "./modules/misc";
 import "./modules/mise";
-import "./modules/module";
 import "./modules/multipleSelection";
 import "./modules/notes";
 import "./modules/notificationMessage";

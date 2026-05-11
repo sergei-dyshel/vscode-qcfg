@@ -19,7 +19,7 @@ import type {
 } from "vscode";
 import { Location, workspace } from "vscode";
 import { NumRange, offsetToRange } from "./documentUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 export abstract class LiveLocation extends Location implements DisposableLike {
   private registered = false;

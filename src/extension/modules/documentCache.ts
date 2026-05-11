@@ -4,7 +4,7 @@ import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, TextDocument, Uri } from "vscode";
 import { workspace } from "vscode";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 export function registerDocumentUriDict<V>(dict: Dictionary<Uri, V>) {
   uriDicts.push(dict);

@@ -7,7 +7,7 @@ import { Commands } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext } from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 type Callback = () => Promise<void>;
 type Resolve = () => void;

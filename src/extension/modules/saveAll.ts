@@ -3,7 +3,7 @@ import { Uri } from "vscode";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../logging";
 import * as fileUtils from "./fileUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const GRACE_PERIOD_MS = 200;
 

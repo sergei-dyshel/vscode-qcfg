@@ -16,7 +16,7 @@ import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { expandSelectionLinewise, replaceText } from "./editing";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { swapRanges, trimWhitespace } from "./textUtils";
 
 let mark:

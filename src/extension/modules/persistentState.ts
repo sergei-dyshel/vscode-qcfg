@@ -22,7 +22,7 @@ import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const BACKUP_COPIES_TO_KEEP = 100;
 

@@ -39,7 +39,7 @@ import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
 import { availableLanguageConfigs, getLanguageConfig } from "./language";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,

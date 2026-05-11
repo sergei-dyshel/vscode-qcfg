@@ -8,7 +8,7 @@ import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
 import { sendDidSaveToLangClients } from "./langClient";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import * as saveAll from "./saveAll";
 import * as subprocess from "./subprocess";
 

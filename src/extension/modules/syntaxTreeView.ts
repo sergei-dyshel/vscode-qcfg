@@ -13,7 +13,7 @@ import type {
 import { window } from "vscode";
 import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import type { SyntaxTreeUpdatedEvent } from "./syntaxTree";
 import { nodeRange, onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
 import type { TreeNode, TreeProvider } from "./treeView";

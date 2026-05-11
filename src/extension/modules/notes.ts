@@ -9,7 +9,7 @@ import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { getWorkspaceRoot } from "../utils/workspace";
 import { getWorkspaceFolderByName } from "./fileUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { getVisibleEditor } from "./windowUtils";
 
 const config = configuration.newNote;

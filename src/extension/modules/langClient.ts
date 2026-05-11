@@ -41,7 +41,7 @@ import { mapAsync } from "./async";
 import { touchDocument } from "./editing";
 import type { LocationGroup } from "./locationTree";
 import { setPanelLocationGroups } from "./locationTree";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { searchWithCommand } from "./search";
 import { executeSubprocess } from "./subprocess";
 import { currentWorkspaceFolder } from "./utils";

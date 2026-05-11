@@ -19,7 +19,7 @@ import {
 import { configuration } from "../../library/config";
 import { setStatusBarBackground } from "../utils/statusBar";
 import { registerDocumentUriDict } from "./documentCache";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const config = configuration.fileDiagnostics;
 

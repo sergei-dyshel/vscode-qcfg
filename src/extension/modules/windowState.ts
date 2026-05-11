@@ -8,7 +8,7 @@ import type { ExtensionContext, WindowState } from "vscode";
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { runSubprocessSync } from "./subprocess";
 
 // eslint-disable-next-line @typescript-eslint/require-await

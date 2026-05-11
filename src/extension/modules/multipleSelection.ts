@@ -17,7 +17,7 @@ import type {
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const qcfgMultipleSelectionsMarker = new When.UserBooleanContext(
   "qcfgMultipleSelectionsMarker",

@@ -3,7 +3,7 @@ import type { ExtensionContext } from "vscode";
 import { commands } from "vscode";
 import { logger } from "../logging";
 import { MessageDialog } from "../utils/messageDialog";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 async function run() {
   const ans = await MessageDialog.showModal(

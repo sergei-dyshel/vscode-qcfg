@@ -26,7 +26,7 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const VIEW_ID = "qcfgTreeView";
 

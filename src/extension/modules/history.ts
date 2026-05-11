@@ -22,7 +22,7 @@ import { commands, window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { getBesideViewColumn } from "../utils/window";
 import { LiveLocationArray, LivePosition } from "./liveLocation";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { getVisibleEditor } from "./windowUtils";
 
 const MAX_HISTORY_SIZE = 20;

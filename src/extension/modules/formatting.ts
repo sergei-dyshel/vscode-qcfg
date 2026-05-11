@@ -3,7 +3,7 @@ import type { SourceControlResourceState, Uri } from "vscode";
 import { commands, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 // inspired by https://github.com/lacroixdavid1/vscode-format-context-menu
 

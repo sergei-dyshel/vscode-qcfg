@@ -42,7 +42,7 @@ import { getContainingSymbol, qualifiedName } from "../utils/symbol";
 import { mapAsync } from "./async";
 import { getCachedDocumentSymbols } from "./documentSymbolsCache";
 import { cclsWrapper } from "./langClient";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { executeDefinitionProvider, findProperReferences } from "./search";
 import type { TreeNode, TreeProvider } from "./treeView";
 import { QcfgTreeView } from "./treeView";

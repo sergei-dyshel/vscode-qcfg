@@ -21,7 +21,7 @@ import type {
 import { tasks, TaskScope, window } from "vscode";
 import { MessageDialog } from "../utils/messageDialog";
 import { PromiseContextHolder } from "./async";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { registerSyncTemporaryCommand } from "./utils";
 
 const logger = new ModuleLogger({ name: "taskRun" });

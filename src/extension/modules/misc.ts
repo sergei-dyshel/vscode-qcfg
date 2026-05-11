@@ -22,7 +22,7 @@ import { configuration } from "../../library/config";
 import { baseCommandsMetadata, baseSharedCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getDocumentRootThrowing } from "../utils/document";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { executeSubprocess } from "./subprocess";
 
 function openOrCreateTerminal(name: string, cwd: string) {

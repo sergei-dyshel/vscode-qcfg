@@ -11,7 +11,7 @@ import { languages, SelectionRange } from "vscode";
 import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
 import { TreeSitter } from "../../library/treeSitter";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { nodeRange, SyntaxTrees } from "./syntaxTree";
 import { trimInner } from "./textUtils";
 import { findContainingNode } from "./treeSitter";

@@ -27,7 +27,7 @@ import { nodeCompare, TreeSitter } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
 import { mapAsync } from "./async";
 import { NumRange } from "./documentUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const UPDATE_DELAY_MS = 1000;
 

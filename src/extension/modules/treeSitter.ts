@@ -27,7 +27,7 @@ import { TreeSitter } from "../../library/treeSitter";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { nodeEnd, nodeRange, nodeStart, SyntaxTrees } from "./syntaxTree";
 import { revealSelection, swapRanges } from "./textUtils";
 

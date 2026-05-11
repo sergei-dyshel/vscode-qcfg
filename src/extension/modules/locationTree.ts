@@ -11,7 +11,7 @@ import { ThemeIcon, Uri, window, workspace } from "vscode";
 import { documentRangePreview } from "../utils/document";
 import { mapSomeAsyncAndZip } from "./async";
 import { LiveLocation } from "./liveLocation";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import type { TreeNode, TreeProvider } from "./treeView";
 import { QcfgTreeView, StaticTreeNode } from "./treeView";
 

@@ -9,7 +9,7 @@ import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { colorThemeFiles } from "./language";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const SECTION = "workbench.colorTheme";
 const MEMENTO_PERSIST_KEY = "qcfg.colors.persistent";

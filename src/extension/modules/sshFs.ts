@@ -9,7 +9,7 @@ import type {
 } from "vscode";
 import { EventEmitter, FileType, Uri, window, workspace } from "vscode";
 import { getTempFile } from "./fileUtils";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { runSubprocessAndWait } from "./subprocess";
 
 const SCHEME = "qsshfs";

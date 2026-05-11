@@ -12,7 +12,7 @@ import { baseCommandsMetadata } from "../common";
 import { getDocumentRoot } from "../utils/document";
 import { getGtagsDefinitionsInWorkspace } from "./gtags";
 import { isAnyLangClientRunning } from "./langClient";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { adjustRangeInParsedPosition } from "./parseLocations";
 import { saveAndPeekSearch } from "./savedSearch";
 import * as subprocess from "./subprocess";

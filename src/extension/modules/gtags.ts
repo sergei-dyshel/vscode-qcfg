@@ -47,7 +47,7 @@ import { PromiseQueue } from "./async";
 import { openTagLocation } from "./fileUtils";
 import { wrapWithHistoryUpdate } from "./history";
 import { isAnyLangClientRunning } from "./langClient";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import * as saveAll from "./saveAll";
 import * as subprocess from "./subprocess";
 import { runTaskAndGetLocations } from "./tasks";

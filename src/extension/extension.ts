@@ -2,7 +2,6 @@ import { str } from "@sergei-dyshel/typescript";
 import { join } from "node:path";
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
 import { TreeSitter } from "../library/treeSitter";
-import { Modules } from "./modules/module";
 import { setExtensionContext } from "./utils/extensionContext";
 
 import { installSourceMapSupport } from "@sergei-dyshel/node/callsites";
@@ -11,6 +10,7 @@ import {
   Commands,
   ExtensionContext,
   ExtensionUpdateChecker,
+  Modules,
   ProposedApi,
 } from "@sergei-dyshel/vscode";
 import "./allModules";

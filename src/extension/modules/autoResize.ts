@@ -5,7 +5,7 @@ import { commands, window } from "vscode";
 import { configuration } from "../../library/config";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const config = configuration.autoResize;
 

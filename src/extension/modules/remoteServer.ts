@@ -19,7 +19,7 @@ import { configuration } from "../../library/config";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 import { openRemoteFileViaSsh } from "./sshFs";
 import { focusWindow } from "./windowState";
 

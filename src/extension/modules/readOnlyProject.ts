@@ -11,7 +11,7 @@ import type {
 import { window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { MessageDialog } from "../utils/messageDialog";
-import { Modules } from "./module";
+import { Modules } from "@sergei-dyshel/vscode";
 
 const MEMENTO_KEY = "qcfgIsReadOnly";
 
