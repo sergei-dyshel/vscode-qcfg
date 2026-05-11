@@ -1,6 +1,9 @@
 import { Commands, getWindowTitle } from "@sergei-dyshel/vscode";
 import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
+import type { ExtensionContext } from "vscode";
+import { commands } from "vscode";
 import { baseCommandsMetadata } from "../common";
+import { Modules } from "@sergei-dyshel/vscode";
 import { executeSubprocess } from "./subprocess";
 import { focusWindow, isWindowFocused } from "./windowState";
 
@@ -13,7 +16,7 @@ interface MacOsNotificationOptions {
 }
 
 /** Type of action that happens on MacOs notification */
-export enum MacOsNotificationAction {
+enum MacOsNotificationAction {
   /** Notification timed out {@link MacOsNotificationOptions.timeoutSec} */
   TIMEOUT = "timeout",
   /** Notification dismissed or closed (by clicking close action) */
@@ -71,7 +74,7 @@ async function showMacOsNotification<A extends string>(
   return resJson.activationType;
 }
 
-export interface OsNotificationOptions
+interface OsNotificationOptions
   extends Omit<MacOsNotificationOptions, "title" | "subtitle"> {
   /** Only show when not focused */
   unfocusedOnly?: boolean;
@@ -82,10 +85,7 @@ export interface OsNotificationOptions
  *
  * When user clicks on notification focus the window.
  */
-export function showOsNotification(
-  message: string,
-  options?: OsNotificationOptions,
-) {
+function showOsNotification(message: string, options?: OsNotificationOptions) {
   reportAsyncErrors(showOsNotificationAsync(message, options));
 }
 
@@ -119,3 +119,11 @@ export class OsNotificationCommands {
     });
   }
 }
+
+function activate(context: ExtensionContext) {
+  context.subscriptions.push(
+    commands.registerCommand("qcfg.showOsNotification", showOsNotification),
+  );
+}
+
+Modules.register(activate);

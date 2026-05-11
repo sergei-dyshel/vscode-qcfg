@@ -8,6 +8,7 @@ import {
 import type { BaseQuickPickItem } from "@sergei-dyshel/vscode";
 import { QuickPickButtons } from "@sergei-dyshel/vscode";
 import { terminalMoveIntoNewWindow } from "@sergei-dyshel/vscode/builtin-commands";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import { dirname as dirName, relative } from "node:path";
 import type {
   FindTextInFilesOptions2,
@@ -37,7 +38,6 @@ import { mapAsync, mapAsyncSequential } from "./async";
 import { peekLocations } from "./fileUtils";
 import { editJsonPath } from "./json";
 import { LangClientCommands } from "./langClient";
-import { showOsNotification } from "./osNotification";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,
@@ -391,12 +391,15 @@ export class TerminalTask extends BaseQcfgTask {
       void LangClientCommands.refresh();
     }
     if (!success && params.flags?.includes(Cfg.Flag.NOTIFY_ON_FAILURE)) {
-      showOsNotification(
-        `Task "${this.task.name}" failed with code ${this.taskRun.exitCode}`,
-        {
-          timeoutSec: 0,
-          unfocusedOnly: true,
-        },
+      reportAsyncErrors(
+        commands.executeCommand(
+          "qcfg.showOsNotification",
+          `Task "${this.task.name}" failed with code ${this.taskRun.exitCode}`,
+          {
+            timeoutSec: 0,
+            unfocusedOnly: true,
+          },
+        ),
       );
     }
     let action = success ? params.onSuccess : params.onFailure;
