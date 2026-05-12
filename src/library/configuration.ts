@@ -406,6 +406,10 @@ const spec = {
   gtags: Config.section({
     title: "Gtags",
     properties: {
+      enabled: Config.property({
+        schema: Config.boolean(false),
+        description: "Enable Gtags features",
+      }),
       workspaceSymbols: Config.property({
         schema: Config.boolean(false),
         description: "Use gtags as workspace symbols provider",
@@ -413,6 +417,15 @@ const spec = {
       hover: Config.property({
         schema: Config.boolean(false),
         description: "Use gtags hover symbol provider",
+      }),
+    },
+  }),
+  ctags: Config.section({
+    title: "Ctags",
+    properties: {
+      enabled: Config.property({
+        schema: Config.boolean(false),
+        description: "Enable Ctags features",
       }),
     },
   }),

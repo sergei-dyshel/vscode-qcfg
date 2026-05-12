@@ -587,12 +587,14 @@
       {
         "category": "qcfg",
         "command": "qcfg.gtags.definition",
-        "title": "Open gtags definition (current folder and up)"
+        "title": "Open gtags definition (current folder and up)",
+        "enablement": "config.qcfg.gtags.enabled"
       },
       {
         "category": "qcfg",
         "command": "qcfg.gtags.workspace",
-        "title": "Show gtags for entire workspace"
+        "title": "Show gtags for entire workspace",
+        "enablement": "config.qcfg.gtags.enabled"
       },
       {
         "category": "qcfg",
@@ -832,7 +834,8 @@
       {
         "category": "qcfg",
         "command": "qcfg.search.GtagsCtagsDefinition",
-        "title": "Find definitions using gtags/ctags"
+        "title": "Find definitions using gtags/ctags",
+        "enablement": "config.qcfg.ctags.enabled"
       },
       {
         "category": "qcfg",
@@ -2177,7 +2180,8 @@
       },
       {
         "command": "qcfg.gtags.workspace",
-        "key": "cmd+u"
+        "key": "cmd+u",
+        "when": "config.qcfg.gtags.enabled"
       },
       {
         "command": "qcfg.history.backward",
@@ -2279,7 +2283,8 @@
       },
       {
         "command": "qcfg.search.GtagsCtagsDefinition",
-        "key": "alt+d"
+        "key": "alt+d",
+        "when": "config.qcfg.ctags.enabled"
       },
       {
         "command": "qcfg.search.references",
@@ -3205,24 +3210,43 @@
         "title": "Gtags",
         "order": 7,
         "properties": {
-          "qcfg.gtags.workspaceSymbols": {
+          "qcfg.gtags.enabled": {
             "type": "boolean",
             "default": false,
             "order": 0,
+            "description": "Enable Gtags features"
+          },
+          "qcfg.gtags.workspaceSymbols": {
+            "type": "boolean",
+            "default": false,
+            "order": 1,
             "description": "Use gtags as workspace symbols provider"
           },
           "qcfg.gtags.hover": {
             "type": "boolean",
             "default": false,
-            "order": 1,
+            "order": 2,
             "description": "Use gtags hover symbol provider"
+          }
+        }
+      },
+      {
+        "id": "ctags",
+        "title": "Ctags",
+        "order": 8,
+        "properties": {
+          "qcfg.ctags.enabled": {
+            "type": "boolean",
+            "default": false,
+            "order": 0,
+            "description": "Enable Ctags features"
           }
         }
       },
       {
         "id": "configDir",
         "title": "Config Directory",
-        "order": 8,
+        "order": 9,
         "properties": {
           "qcfg.configDir.global": {
             "type": "string",
@@ -3241,7 +3265,7 @@
       {
         "id": "fileDiagnostics",
         "title": "File Diagnostics",
-        "order": 9,
+        "order": 10,
         "properties": {
           "qcfg.fileDiagnostics.show": {
             "type": "boolean",
@@ -3275,7 +3299,7 @@
       {
         "id": "langClient",
         "title": "Language Client",
-        "order": 10,
+        "order": 11,
         "properties": {
           "qcfg.langClient.remote": {
             "type": "boolean",
@@ -3288,7 +3312,7 @@
       {
         "id": "clangd",
         "title": "Clangd",
-        "order": 11,
+        "order": 12,
         "properties": {
           "qcfg.clangd.restartCommand": {
             "type": "array",
@@ -3317,7 +3341,7 @@
       {
         "id": "ccls",
         "title": "CCLS",
-        "order": 12,
+        "order": 13,
         "properties": {
           "qcfg.ccls.clearCacheCommand": {
             "type": "array",
@@ -3344,7 +3368,7 @@
       {
         "id": "todo",
         "title": "TODO",
-        "order": 13,
+        "order": 14,
         "properties": {
           "qcfg.todo.keywords": {
             "type": "array",
@@ -3360,7 +3384,7 @@
       {
         "id": "just",
         "title": "Just",
-        "order": 14,
+        "order": 15,
         "properties": {
           "qcfg.just.enable": {
             "type": "boolean",
@@ -3401,7 +3425,7 @@
       {
         "id": "mise",
         "title": "Mise",
-        "order": 15,
+        "order": 16,
         "properties": {
           "qcfg.mise.command": {
             "anyOf": [

@@ -1,5 +1,5 @@
 import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
-import { Commands } from "@sergei-dyshel/vscode";
+import { Commands, Modules } from "@sergei-dyshel/vscode";
 import { handleError } from "@sergei-dyshel/vscode/error-handling";
 import type {
   CancellationToken,
@@ -8,15 +8,17 @@ import type {
   TextDocument,
 } from "vscode";
 import { DocumentSymbol, languages, Location, SymbolKind } from "vscode";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { getDocumentRoot } from "../utils/document";
 import { getGtagsDefinitionsInWorkspace } from "./gtags";
 import { isAnyLangClientRunning } from "./langClient";
-import { Modules } from "@sergei-dyshel/vscode";
 import { adjustRangeInParsedPosition } from "./parseLocations";
 import { saveAndPeekSearch } from "./savedSearch";
 import * as subprocess from "./subprocess";
 import { getCursorWordContext } from "./utils";
+
+const config = configuration.ctags;
 
 const C_KINDS =
   "m" /* struct members  */ +
@@ -185,7 +187,12 @@ async function getCtagsDefinitions(document: TextDocument, word: string) {
     .map((symbol) => new Location(document.uri, symbol.selectionRange));
 }
 
-@Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "search",
+  when: config.enabled.when,
+  enablement: config.enabled.when,
+})
 export class CtagsCommands {
   @Commands.GlobalCommand({
     title: "Find definitions using gtags/ctags",
@@ -209,9 +216,11 @@ export class CtagsCommands {
 }
 
 function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    languages.registerDocumentSymbolProvider("*", documentSymbolProvider),
-  );
+  if (config.enabled.get()) {
+    context.subscriptions.push(
+      languages.registerDocumentSymbolProvider("*", documentSymbolProvider),
+    );
+  }
 }
 
 Modules.register(activate);

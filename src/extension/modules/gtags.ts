@@ -353,6 +353,8 @@ async function searchDefinition(
 }
 
 export async function getGtagsDefinitionsInWorkspace() {
+  // graceful handling for ctags
+  if (!config.enabled.get()) return [];
   const params: Configuration.Tasks.ProcessTaskParams = {
     command: "global -d -x -n ${cursorWord}",
     type: Configuration.Tasks.TaskType.PROCESS,
@@ -403,7 +405,12 @@ class GtagsHoverProvider implements HoverProvider {
   }
 }
 
-@Commands.Global({ ...baseCommandsMetadata, nameInfix: "gtags" })
+@Commands.Global({
+  ...baseCommandsMetadata,
+  nameInfix: "gtags",
+  when: config.enabled.when,
+  enablement: config.enabled.when,
+})
 export class GtagsCommands {
   @Commands.GlobalCommand({
     title: "Open gtags definition (current folder and up)",
@@ -449,15 +456,17 @@ export class GtagsCommands {
 
 function activate(context: ExtensionContext) {
   const queue = new PromiseQueue("gtags");
-  reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
-  setInterval(() => {
+  if (config.enabled.get()) {
     reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
-  }, 30_000);
-  context.subscriptions.push(
-    saveAll.onEvent(queue.queued(onSaveAll, "save all")),
-    languages.registerWorkspaceSymbolProvider(gtagsGlobalSymbolsProvider),
-    languages.registerHoverProvider("*", new GtagsHoverProvider()),
-  );
+    setInterval(() => {
+      reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
+    }, 30_000);
+    context.subscriptions.push(
+      saveAll.onEvent(queue.queued(onSaveAll, "save all")),
+      languages.registerWorkspaceSymbolProvider(gtagsGlobalSymbolsProvider),
+      languages.registerHoverProvider("*", new GtagsHoverProvider()),
+    );
+  }
 }
 
 Modules.register(activate);
