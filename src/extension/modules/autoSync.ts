@@ -1,14 +1,13 @@
-import { Commands } from "@sergei-dyshel/vscode";
+import { Commands, Modules } from "@sergei-dyshel/vscode";
 import { relative } from "node:path";
 import { setTimeout } from "node:timers/promises";
 import type { ExtensionContext, StatusBarItem } from "vscode";
 import { window } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
 import { sendDidSaveToLangClients } from "./langClient";
-import { Modules } from "@sergei-dyshel/vscode";
 import * as saveAll from "./saveAll";
 import * as subprocess from "./subprocess";
 

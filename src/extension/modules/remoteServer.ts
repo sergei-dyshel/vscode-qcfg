@@ -17,7 +17,7 @@ import {
 } from "@sergei-dyshel/vscode/error-handling";
 import { commands, Position, Uri, window, workspace } from "vscode";
 import { focusWindow } from "../../interop";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { PORT_RANGE } from "../../library/remoteClient";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";

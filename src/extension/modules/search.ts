@@ -4,6 +4,7 @@ import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import {
   Commands,
   locationEquals,
+  Modules,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
 import { findInFiles } from "@sergei-dyshel/vscode/builtin-commands";
@@ -32,14 +33,13 @@ import {
   TextSearchMatch2,
   workspace,
 } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
 import { availableLanguageConfigs, getLanguageConfig } from "./language";
-import { Modules } from "@sergei-dyshel/vscode";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,

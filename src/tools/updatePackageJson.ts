@@ -2,7 +2,7 @@ import { configureLogging } from "@sergei-dyshel/node/logging";
 import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { ExtensionPackageJson } from "@sergei-dyshel/vscode";
-import { generateConfigurationManifest } from "../library/config";
+import { generateConfigurationManifest } from "../library/configuration";
 import { generateCommands } from "./generateCommands";
 import { generateMacTermBindings } from "./generateMacTermBindings";
 import { generateRelativeJumps } from "./generateRelativeJumps";

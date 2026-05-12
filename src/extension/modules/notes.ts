@@ -1,15 +1,14 @@
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import { Commands } from "@sergei-dyshel/vscode";
+import { Commands, Modules } from "@sergei-dyshel/vscode";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import * as luxon from "luxon";
 import { join } from "node:path";
 import type { ExtensionContext, TextEditor } from "vscode";
 import { commands, Uri, ViewColumn, window, workspace } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { getWorkspaceRoot } from "../utils/workspace";
 import { getWorkspaceFolderByName } from "./fileUtils";
-import { Modules } from "@sergei-dyshel/vscode";
 import { getVisibleEditor } from "./windowUtils";
 
 const config = configuration.newNote;

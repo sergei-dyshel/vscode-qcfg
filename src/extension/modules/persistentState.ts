@@ -5,6 +5,7 @@ import {
   Commands,
   getMemento,
   getStoragePath,
+  Modules,
   PersistentScope,
   PersistentStringQuickPick,
   positionAsRange,
@@ -17,12 +18,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ExtensionContext } from "vscode";
 import { FileType, Uri, window, workspace } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { mapAsync, mapSomeAsyncAndZip } from "./async";
 import { documentRange } from "./documentUtils";
-import { Modules } from "@sergei-dyshel/vscode";
 
 const BACKUP_COPIES_TO_KEEP = 100;
 

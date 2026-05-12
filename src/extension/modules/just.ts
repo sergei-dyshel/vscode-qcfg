@@ -9,6 +9,7 @@ import { ModuleLogger } from "@sergei-dyshel/node/logging";
 import { AsyncCache } from "@sergei-dyshel/typescript";
 import { filterNonNull, mapAsync } from "@sergei-dyshel/typescript/array";
 import { zod } from "@sergei-dyshel/typescript/zod";
+import { Modules } from "@sergei-dyshel/vscode";
 import {
   listen,
   reportAsyncErrors,
@@ -28,9 +29,8 @@ import type {
   WorkspaceFolder,
 } from "vscode";
 import { ProcessExecution, Task, tasks, window, workspace } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { perfTimerifyMethod } from "../../library/performance";
-import { Modules } from "@sergei-dyshel/vscode";
 import type { SubprocessOptions } from "./subprocess";
 import { runSubprocessAndWait } from "./subprocess";
 

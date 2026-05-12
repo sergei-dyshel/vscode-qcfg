@@ -2,7 +2,7 @@ import { fileMatch } from "@sergei-dyshel/node";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import type { TextDocument } from "vscode";
 import { Uri, workspace } from "vscode";
-import { Configuration, configuration } from "../../library/config";
+import { Configuration, configuration } from "../../library/configuration";
 
 import Cfg = Configuration.ConfigRules;
 

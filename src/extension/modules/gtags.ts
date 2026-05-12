@@ -7,7 +7,7 @@ import {
   parseNumber,
   splitWithRemainder,
 } from "@sergei-dyshel/typescript/string";
-import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
+import { Commands, getActiveTextEditor, Modules } from "@sergei-dyshel/vscode";
 import {
   reportAsyncErrors,
   reportErrorsAndRethrow,
@@ -41,13 +41,12 @@ import {
   window,
   workspace,
 } from "vscode";
-import { Configuration, configuration } from "../../library/config";
+import { Configuration, configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { PromiseQueue } from "./async";
 import { openTagLocation } from "./fileUtils";
 import { wrapWithHistoryUpdate } from "./history";
 import { isAnyLangClientRunning } from "./langClient";
-import { Modules } from "@sergei-dyshel/vscode";
 import * as saveAll from "./saveAll";
 import * as subprocess from "./subprocess";
 import { runTaskAndGetLocations } from "./tasks";

@@ -30,7 +30,7 @@ import {
   workspace,
 } from "vscode";
 import { showOsNotification } from "../../interop";
-import { Configuration } from "../../library/config";
+import { Configuration } from "../../library/configuration";
 import { logger } from "../logging";
 import { getFolderSettingsPath, getGlobalSettingsPath } from "../utils/paths";
 import { isMultiFolderWorkspace } from "../utils/workspace";

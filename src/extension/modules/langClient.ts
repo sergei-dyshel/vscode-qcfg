@@ -7,20 +7,21 @@ import {
   getActiveTextEditor,
   locationCompare,
   locationEquals,
+  Modules,
   PersistentStringQuickPick,
   URI,
 } from "@sergei-dyshel/vscode";
 import { realpathSync } from "node:fs";
 import type {
   ExtensionContext,
+  Location,
   Position,
   Range,
   TextDocument,
-  Location,
 } from "vscode";
 import { commands, extensions, languages, Uri, window } from "vscode";
 import * as client from "vscode-languageclient";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import {
   Ccls,
@@ -41,7 +42,6 @@ import { mapAsync } from "./async";
 import { touchDocument } from "./editing";
 import type { LocationGroup } from "./locationTree";
 import { setPanelLocationGroups } from "./locationTree";
-import { Modules } from "@sergei-dyshel/vscode";
 import { searchWithCommand } from "./search";
 import { executeSubprocess } from "./subprocess";
 import { currentWorkspaceFolder } from "./utils";

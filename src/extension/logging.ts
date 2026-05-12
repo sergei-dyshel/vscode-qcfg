@@ -10,7 +10,7 @@ import type {
   TextEditor,
 } from "vscode";
 import { Location, Position, Range, Selection, Uri, workspace } from "vscode";
-import { configuration } from "../library/config";
+import { configuration } from "../library/configuration";
 import type { SyntaxNode, TreeSitter } from "../library/treeSitter";
 import { baseSharedCommandsMetadata } from "./common";
 

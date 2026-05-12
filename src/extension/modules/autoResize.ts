@@ -1,11 +1,10 @@
-import { Commands } from "@sergei-dyshel/vscode";
+import { Commands, Modules } from "@sergei-dyshel/vscode";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, TextEditor, ViewColumn } from "vscode";
 import { commands, window } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "@sergei-dyshel/vscode";
 
 const config = configuration.autoResize;
 

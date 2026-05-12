@@ -8,7 +8,7 @@ import {
 } from "@sergei-dyshel/vscode";
 import { extname, relative } from "node:path";
 import { RelativePattern, Uri, window, workspace } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { getDocumentWorkspaceFolder } from "../utils/document";
 

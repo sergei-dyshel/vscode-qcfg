@@ -1,7 +1,7 @@
 import { NonCriticalError } from "@sergei-dyshel/typescript/error";
 import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
-import { Configuration } from "../../library/config";
+import { Configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { runTask } from "./tasks";
 import { getCursorWordContext } from "./utils";

@@ -6,7 +6,7 @@ import { Commands, PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
 import { dirname } from "node:path";
 import type { Task, WorkspaceFolder } from "vscode";
 import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
-import { Configuration, configuration } from "../../library/config";
+import { Configuration, configuration } from "../../library/configuration";
 import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";

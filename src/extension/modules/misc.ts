@@ -2,6 +2,7 @@ import {
   Commands,
   defineCommonDebugCommands,
   getActiveTextEditor,
+  Modules,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
@@ -18,11 +19,10 @@ import {
   window,
   workspace,
 } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata, baseSharedCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getDocumentRootThrowing } from "../utils/document";
-import { Modules } from "@sergei-dyshel/vscode";
 import { executeSubprocess } from "./subprocess";
 
 function openOrCreateTerminal(name: string, cwd: string) {

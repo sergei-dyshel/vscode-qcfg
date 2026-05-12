@@ -1,6 +1,7 @@
 import { Dictionary } from "@buzz-dee/typescript-collections";
 import { isEmptyRegExp } from "@sergei-dyshel/typescript";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
+import { Modules } from "@sergei-dyshel/vscode";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import type {
   DiagnosticChangeEvent,
@@ -16,10 +17,9 @@ import {
   StatusBarAlignment,
   window,
 } from "vscode";
-import { configuration } from "../../library/config";
+import { configuration } from "../../library/configuration";
 import { setStatusBarBackground } from "../utils/statusBar";
 import { registerDocumentUriDict } from "./documentCache";
-import { Modules } from "@sergei-dyshel/vscode";
 
 const config = configuration.fileDiagnostics;
 
