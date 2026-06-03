@@ -8,9 +8,11 @@ import {
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
 import {
   Commands,
+  Modules,
   getActiveTextEditor,
   rangeAsSelection,
 } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
 import { parse } from "node:path";
 import type {
@@ -32,9 +34,7 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { NumRange } from "./documentUtils";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { LiveRange } from "./liveLocation";
-import { Modules } from "@sergei-dyshel/vscode";
 import { offsetPosition } from "./textUtils";
 const HISTORY_SIZE = 20;
 
@@ -140,7 +140,12 @@ const history = new DefaultMap<TextDocument, DocumentHistory>(
 function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   const document = event.document;
   const changes = event.contentChanges;
-  if (document.fileName.startsWith("extension-output")) return;
+  if (
+    document.fileName.startsWith("extension-output") ||
+    document.uri.scheme === "output" || // output channel
+    document.languageId === "log"
+  )
+    return;
   if (changes.length === 0 || changes.length > 1) return;
   const docHistory = history.get(document);
   docHistory.processTextChange(changes[0]);
