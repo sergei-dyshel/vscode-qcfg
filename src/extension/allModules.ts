@@ -64,4 +64,5 @@ import "./modules/treeSelectionRanges";
 import "./modules/treeSitter";
 import "./modules/treeView";
 import "./modules/utils";
+import "./modules/window-id";
 import "./modules/windowUtils";

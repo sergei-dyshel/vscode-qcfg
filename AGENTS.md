@@ -14,7 +14,7 @@ For monorepo-wide instructions, see the root [AGENTS.md](../../AGENTS.md). Also 
 
 ## Source layout
 
-- `src/extension/modules/` — auto-activated feature modules. Each file exports an `activate()` function. The file `src/extension/allModules.ts` is auto-generated from this directory.
+- `src/extension/modules/` — auto-activated feature modules. Each file exports an `activate()` function. The file `src/extension/allModules.ts` is auto-generated from this directory during the build (no manual action needed when adding or removing modules).
 - `src/extension/` — extension core, activation, shared infrastructure.
 - `src/library/` — internal library utilities used by modules.
 - `src/cmd/` — standalone command scripts.
@@ -22,7 +22,7 @@ For monorepo-wide instructions, see the root [AGENTS.md](../../AGENTS.md). Also 
 
 ## Key conventions
 
-- **Module system**: each module in `src/extension/modules/` is self-contained with its own `activate()`. Do not add new modules without also regenerating `allModules.ts`.
+- **Module system**: each module in `src/extension/modules/` is self-contained with its own `activate()`. `src/extension/allModules.ts` is regenerated automatically by the build — do not edit it by hand.
 - **Proposed APIs**: this extension uses many VSCode proposed APIs — see `enabledApiProposals` in `package.json`. Run the `dts` task after adding new proposals.
 - **Interop**: `src/interop.ts` is exported via `package.json` `exports` for cross-extension communication.
 
