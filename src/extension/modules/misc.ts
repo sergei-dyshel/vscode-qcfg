@@ -5,6 +5,7 @@ import {
   Modules,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
+import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
@@ -106,6 +107,15 @@ export class MiscCommands {
         logger.info(`Finished command ${cmd}`);
       }
     }
+  }
+
+  @Commands.GlobalCommand({
+    title: "Dump extension host environment variables",
+  })
+  static async dumpExtensionHostEnv() {
+    const env = process.env;
+    logger.info("Extension host environment:", env);
+    await openDeveloperTools();
   }
 
   @Commands.GlobalCommand({ title: "Open in external application" })

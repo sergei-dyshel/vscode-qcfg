@@ -506,6 +506,11 @@
       },
       {
         "category": "qcfg",
+        "command": "qcfg.dumpExtensionHostEnv",
+        "title": "Dump extension host environment variables"
+      },
+      {
+        "category": "qcfg",
         "command": "qcfg.dumpExtensions",
         "title": "Dump extensions"
       },
