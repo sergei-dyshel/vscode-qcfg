@@ -43,6 +43,10 @@ export class InteropCommand<
  */
 export const focusWindow = new InteropCommand("qcfg.window.focus");
 
+export const getWindowId = new InteropCommand<[], Promise<number | undefined>>(
+  "qcfg.window.getId",
+);
+
 export interface OsNotificationOptions {
   timeoutSec?: number;
   /** Only show when not focused */
