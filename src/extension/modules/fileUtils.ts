@@ -14,7 +14,9 @@ import {
   window,
   workspace,
 } from "vscode";
-import type { default as Watcher } from "watcher" with { "resolution-mode": "require" };
+import type { default as Watcher } from "watcher" with {
+  "resolution-mode": "require",
+};
 import { logger } from "../logging";
 import { documentRangePreview } from "../utils/document";
 import { setMapAsync } from "./async";
