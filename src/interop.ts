@@ -34,6 +34,13 @@ export class InteropCommand<
   run(...args: T) {
     return commands.executeCommand(this.id, ...args) as Promise<Awaited<R>>;
   }
+
+  /**
+   * Check if command exists, i.e. if it was already registered
+   */
+  async exists() {
+    return (await commands.getCommands()).includes(this.id);
+  }
 }
 
 /**
