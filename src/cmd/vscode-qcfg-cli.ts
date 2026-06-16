@@ -279,24 +279,23 @@ class CliApp {
 }
 
 async function main() {
-  const config = opt.run(
-    {
-      parser: cliParser,
-      metadata: {
-        name: basename(process.argv[1]),
-        version: "1.0.0",
-        brief: opt.message`A modern build tool for JavaScript projects`,
-      },
+  const prog = opt.defineProgram({
+    parser: cliParser,
+    metadata: {
+      name: basename(process.argv[1]),
+      version: "1.0.0",
+      brief: opt.message`A modern build tool for JavaScript projects`,
     },
-    {
-      help: { mode: "both", group: "Commands" }, // Both --help and help command
-      version: "1.0.0", // Enable version display
-      completion: { mode: "command", group: "Commands" },
-      aboveError: "usage", // Show usage on errors
-      // colors are not good with my themes
-      colors: false, // Colored output
-    },
-  );
+  });
+
+  const config = opt.run(prog, {
+    help: "both", // Both --help and help command
+    version: "1.0.0", // Enable version display
+    completion: "command",
+    aboveError: "usage", // Show usage on errors
+    // colors are not good with my themes
+    colors: false, // Colored output
+  });
 
   const cli = new CliApp(config);
   cli.setup();
