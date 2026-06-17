@@ -202,8 +202,8 @@ class CliApp {
     }
   }
 
-  setup() {
-    configureLogging({
+  async setup() {
+    await configureLogging({
       handler: {
         level: LogLevels.addVerbosity(LogLevel.WARN, this.args.verbose),
       },
@@ -298,7 +298,7 @@ async function main() {
   });
 
   const cli = new CliApp(config);
-  cli.setup();
+  await cli.setup();
   await cli.run();
 }
 

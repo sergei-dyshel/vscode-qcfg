@@ -9,8 +9,8 @@ import { generateRelativeJumps } from "./generateRelativeJumps";
 
 const PACKAGE_JSON = "package.json";
 
-function main() {
-  configureLogging();
+async function main() {
+  await configureLogging();
 
   const commands: ExtensionPackageJson.Command[] = [];
   const keybindings: ExtensionPackageJson.KeyBinding[] = [];
@@ -56,4 +56,4 @@ function main() {
   packageJson.writeIfNeeded();
 }
 
-main();
+await main();

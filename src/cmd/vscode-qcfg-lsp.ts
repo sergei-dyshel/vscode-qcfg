@@ -1,6 +1,5 @@
 import {
   configureLogging,
-  ConsoleAppender,
   LogLevel,
   RootLogger,
 } from "@sergei-dyshel/node/logging";
@@ -13,16 +12,11 @@ import {
   ProposedFeatures,
   TextDocumentSyncKind,
 } from "vscode-languageserver/node";
-import { open } from "node:fs/promises";
 
-configureLogging({
+await configureLogging({
+  logFile: "vscode-qcfg-lsp.log",
   handler: {
     level: LogLevel.DEBUG,
-    appenders: [
-      new ConsoleAppender({
-        filehandle: await open("vscode-qcfg-lsp.log", "a"),
-      }),
-    ],
   },
 });
 const logger = RootLogger.get();

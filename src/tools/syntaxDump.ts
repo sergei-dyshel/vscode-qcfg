@@ -95,7 +95,7 @@ class Cli extends CommandLineParser {
   }
 
   protected override async onExecute() {
-    configureLogging({
+    await configureLogging({
       handler: {
         level: LogLevels.addVerbosity(LogLevel.WARN, this.verbose.value!),
       },
