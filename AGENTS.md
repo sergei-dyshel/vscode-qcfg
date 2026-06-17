@@ -26,6 +26,51 @@ For monorepo-wide instructions, see the root [AGENTS.md](../../AGENTS.md). Also 
 - **Proposed APIs**: this extension uses many VSCode proposed APIs — see `enabledApiProposals` in `package.json`. Run the `dts` task after adding new proposals.
 - **Interop**: `src/interop.ts` is exported via `package.json` `exports` for cross-extension communication.
 
+## Config-gated features
+
+User-facing settings are declared centrally in [src/library/configuration.ts](src/library/configuration.ts) using the `Config` API from `@sergei-dyshel/vscode/config` ([packages/qcfg-js-vscode/src/config/config.ts](../qcfg-js-vscode/src/config/config.ts)). Modules read those settings to gate features.
+
+### Declare a setting
+
+In `src/library/configuration.ts`, add a section with one or more properties:
+
+```typescript
+gtags: Config.section({
+  title: "Gtags",
+  properties: {
+    enabled: Config.property({
+      schema: Config.boolean(false), // default value
+      description: "Enable Gtags features",
+    }),
+    workspaceSymbols: Config.property({
+      schema: Config.boolean(false),
+      description: "Use gtags as workspace symbols provider",
+    }),
+  },
+}),
+```
+
+### Consume a setting in a module
+
+```typescript
+const config = configuration.gtags;
+
+config.enabled.get(); // current value
+config.enabled.onDidChange(callback); // react to changes
+```
+
+### Reference implementation
+
+[src/extension/modules/autoResize.ts](src/extension/modules/autoResize.ts) shows the canonical "config-gated feature" shape:
+
+- An `enabled` config property declared in `configuration.ts`.
+- A module-level `featureEnabled` cache that mirrors the current value.
+- An `updateEnabled()` handler that updates the cache and logs transitions.
+- `activate()` subscribes via `config.enabled.onDidChange(updateEnabled)` (and `config.steps.onDidChange(...)` for related properties).
+- Feature-gated callbacks check the cached `featureEnabled` variable; one-shot paths can also call `.get()` directly.
+
+Follow this shape when adding a new config-gated feature.
+
 ## Verification
 
 Manual testing of VSCode extensions is not possible from the agent. After non-trivial changes, run the `release` task from this package directory.
