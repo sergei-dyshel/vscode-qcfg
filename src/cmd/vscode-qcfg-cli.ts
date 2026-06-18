@@ -1,10 +1,5 @@
 /* eslint-disable class-methods-use-this */
 import { optique as opt } from "@sergei-dyshel/node";
-import {
-  configureLogging,
-  LogLevel,
-  LogLevels,
-} from "@sergei-dyshel/node/logging";
 import { mapAsync } from "@sergei-dyshel/typescript/array";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { parseNumber } from "@sergei-dyshel/typescript/string";
@@ -13,14 +8,7 @@ import { existsSync } from "node:fs";
 import { basename } from "node:path";
 import { IdentifiedClient, MultiClient } from "../library/remoteClient";
 
-const globalOptions = opt.object({
-  verbose: opt.withDefault(
-    opt.option("-v", "--verbose", opt.integer({ metavar: "LEVEL" }), {
-      description: opt.message`Log verbosity level`,
-    }),
-    0,
-  ),
-});
+const globalOptions = opt.merge(opt.verbose);
 
 const allOption = opt.object({
   type: opt.constant("all"),
@@ -202,12 +190,8 @@ class CliApp {
     }
   }
 
-  async setup() {
-    await configureLogging({
-      handler: {
-        level: LogLevels.addVerbosity(LogLevel.WARN, this.args.verbose),
-      },
-    });
+  setup() {
+    opt.configureLogging(this.args);
   }
 
   async run() {
@@ -298,7 +282,7 @@ async function main() {
   });
 
   const cli = new CliApp(config);
-  await cli.setup();
+  cli.setup();
   await cli.run();
 }
 

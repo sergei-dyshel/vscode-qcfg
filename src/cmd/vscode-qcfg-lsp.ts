@@ -1,6 +1,7 @@
 import {
-  configureLogging,
+  FileLogHandler,
   LogLevel,
+  registerLogHandlers,
   RootLogger,
 } from "@sergei-dyshel/node/logging";
 import type {
@@ -13,12 +14,9 @@ import {
   TextDocumentSyncKind,
 } from "vscode-languageserver/node";
 
-await configureLogging({
-  logFile: "vscode-qcfg-lsp.log",
-  handler: {
-    level: LogLevel.DEBUG,
-  },
-});
+registerLogHandlers(
+  await FileLogHandler.create("vscode-qcfg-lsp.log", { level: LogLevel.DEBUG }),
+);
 const logger = RootLogger.get();
 
 logger.info("Starting");

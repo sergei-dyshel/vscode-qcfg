@@ -1,4 +1,3 @@
-import { configureLogging } from "@sergei-dyshel/node/logging";
 import { defaultCompare } from "@sergei-dyshel/typescript/array";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { ExtensionPackageJson } from "@sergei-dyshel/vscode";
@@ -9,9 +8,7 @@ import { generateRelativeJumps } from "./generateRelativeJumps";
 
 const PACKAGE_JSON = "package.json";
 
-async function main() {
-  await configureLogging();
-
+function main() {
   const commands: ExtensionPackageJson.Command[] = [];
   const keybindings: ExtensionPackageJson.KeyBinding[] = [];
   const menus: ExtensionPackageJson.Menus = {};
@@ -56,4 +53,4 @@ async function main() {
   packageJson.writeIfNeeded();
 }
 
-await main();
+main();

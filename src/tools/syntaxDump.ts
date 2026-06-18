@@ -9,9 +9,10 @@ import {
   CommandLineParser,
 } from "@rushstack/ts-command-line";
 import {
-  configureLogging,
+  LogHandler,
   LogLevel,
   LogLevels,
+  registerLogHandlers,
 } from "@sergei-dyshel/node/logging";
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
@@ -94,12 +95,12 @@ class Cli extends CommandLineParser {
     });
   }
 
-  protected override async onExecute() {
-    await configureLogging({
-      handler: {
+  protected override onExecute() {
+    registerLogHandlers(
+      new LogHandler({
         level: LogLevels.addVerbosity(LogLevel.WARN, this.verbose.value!),
-      },
-    });
+      }),
+    );
 
     this.filename = this.filenameParam.value!;
     this.language = this.languageParam.value ?? detectLanguage(this.filename);
