@@ -1,6 +1,7 @@
 // noinspection JSUnusedAssignment
 
 import { exists } from "@sergei-dyshel/node/filesystem";
+import { untildify } from "@sergei-dyshel/node/path";
 import { Iterator } from "@sergei-dyshel/typescript";
 import {
   Commands,
@@ -30,7 +31,6 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { lineIndentation } from "./documentUtils";
-import { expandHome } from "./fileUtils";
 import {
   offsetPosition,
   selectRange,
@@ -233,7 +233,7 @@ export class EditingGlobalCommands {
     const editor = getActiveTextEditor();
     let preSelected: Uri | undefined;
     if (!editor.selection.isEmpty) {
-      const path = expandHome(editor.document.getText(editor.selection));
+      const path = untildify(editor.document.getText(editor.selection));
       if (await exists(path)) preSelected = Uri.file(path);
     }
     const uris = await window.showOpenDialog({

@@ -40,13 +40,6 @@ export function getTempFile() {
   return tempy.file();
 }
 
-export function expandHome(filePath: string): string {
-  if (filePath.startsWith("~/")) {
-    return join(process.env["HOME"]!, filePath.slice(2));
-  }
-  return filePath;
-}
-
 export function getWorkspaceFolderByName(
   name: string,
 ): WorkspaceFolder | undefined {
