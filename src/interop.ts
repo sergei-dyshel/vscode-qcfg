@@ -50,8 +50,8 @@ export class InteropCommand<
  */
 export const focusWindow = new InteropCommand("qcfg.window.focus");
 
-export const getWindowId = new InteropCommand<[], Promise<number | undefined>>(
-  "qcfg.window.getId",
+export const setWindowId = new InteropCommand<[windowId: number], void>(
+  "qcfg.window.setId",
 );
 
 export interface OsNotificationOptions {
