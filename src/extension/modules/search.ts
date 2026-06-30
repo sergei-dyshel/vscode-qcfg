@@ -8,6 +8,7 @@ import {
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
 import { findInFiles } from "@sergei-dyshel/vscode/builtin-commands";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
 import { join } from "node:path";
 import type {
@@ -39,7 +40,11 @@ import { logger } from "../logging";
 import { resolveLocationLinks } from "../utils/document";
 import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
-import { availableLanguageConfigs, getLanguageConfig } from "./language";
+import {
+  availableLanguageConfigs,
+  getLanguageConfig,
+  onLangConfigsReady,
+} from "./language";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,
@@ -285,10 +290,14 @@ async function peekTypeHierarchy() {
 
 function activate(context: ExtensionContext) {
   context.subscriptions.push(
-    languages.registerCompletionItemProvider(
-      availableLanguageConfigs(),
-      TodoCompletion.provider,
-    ),
+    listen(onLangConfigsReady, () => {
+      context.subscriptions.push(
+        languages.registerCompletionItemProvider(
+          availableLanguageConfigs(),
+          TodoCompletion.provider,
+        ),
+      );
+    }),
   );
 }
 

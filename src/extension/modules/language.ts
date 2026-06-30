@@ -1,11 +1,14 @@
-import * as vscode from "vscode";
-import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
-import { logger } from "../logging";
+import { exists } from "@sergei-dyshel/node/filesystem";
 import { str } from "@sergei-dyshel/typescript";
-import { join } from "node:path";
-import { existsSync } from "node:fs";
-import { parseJsonFileSync } from "./json";
+import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 import { Modules } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
+import { join } from "node:path";
+import * as vscode from "vscode";
+import { logger } from "../logging";
+import { parseJsonFileAsync } from "./json";
+
+const readyEmitter = new vscode.EventEmitter<void>();
 
 export const colorThemeFiles: Record<string, string | undefined> = {};
 
@@ -19,7 +22,19 @@ export function availableLanguageConfigs(): string[] {
   return Object.keys(langConfigs);
 }
 
-function fetchLangConfigs() {
+/**
+ * Fires after {@link fetchLangConfigs} finishes populating language configs and
+ * color theme files.
+ */
+export const onLangConfigsReady: vscode.Event<void> = readyEmitter.event;
+
+// PRIVATE
+
+/* TODO: move extension parsing to separate file */
+const langConfigs: Record<string, vscode.LanguageConfiguration | undefined> =
+  {};
+
+async function fetchLangConfigs() {
   for (const ext of vscode.extensions.all) {
     const json = ext.packageJSON as ExtensionPackageJson.Manifest;
     // All vscode default extensions ids starts with "vscode."
@@ -27,8 +42,14 @@ function fetchLangConfigs() {
     for (const themeData of json.contributes.themes ?? []) {
       const label = themeData.label!;
       const fullPath = join(ext.extensionPath, themeData.path);
-      if (!existsSync(fullPath)) continue;
+      if (!(await exists(fullPath))) continue;
       colorThemeFiles[label] = fullPath;
+    }
+    if (json.contributes.languages) {
+      logger.debug(
+        `Extension ${json.name} contributes languages`,
+        json.contributes.languages,
+      );
     }
     for (const langData of json.contributes.languages ?? []) {
       const langId: string = langData.id;
@@ -36,10 +57,14 @@ function fetchLangConfigs() {
         continue;
       }
       const langFilePath = join(ext.extensionPath, langData.configuration);
-      if (!existsSync(langFilePath)) continue;
-      const langConfig = parseJsonFileSync(
+      if (!(await exists(langFilePath))) {
+        logger.debug(`Language config file does not exist: ${langFilePath}`);
+        continue;
+      }
+      const langConfig = (await parseJsonFileAsync(
         langFilePath,
-      ) as vscode.LanguageConfiguration;
+      )) as vscode.LanguageConfiguration;
+      logger.debug(`Loaded language config for ${langId} from ${langFilePath}`);
       langConfigs[langId] = langConfig;
     }
   }
@@ -51,14 +76,11 @@ function fetchLangConfigs() {
 
   logger.info(str`Got language configs for ${Object.keys(langConfigs)}`);
   logger.info(str`Found color theme files for ${Object.keys(colorThemeFiles)}`);
+  readyEmitter.fire();
 }
 
-/* TODO: move extension parsing to separate file */
-const langConfigs: Record<string, vscode.LanguageConfiguration | undefined> =
-  {};
-
 function activate(_: vscode.ExtensionContext) {
-  fetchLangConfigs();
+  reportAsyncErrors(fetchLangConfigs());
 }
 
 Modules.register(activate);

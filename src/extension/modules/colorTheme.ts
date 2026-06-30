@@ -1,5 +1,5 @@
 import { assert } from "@sergei-dyshel/typescript/error";
-import { Commands, StringQuickPick } from "@sergei-dyshel/vscode";
+import { Commands, Modules, StringQuickPick } from "@sergei-dyshel/vscode";
 import {
   listen,
   reportAsyncErrors,
@@ -8,8 +8,7 @@ import type { ExtensionContext } from "vscode";
 import { commands, ConfigurationTarget, Uri, window, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { colorThemeFiles } from "./language";
-import { Modules } from "@sergei-dyshel/vscode";
+import { colorThemeFiles, onLangConfigsReady } from "./language";
 
 const SECTION = "workbench.colorTheme";
 const MEMENTO_PERSIST_KEY = "qcfg.colors.persistent";
@@ -101,6 +100,7 @@ export class ColorThemeCommands {
 
   @Commands.GlobalCommand({ title: "Open color theme file" })
   static async inspect() {
+    await langConfigsReady;
     const qp = new StringQuickPick(Object.keys(colorThemeFiles));
     qp.options.title = "Select theme";
     const theme = await qp.select();
@@ -110,8 +110,19 @@ export class ColorThemeCommands {
   }
 }
 
+let langConfigsReady: Promise<void> = new Promise<void>(() => {
+  // Replaced in activate() with a promise tied to onLangConfigsReady.
+});
+
 function activate(context: ExtensionContext) {
   extContext = context;
+  langConfigsReady = new Promise<void>((resolve) => {
+    const listener = onLangConfigsReady(() => {
+      listener.dispose();
+      resolve();
+    });
+    context.subscriptions.push(listener);
+  });
   reportAsyncErrors(onConfigurationChanged());
   context.subscriptions.push(
     listen(workspace.onDidChangeConfiguration, onConfigurationChanged),
