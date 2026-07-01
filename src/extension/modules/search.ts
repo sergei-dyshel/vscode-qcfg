@@ -1,50 +1,27 @@
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
-import { abbrevMatch } from "@sergei-dyshel/typescript/string";
 import {
   Commands,
   locationEquals,
-  Modules,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
 import { findInFiles } from "@sergei-dyshel/vscode/builtin-commands";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
 import { join } from "node:path";
 import type {
-  CancellationToken,
-  CompletionContext,
-  CompletionItemProvider,
-  ExtensionContext,
   FindTextInFilesOptions2,
   GlobPattern,
   LocationLink,
   Position,
-  TextDocument,
   TextSearchQuery,
   Uri,
 } from "vscode";
-import {
-  commands,
-  CompletionItem,
-  CompletionItemKind,
-  languages,
-  Location,
-  SnippetString,
-  TextSearchMatch2,
-  workspace,
-} from "vscode";
+import { commands, Location, TextSearchMatch2, workspace } from "vscode";
 import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { resolveLocationLinks } from "../utils/document";
-import { getCompletionPrefix } from "./documentUtils";
 import { updateHistory } from "./history";
-import {
-  availableLanguageConfigs,
-  getLanguageConfig,
-  onLangConfigsReady,
-} from "./language";
 import {
   findPatternInParsedLocations,
   ParseLocationFormat,
@@ -226,79 +203,9 @@ export async function searchWithCommand(
   );
 }
 
-namespace TodoCompletion {
-  function createItem(label: string, snippet: string) {
-    const item = new CompletionItem(label, CompletionItemKind.Snippet);
-    item.insertText = new SnippetString(snippet);
-    item.sortText = String.fromCodePoint(0);
-    return item;
-  }
-
-  function generateItems(
-    languageId: string,
-    category: string,
-    items: CompletionItem[],
-  ) {
-    const langCfg = getLanguageConfig(languageId);
-    if (!langCfg) return;
-    const comment = langCfg.comments;
-    if (!comment) return;
-    if (comment.lineComment) {
-      items.push(
-        createItem(
-          `${comment.lineComment} ${category}:`,
-          `${comment.lineComment} ${category}: $0`,
-        ),
-      );
-      return;
-    }
-    if (comment.blockComment) {
-      const [start, end] = comment.blockComment;
-      items.push(
-        createItem(
-          `${start} ${category}: ${end}`,
-          `${start} ${category}: $0 ${end}`,
-        ),
-      );
-    }
-  }
-
-  export const provider: CompletionItemProvider = {
-    provideCompletionItems(
-      document: TextDocument,
-      position: Position,
-      _: CancellationToken,
-      __: CompletionContext,
-    ): CompletionItem[] {
-      const prefix = getCompletionPrefix(document, position);
-      if (prefix === "") return [];
-      const items: CompletionItem[] = [];
-      const filtered = todoConfig.keywords
-        .get()
-        .filter((cat) => abbrevMatch(cat, prefix));
-      for (const category of filtered)
-        generateItems(document.languageId, category, items);
-      return items;
-    },
-  };
-}
-
 async function peekTypeHierarchy() {
   await commands.executeCommand("editor.showTypeHierarchy");
   await commands.executeCommand("editor.showSubtypes");
-}
-
-function activate(context: ExtensionContext) {
-  context.subscriptions.push(
-    listen(onLangConfigsReady, () => {
-      context.subscriptions.push(
-        languages.registerCompletionItemProvider(
-          availableLanguageConfigs(),
-          TodoCompletion.provider,
-        ),
-      );
-    }),
-  );
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "search" })
@@ -363,5 +270,3 @@ export class SearchGlobalCommands {
     return updateHistory(commands.executeCommand("editor.showCallHierarchy"));
   }
 }
-
-Modules.register(activate);

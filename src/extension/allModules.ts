@@ -29,7 +29,6 @@ import "./modules/historyWrap";
 import "./modules/json";
 import "./modules/just";
 import "./modules/langClient";
-import "./modules/language";
 import "./modules/liveLocation";
 import "./modules/locationTree";
 import "./modules/misc";

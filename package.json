@@ -12,6 +12,7 @@
     "vscode": "^1.105.0"
   },
   "exports": {
+    ".": "./src/index.ts",
     "./interop": "./src/interop.ts"
   },
   "enabledApiProposals": [
@@ -446,11 +447,6 @@
         "category": "qcfg",
         "command": "qcfg.colors.clear",
         "title": "Clear workspace color theme"
-      },
-      {
-        "category": "qcfg",
-        "command": "qcfg.colors.inspect",
-        "title": "Open color theme file"
       },
       {
         "category": "qcfg",
