@@ -43,11 +43,9 @@ const specificOrAllInstance = opt.merge(
 const specificInstanceWithFallback = opt.merge(
   opt.or(portOption, pathOption, noInstanceOption),
   opt.object({
-    fallback: opt.optional(
-      opt.flag("-f", "--fallback", {
-        description: opt.message`Fallback to default or any instance`,
-      }),
-    ),
+    fallback: opt.option("-f", "--fallback", {
+      description: opt.message`Fallback to default or any instance`,
+    }),
   }),
 );
 
