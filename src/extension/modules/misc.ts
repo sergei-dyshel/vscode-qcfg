@@ -2,15 +2,20 @@ import {
   Commands,
   defineCommonDebugCommands,
   getActiveTextEditor,
+  Message,
   Modules,
-  PersistentStringQuickPick,
+  PersistentGenericQuickPick,
 } from "@sergei-dyshel/vscode";
-import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
+import {
+  getAllCommands,
+  openDeveloperTools,
+} from "@sergei-dyshel/vscode/builtin-commands";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
 import { setTimeout } from "node:timers/promises";
+import { inspect } from "node:util";
 import type { ExtensionContext, TextEditor } from "vscode";
 import {
   commands,
@@ -89,6 +94,7 @@ export class TerminalCommands {
   }
 }
 
+// REFACTOR: move to qcfg-ui
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 export class MiscCommands {
   @Commands.GlobalCommand({
@@ -96,15 +102,78 @@ export class MiscCommands {
     keybinding: "cmd+shift+;",
   })
   static async runCommand() {
-    const allCommands = await commands.getCommands();
-    const qp = new PersistentStringQuickPick("qcfg.runCommand", allCommands);
+    const ids = await commands.getCommands();
+    const infos = await getAllCommands();
+    const infoMap = new Map(infos.map((info) => [info.command, info]));
+    const cmds = ids.map((id) => ({
+      id,
+      info: infoMap.get(id),
+    }));
+    const qp = new PersistentGenericQuickPick(
+      (cmd) => {
+        const description = cmd.info
+          ? cmd.info.label +
+            (cmd.info.keybinding === "Not set"
+              ? ""
+              : ` (${cmd.info.keybinding})`)
+          : undefined;
+        return {
+          label: cmd.id,
+          description,
+          detail: cmd.info?.description,
+        };
+      },
+      (cmd) => cmd.id,
+      "qcfg.runCommand",
+      cmds,
+    );
     const cmd = await qp.select();
     if (cmd) {
-      logger.info(`Running command ${cmd}`);
+      logger.info(`Running command ${cmd.id}`);
       try {
-        await commands.executeCommand(cmd);
+        const result = await commands.executeCommand(cmd.id);
+        if (result) {
+          void Message.select(
+            "info",
+            "Command returned non-null result. Where to dump it?",
+            [
+              "Console",
+              () => {
+                console.log(`Result of command "${cmd.id}"`, result);
+                return openDeveloperTools();
+              },
+            ],
+            [
+              "Editor (inspect)",
+              async () => {
+                return window.showTextDocument(
+                  await workspace.openTextDocument({
+                    content:
+                      typeof result === "string"
+                        ? result
+                        : inspect(result, { depth: 5 }),
+                  }),
+                );
+              },
+            ],
+            [
+              "Editor (JSON)",
+              async () => {
+                return window.showTextDocument(
+                  await workspace.openTextDocument({
+                    language: "json",
+                    content:
+                      typeof result === "string"
+                        ? result
+                        : JSON.stringify(result, undefined, 2 /* indent */),
+                  }),
+                );
+              },
+            ],
+          );
+        }
       } finally {
-        logger.info(`Finished command ${cmd}`);
+        logger.info(`Finished command ${cmd.id}`);
       }
     }
   }
