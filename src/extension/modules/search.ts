@@ -169,6 +169,7 @@ async function searchTodos() {
   if (!filterCategories) return;
   const patterns = filterCategories.join("|");
   return saveAndPeekSearch(`To-do items ${patterns}`, async () => {
+    // IMPROVE: aggregate this over all workspace folders
     const subproc = new Subprocess(`patterns='${patterns}' q-git-diff-todo`, {
       cwd: folder.uri.fsPath,
       allowedCodes: [0, 1],
