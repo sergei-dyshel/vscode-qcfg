@@ -1,6 +1,7 @@
 import {
   Commands,
   defineCommonDebugCommands,
+  dumpToTextEditor,
   getActiveTextEditor,
   Message,
   Modules,
@@ -16,7 +17,6 @@ import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
 import { setTimeout } from "node:timers/promises";
-import { inspect } from "node:util";
 import type { ExtensionContext, TextEditor } from "vscode";
 import {
   commands,
@@ -153,32 +153,17 @@ export class MiscCommands {
                 return openDeveloperTools();
               },
             ],
+            ["Editor (auto)", () => dumpToTextEditor(result)],
             [
               "Editor (inspect)",
-              async () => {
-                return window.showTextDocument(
-                  await workspace.openTextDocument({
-                    content:
-                      typeof result === "string"
-                        ? result
-                        : inspect(result, { depth: 5 }),
-                  }),
-                );
-              },
+              () =>
+                dumpToTextEditor(result, {
+                  serialize: "inspect",
+                }),
             ],
             [
               "Editor (JSON)",
-              async () => {
-                return window.showTextDocument(
-                  await workspace.openTextDocument({
-                    language: "json",
-                    content:
-                      typeof result === "string"
-                        ? result
-                        : JSON.stringify(result, undefined, 2 /* indent */),
-                  }),
-                );
-              },
+              () => dumpToTextEditor(result, { serialize: "json" }),
             ],
           );
         }
