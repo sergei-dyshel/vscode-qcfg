@@ -11,6 +11,7 @@ import {
   openDeveloperTools,
 } from "@sergei-dyshel/vscode/builtin-commands";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
+import { BuiltinIcon } from "@sergei-dyshel/vscode/icon";
 import { spawn } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -19,6 +20,7 @@ import { inspect } from "node:util";
 import type { ExtensionContext, TextEditor } from "vscode";
 import {
   commands,
+  env,
   Selection,
   TabInputTextDiff,
   Uri,
@@ -121,6 +123,14 @@ export class MiscCommands {
           label: cmd.id,
           description,
           detail: cmd.info?.description,
+          itemButtons: new Map([
+            [
+              { iconPath: BuiltinIcon.COPY.themeIcon, tooltip: "Copy ID" },
+              () => {
+                void env.clipboard.writeText(cmd.id);
+              },
+            ],
+          ]),
         };
       },
       (cmd) => cmd.id,
