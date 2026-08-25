@@ -52,7 +52,7 @@ const miseTasksSchema = zod.array(taskSchema);
 type MiseTasks = zod.infer<typeof miseTasksSchema>;
 
 class MiseTaskProvider implements TaskProvider {
-  private jsonCache: AsyncCache<string, MiseTasks>;
+  private readonly jsonCache: AsyncCache<string, MiseTasks>;
 
   constructor() {
     const cacheEnabled = config.cache.get();

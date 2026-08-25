@@ -240,7 +240,7 @@ export class TaskRun {
     reject: (err: Error) => void;
   };
 
-  private waitForStartContextHolder = new PromiseContextHolder<void>();
+  private readonly waitForStartContextHolder = new PromiseContextHolder<void>();
 }
 
 async function findTerminalByPid(pid: number): Promise<Terminal | undefined> {

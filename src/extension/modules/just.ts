@@ -58,7 +58,7 @@ const justSchema = zod.object({
 type JustFile = zod.infer<typeof justSchema>;
 
 class JustTaskProvider implements TaskProvider {
-  private jsonCache: AsyncCache<string, JustFile>;
+  private readonly jsonCache: AsyncCache<string, JustFile>;
 
   constructor() {
     const cacheEnabled = config.cache.get();
