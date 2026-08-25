@@ -330,7 +330,6 @@ export class TerminalTask extends BaseQcfgTask {
     if (isFolderTask(params) && isMultiFolderWorkspace()) {
       this.folderText = context.workspaceFolder!.name;
     }
-    this.params = params;
     const def: TaskDefinition = { type: "qcfg", task: params };
     const flags: Cfg.Flag[] = params.flags ?? [];
 
