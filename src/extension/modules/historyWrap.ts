@@ -1,5 +1,4 @@
-import { Commands } from "@sergei-dyshel/vscode";
-import * as builtinCommands from "@sergei-dyshel/vscode/builtin-commands";
+import { BuiltinCommand, Commands } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
 import { updateHistory } from "./history";
 import { baseCommandsMetadata } from "../common";
@@ -18,7 +17,7 @@ export class HistoryWrapCommands {
     },
   })
   static quickOpen() {
-    return updateHistory(builtinCommands.quickOpen());
+    return updateHistory(BuiltinCommand.quickOpen());
   }
 
   @Commands.GlobalCommand({
@@ -29,7 +28,7 @@ export class HistoryWrapCommands {
     },
   })
   static openPreviousEditorFromHistory() {
-    return updateHistory(builtinCommands.openPreviousEditorFromHistory());
+    return updateHistory(BuiltinCommand.openPreviousEditorFromHistory());
   }
 
   @Commands.GlobalCommand({
@@ -37,7 +36,7 @@ export class HistoryWrapCommands {
     keybinding: "cmd+t",
   })
   static gotoSymbol() {
-    return updateHistory(builtinCommands.gotoSymbol());
+    return updateHistory(BuiltinCommand.gotoSymbol());
   }
 
   @Commands.GlobalCommand({
@@ -45,6 +44,6 @@ export class HistoryWrapCommands {
     keybinding: "cmd+shift+t",
   })
   static showAllSymbols() {
-    return updateHistory(builtinCommands.showAllSymbols());
+    return updateHistory(BuiltinCommand.showAllSymbols());
   }
 }

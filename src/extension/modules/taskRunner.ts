@@ -3,7 +3,7 @@ import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { str } from "@sergei-dyshel/typescript";
 import { assert } from "@sergei-dyshel/typescript/error";
 import type { DisposableLike } from "@sergei-dyshel/vscode";
-import { terminalScrollToBottom } from "@sergei-dyshel/vscode/builtin-commands";
+import { BuiltinCommand } from "@sergei-dyshel/vscode";
 import {
   listen,
   reportAsyncErrors,
@@ -211,7 +211,7 @@ export class TaskRun {
       self.status.show();
     }
     if (self.terminal && window.activeTerminal === self.terminal) {
-      reportAsyncErrors(terminalScrollToBottom());
+      reportAsyncErrors(BuiltinCommand.terminalScrollToBottom());
     }
     self.waitForStartContextHolder.context?.resolve();
   }

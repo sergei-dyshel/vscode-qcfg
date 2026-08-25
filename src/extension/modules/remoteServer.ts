@@ -2,6 +2,7 @@ import { createHTTPServer, initTRPC } from "@sergei-dyshel/node/trpc";
 import { str } from "@sergei-dyshel/typescript";
 import { zod } from "@sergei-dyshel/typescript/zod";
 import {
+  BuiltinCommand,
   Commands,
   ExtensionContext,
   getWindowTitle,
@@ -10,7 +11,6 @@ import {
   positionAsRange,
   rangeAsSelection,
 } from "@sergei-dyshel/vscode";
-import { openFolder } from "@sergei-dyshel/vscode/builtin-commands";
 import {
   reportAsyncErrors,
   reportErrorsAndRethrow,
@@ -96,7 +96,9 @@ const remoteRouter = trpc.router({
   openFolder: procedure
     .input(zod.string())
     .mutation(async ({ input: path }) => {
-      return openFolder(path, true /* newWindow */).then(() => {});
+      return BuiltinCommand.openFolder(path, true /* newWindow */).then(
+        () => {},
+      );
     }),
 
   reloadWindow: procedure.mutation(() => {

@@ -1,11 +1,11 @@
 import { arrayFirstOf } from "@sergei-dyshel/typescript/array";
 import { assertNotNull, checkNotNull } from "@sergei-dyshel/typescript/error";
 import {
+  BuiltinCommand,
   Commands,
   locationEquals,
   PersistentStringQuickPick,
 } from "@sergei-dyshel/vscode";
-import { findInFiles } from "@sergei-dyshel/vscode/builtin-commands";
 import { When } from "@sergei-dyshel/vscode/when";
 import { join } from "node:path";
 import type {
@@ -150,7 +150,7 @@ async function openLastSearchInFilesInView() {
   checkNotNull(lastSearchInFilesArgs, "Did not search in files yet");
   const [query, options] = lastSearchInFilesArgs;
 
-  await findInFiles({
+  await BuiltinCommand.findInFiles({
     query: query.pattern,
     preserveCase: query.isCaseSensitive,
     isRegex: query.isRegExp,

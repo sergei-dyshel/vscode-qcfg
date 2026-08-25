@@ -6,8 +6,7 @@ import {
   TemplateLiteralError,
 } from "@sergei-dyshel/typescript/string";
 import type { BaseQuickPickItem } from "@sergei-dyshel/vscode";
-import { QuickPickButtons } from "@sergei-dyshel/vscode";
-import { terminalMoveIntoNewWindow } from "@sergei-dyshel/vscode/builtin-commands";
+import { BuiltinCommand, QuickPickButtons } from "@sergei-dyshel/vscode";
 import { dirname as dirName, relative } from "node:path";
 import type {
   FindTextInFilesOptions2,
@@ -373,7 +372,7 @@ export class TerminalTask extends BaseQcfgTask {
     if (this.params.flags?.includes(Cfg.Flag.NEW_WINDOW)) {
       await this.taskRun.waitForStart();
       this.taskRun.terminal!.show();
-      await terminalMoveIntoNewWindow();
+      await BuiltinCommand.terminalMoveIntoNewWindow();
     }
     try {
       await this.taskRun.wait();

@@ -1,4 +1,5 @@
 import {
+  BuiltinCommand,
   Commands,
   defineCommonDebugCommands,
   dumpToTextEditor,
@@ -7,10 +8,6 @@ import {
   Modules,
   PersistentGenericQuickPick,
 } from "@sergei-dyshel/vscode";
-import {
-  getAllCommands,
-  openDeveloperTools,
-} from "@sergei-dyshel/vscode/builtin-commands";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { BuiltinIcon } from "@sergei-dyshel/vscode/icon";
 import { spawn } from "node:child_process";
@@ -105,7 +102,7 @@ export class MiscCommands {
   })
   static async runCommand() {
     const ids = await commands.getCommands();
-    const infos = await getAllCommands();
+    const infos = await BuiltinCommand.getAllCommands();
     const infoMap = new Map(infos.map((info) => [info.command, info]));
     const cmds = ids.map((id) => ({
       id,
@@ -150,7 +147,7 @@ export class MiscCommands {
               "Console",
               () => {
                 console.log(`Result of command "${cmd.id}"`, result);
-                return openDeveloperTools();
+                return BuiltinCommand.openDeveloperTools();
               },
             ],
             ["Editor (auto)", () => dumpToTextEditor(result)],
@@ -179,7 +176,7 @@ export class MiscCommands {
   static async dumpExtensionHostEnv() {
     const env = process.env;
     logger.info("Extension host environment:", env);
-    await openDeveloperTools();
+    await BuiltinCommand.openDeveloperTools();
   }
 
   @Commands.GlobalCommand({ title: "Open in external application" })

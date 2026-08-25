@@ -1,7 +1,11 @@
 import { str } from "@sergei-dyshel/typescript";
 import { pick } from "@sergei-dyshel/typescript/object";
-import { Commands, Extensions, showLogChannel } from "@sergei-dyshel/vscode";
-import { openDeveloperTools } from "@sergei-dyshel/vscode/builtin-commands";
+import {
+  BuiltinCommand,
+  Commands,
+  Extensions,
+  showLogChannel,
+} from "@sergei-dyshel/vscode";
 import { window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
@@ -18,7 +22,7 @@ export class DevelopmentCommands {
     console.log(
       pick(window, "activeTextEditor", "tabGroups", "visibleTextEditors"),
     );
-    await openDeveloperTools();
+    await BuiltinCommand.openDeveloperTools();
   }
 
   @Commands.GlobalCommand({ title: "Dump extensions" })
