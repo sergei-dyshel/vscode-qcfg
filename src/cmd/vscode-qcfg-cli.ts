@@ -5,7 +5,6 @@ import { assert } from "@sergei-dyshel/typescript/error";
 import { parseNumber } from "@sergei-dyshel/typescript/string";
 import type { ElementType } from "@sergei-dyshel/typescript/types";
 import { existsSync } from "node:fs";
-import { basename } from "node:path";
 import { IdentifiedClient, MultiClient } from "../library/remoteClient";
 
 const globalOptions = opt.merge(opt.verbose);
@@ -94,7 +93,9 @@ const openFileCommand = opt.command(
     action: opt.constant("openFile"),
     instance: specificInstanceWithFallback,
     file: opt.argument(opt.string({ metavar: "FILE_NAME" }), {
-      description: opt.message`File path, absolute or relative to --folder, may be in format of location FILE_NAME:LINE[:COL]`,
+      description: opt.dedentMessage`
+        File path, absolute or relative to --folder,
+        may be in format of location FILE_NAME:LINE[:COL]`,
     }),
     line: opt.optional(
       opt.option("-l", "--line", opt.integer({ metavar: "LINE" }), {
@@ -261,27 +262,18 @@ class CliApp {
 }
 
 async function main() {
-  const prog = opt.defineProgram({
-    parser: cliParser,
-    metadata: {
-      name: basename(process.argv[1]),
-      version: "1.0.0",
-      brief: opt.message`A modern build tool for JavaScript projects`,
-    },
-  });
-
-  const config = opt.run(prog, {
-    help: "both", // Both --help and help command
-    version: "1.0.0", // Enable version display
-    completion: "command",
-    aboveError: "usage", // Show usage on errors
-    // colors are not good with my themes
-    colors: false, // Colored output
+  const config = opt.runProgram(cliParser, {
+    brief: opt.message`Control running vscode-qcfg extension instances`,
   });
 
   const cli = new CliApp(config);
   cli.setup();
-  await cli.run();
+
+  try {
+    await cli.run();
+  } catch (err) {
+    opt.handleError(err, config);
+  }
 }
 
 await main();
