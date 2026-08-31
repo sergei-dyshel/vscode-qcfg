@@ -29,7 +29,7 @@
   ],
   "typescript.tsdk": "node_modules/typescript/lib",
   "qcfg.tasks": {
-    "Reload all windows": "vscode-qcfg-cli -i all reload"
+    "Reload all windows": "vscode-cli reload --all"
   },
   "task.allowAutomaticTasks": "on",
   "window.autoDetectColorScheme": true,

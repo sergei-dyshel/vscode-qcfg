@@ -3,7 +3,7 @@ description = 'build'
 depends = ['generate-module-imports', 'update-package-json', 'copy-tree-sitter-wasm']
 run = [
     'qcfg-build build --vscode-ext src/extension/extension.ts',
-    'qcfg-build build src/cmd/vscode-qcfg-cli.ts src/tools/syntaxDump.ts'
+    'qcfg-build build src/tools/syntaxDump.ts'
 ]
 
 [tasks.copy-tree-sitter-wasm]

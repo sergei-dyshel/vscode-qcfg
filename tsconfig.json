@@ -24,10 +24,5 @@
   "ts-node": {
     "files": true
   },
-  "include": [
-    "src/**/*.ts",
-    "vscode.proposed.*.d.ts",
-    "prettier.config.mjs",
-    "src/cmd/vscode-qcfg-cli.ts"
-  ]
+  "include": ["src/**/*.ts", "vscode.proposed.*.d.ts", "prettier.config.mjs"]
 }
