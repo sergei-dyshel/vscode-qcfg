@@ -72,6 +72,10 @@ const remoteHandler: RemoteHandler = {
       );
     }, 1000);
   },
+
+  async focus() {
+    await BuiltinCommand.focusWindow();
+  },
 };
 
 function setDefaultServer() {
