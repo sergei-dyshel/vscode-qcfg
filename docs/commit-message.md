@@ -1,6 +1,6 @@
 # Commit message conventions
 
-See [docs/commit-message.md](../../../docs/commit-message.md) for shared rules (format, body, anti-patterns).
+See [agents/commit-message.md](../../../agents/commit-message.md) for shared rules (format, body, anti-patterns).
 
 ## Scopes for this package
 
