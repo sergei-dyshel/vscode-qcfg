@@ -34,6 +34,7 @@ const remoteHandler: RemoteHandler = {
         (folder) => folder.uri.fsPath,
       ),
       setDefaultTimestamp: lastSetDefaultTimestamp,
+      focused: window.state.focused,
     } satisfies IdentifyResult);
   },
 
