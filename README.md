@@ -1,10 +1,12 @@
-# Intro
+# vscode-qcfg
+
+## Intro
 
 This is my personal VScode extension I'm constantly developing in my spare time. It does not focus on specific functionality but rather acts as big collections of shortcuts, macros, tips and tricks I've accumulated over time. Some of them are simple and polished, others are very hacky and at experimental stage.
 
 The functionality of this extension is very tweaked to my taste and hence not suitable for general use. It also uses some scripts from my personal _dotfiles_ repo (private at the moment). However many ideas deserve to be extracted into full-featured plugins and I will be extremely happy to see my ideas borrowed, polished, improved and expanded.
 
-# Background
+## Background
 
 Coming from strong VIM background and being a customization freak I once understood that maintaining a large VIM configuration (to turn VIM into IDE) became too unbearable and unpleasant, for many reasons.
 
@@ -19,9 +21,9 @@ Emacs adepts usually describe writing _Emacs lisp_ as pure joy and fun compared 
 - Rich collection of Node.JS packages. Today everything has a Node package or binding. Try integrating _Tree-sitter_ with ELisp!
 - Separate _installation_ required for extension to make it work. While some may find this additional step as downside as in VIM or Emacs one just needs to edit text files and reload editor I see it as big plus: if you make some logic bug if will not be applied immediately to your current (after reload) and future editor sessions. So you can use stable version of extension while developing next version in the same Git repository. Then instantly you can test new code in a sandboxed editor window.
 
-# Major features
+## Major features
 
-## Revamped task system
+### Revamped task system
 
 At the time I started using VScode its tasks support was much more limited than it is now so I decided to write my own task definition format which use native tasks under the hood. Task definitions schema (see [params.ts](src/extension/modules/tasks/params.ts) ) expands that native tasks and adds some small and useful features:
 
@@ -35,7 +37,7 @@ At the time I started using VScode its tasks support was much more limited than 
 - are showed only if `.git` exists in root directory.
 - Multi-folder tasks - for workspace with multiple workspace folders a task can be defined to run in all folders at once. Example: run `git pull` in all workspace folders that are _git_ repos.
 
-## _Tree-sitter_-based code navigation
+### _Tree-sitter_-based code navigation
 
 [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) is modern syntax parser that supports many languages. It's very fast and robust and has Javascript bindings. Originally developed for Atom editor it is now being used in other editors and IDEs. I'm utilizing it for specific purpose - tree-like code navigation. Think of [Par Edit](https://www.emacswiki.org/emacs/ParEdit) for non-Lisp languages!
 
@@ -43,11 +45,11 @@ Treating source code as syntax tree and navigating this tree with cursor keys in
 
 This feature is at **experimental** phase and more detailed description to follow.
 
-## Remote client-server API
+### Remote client-server API
 
 Similarly to VIM's [remote](http://vimdoc.sourceforge.net/htmldoc/remote.html) feature there is a server API and CLI tool that allows to list open VScode windows and to execute specific command in given window. Very handy for integrating VScode with external tools.
 
-## Custom navigation history implementation
+### Custom navigation history implementation
 
 Navigating backward/forward in location history is one of the more important features of code editor. However, VScode's builtin history implementation is lacking in many areas.
 
@@ -55,7 +57,7 @@ Navigating backward/forward in location history is one of the more important fea
 - TODO: too verbose
 - TODO: no way to visualize.
 
-# Minor features
+## Minor features
 
 - Switching to alternate (e.g. C source <=> header file).
 - Automatically copy (`scp`) saved files to remote destination.
@@ -73,25 +75,25 @@ Navigating backward/forward in location history is one of the more important fea
 - Quickly navigate to adjacent functions using peek view.
 - Edit remote files over SSH (kind of Emacs's [Tramp](https://www.gnu.org/software/tramp/)) by using [virtual filesystem provider](https://code.visualstudio.com/api/references/vscode-api#FileSystemProvider).
 
-# Code organization and internal tooling
+## Code organization and internal tooling
 
 Some advanced feature to help managing alone such a big repository:
 
-## Modules
+### Modules
 
 The extension functionality is divided into _modules_ each module implemented in separate file or subdirectory. Each modules has its own `activate()` function and registers itself. When some modules depends (imports) another module they will be activated in a proper order.
 
-## Automatically generate `package.json`
+### Automatically generate `package.json`
 
 TODO: Write this section.
 
-## Format, Lint, Build
+### Format, Lint, Build
 
 TODO: Update with `esbuild`.
 
 Webpack is a MUST for such a big codebase. I use a pretty standard webpack [config](webpack.config.ts) with some quirks needed for support of native-compiled Node modules. The code is auto-formatted with Prettier ([config](.prettierrc.json)). I also use rather verbose [ESLint config](.eslintrc.js) for linting.
 
-## Custom logging framework
+### Custom logging framework
 
 I use pretty verbose logging to help me quickly diagnose the problems without using debugger too much. I had to create custom logging framework to answer my needs. Beyond common features usually found in logging frameworks it has some nice and/or VScode-specific stuff I haven't seen elsewhere:
 
@@ -100,7 +102,7 @@ I use pretty verbose logging to help me quickly diagnose the problems without us
 - Optional python-like formatting using [string-format](https://www.npmjs.com/package/string-format) package.
 - Log callsite in _Typescript_ code using [source-map-support](https://www.npmjs.com/package/source-map-support) and [callsites](https://www.npmjs.com/package/callsites) packages.
 
-## Error handling
+### Error handling
 
 While errors during commands are shown to use in popup notification boxes, there are many cases where exception raised in code or rejected promise are just printed to debug console without notifying user:
 
@@ -110,19 +112,19 @@ While errors during commands are shown to use in popup notification boxes, there
 
 I care to wrap all commands, event handlers and API callbacks with custom error handlers which show popup notification. Some errors are not critical (like command precondition) and are shown in a less intrusive way in status bar.
 
-# Troubleshooting
+## Troubleshooting
 
-## Requesting Accessibility on MacOS
+### Requesting Accessibility on MacOS
 
 The dialog box asks to request accessibility for `Code - OSS Helper (Renderer).app`. The app is not in `/Applications` but in `/Applications/Code - OSS.app/Contents/Frameworks/Code - OSS Helper (Renderer).app`.
 
 One way to select it is to use "Go to location" by pressing `Cmd+Shift+G`.
 
-## Build
+### Build
 
 The extension uses some binary packages (e.g. `tree-sitter`). In order to keep up with pace at which VScode updates to newer Electron version I need to maintain my own forks of them and sometimes do tricks in order to install them.
 
-### Installing from tarballs
+#### Installing from tarballs
 
 Some packages can't be installed directly from git because they require some packaging step. The flow for upgrading this packages:
 
@@ -131,7 +133,7 @@ Some packages can't be installed directly from git because they require some pac
 - Copy archive to `local` dir in extension's root dir.
 - Remove entry in lock file.
 
-# Future plans
+## Future plans
 
 - More features!
 - Code structure reorganization.

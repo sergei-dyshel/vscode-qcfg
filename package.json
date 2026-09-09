@@ -63,6 +63,7 @@
   },
   "devDependencies": {
     "@sergei-dyshel/eslint-config": "*",
+    "@sergei-dyshel/markdownlint-config": "*",
     "@sergei-dyshel/prettier-config": "*",
     "@types/circular-dependency-plugin": "^5.0.5",
     "@types/luxon": "^1.27.0",

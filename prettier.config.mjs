@@ -7,6 +7,7 @@ export default {
   ...config,
   printWidth: 80,
   overrides: [
+    ...(config.overrides ?? []),
     {
       files: "eslint.config.mjs",
       options: {
