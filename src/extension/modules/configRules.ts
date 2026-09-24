@@ -1,4 +1,4 @@
-import { fileMatch } from "@sergei-dyshel/node";
+import { fileMatch } from "@sergei-dyshel/node/filesystem";
 import { filterNonNull } from "@sergei-dyshel/typescript/array";
 import type { TextDocument } from "vscode";
 import { Uri, workspace } from "vscode";
