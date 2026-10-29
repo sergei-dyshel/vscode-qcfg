@@ -13,6 +13,7 @@ import {
   Modules,
   ProposedApi,
 } from "@sergei-dyshel/vscode";
+import { reportAsyncErrors } from "@sergei-dyshel/vscode/error-handling";
 import "./allModules";
 import { logger, setupLogging } from "./logging";
 
@@ -54,7 +55,10 @@ export async function activate(context: VscodeExtensionContext) {
   );
   logger.info(str`Extension environment ${envInfo}`);
 
-  await ExtensionUpdateChecker.register({ allowInDevelopmentMode: false });
+  // run async to save on activation time
+  reportAsyncErrors(
+    ExtensionUpdateChecker.register({ allowInDevelopmentMode: false }),
+  );
 
   // history.activate(context);
 }
