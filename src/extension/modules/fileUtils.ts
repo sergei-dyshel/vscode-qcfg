@@ -4,7 +4,6 @@ import type { DisposableLike } from "@sergei-dyshel/vscode";
 import { QuickPickLocations, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
-import * as tempy from "tempy";
 import type { Location, Uri, ViewColumn, WorkspaceFolder } from "vscode";
 import {
   Position,
@@ -34,10 +33,6 @@ interface WatcherOptions {
   recursive?: boolean;
   renameDetection?: boolean;
   renameTimeout?: number;
-}
-
-export function getTempFile() {
-  return tempy.file();
 }
 
 export function getWorkspaceFolderByName(

@@ -1,5 +1,7 @@
+import { TempDirectory } from "@sergei-dyshel/node";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
+import { tmpdir } from "node:os";
 import type {
   Disposable,
   ExtensionContext,
@@ -8,11 +10,16 @@ import type {
   FileSystemProvider,
 } from "vscode";
 import { EventEmitter, FileType, Uri, window, workspace } from "vscode";
-import { getTempFile } from "./fileUtils";
 import { Modules } from "@sergei-dyshel/vscode";
 import { runSubprocessAndWait } from "./subprocess";
 
 const SCHEME = "qsshfs";
+
+// an explicit base keeps TempDirectory from reading the CLI config, which has no provider here
+const TEMP_DIRECTORY_OPTIONS = { base: tmpdir() };
+
+/** Name of the local copy of a remote file inside its temporary directory. */
+const TEMP_FILE_NAME = "file";
 
 export async function openRemoteFileViaSsh(hostPath: string) {
   const [host, path] = hostPath.split(":");
@@ -101,9 +108,10 @@ const sshFsProvider: FileSystemProvider = {
   },
 
   readFile: reportErrorsAndRethrow(async (uri: Uri): Promise<Uint8Array> => {
-    const temp = getTempFile();
+    await using tempDir = await TempDirectory.create(TEMP_DIRECTORY_OPTIONS);
+    const temp = tempDir.filePath(TEMP_FILE_NAME);
     await runSubprocessAndWait(["scp", uriToArg(uri), temp]);
-    return workspace.fs.readFile(Uri.file(temp));
+    return await workspace.fs.readFile(Uri.file(temp));
   }),
 
   async writeFile(
@@ -111,7 +119,8 @@ const sshFsProvider: FileSystemProvider = {
     content: Uint8Array,
     _options: { create: boolean; overwrite: boolean },
   ): Promise<void> {
-    const temp = getTempFile();
+    await using tempDir = await TempDirectory.create(TEMP_DIRECTORY_OPTIONS);
+    const temp = tempDir.filePath(TEMP_FILE_NAME);
     await workspace.fs.writeFile(Uri.file(temp), content);
     await runSubprocessAndWait(["scp", temp, uriToArg(uri)]);
   },
