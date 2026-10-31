@@ -40,9 +40,6 @@
     "watch": "tsc --watch --noEmit",
     "build": "MISE_EXPERIMENTAL=1 mise run build"
   },
-  "extensionDependencies": [
-    "github.copilot-chat"
-  ],
   "dependencies": {
     "@buzz-dee/typescript-collections": "^2.0.3",
     "@rushstack/ts-command-line": "^4.7.6",
