@@ -1,4 +1,4 @@
-import { fileMatch, globAsync } from "@sergei-dyshel/node/filesystem";
+import { fileMatch, globAsync } from "@sergei-dyshel/node/glob";
 import { str } from "@sergei-dyshel/typescript";
 import { arrayFirstOf, removeFirst } from "@sergei-dyshel/typescript/array";
 import { Commands, PersistentGenericQuickPick } from "@sergei-dyshel/vscode";
