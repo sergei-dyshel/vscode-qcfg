@@ -820,6 +820,12 @@
       },
       {
         "category": "qcfg",
+        "command": "qcfg.search.GtagsCtagsDefinition",
+        "title": "Find definitions using gtags/ctags",
+        "enablement": "config.qcfg.ctags.enabled"
+      },
+      {
+        "category": "qcfg",
         "command": "qcfg.search.declarations",
         "title": "Search declarations"
       },
@@ -827,12 +833,6 @@
         "category": "qcfg",
         "command": "qcfg.search.definitions",
         "title": "Search definitions"
-      },
-      {
-        "category": "qcfg",
-        "command": "qcfg.search.GtagsCtagsDefinition",
-        "title": "Find definitions using gtags/ctags",
-        "enablement": "config.qcfg.ctags.enabled"
       },
       {
         "category": "qcfg",
@@ -2274,14 +2274,14 @@
         "key": "cmd+shift+;"
       },
       {
-        "command": "qcfg.search.definitions",
-        "key": "cmd+d",
-        "when": "editorHasDefinitionProvider && editorTextFocus"
-      },
-      {
         "command": "qcfg.search.GtagsCtagsDefinition",
         "key": "alt+d",
         "when": "config.qcfg.ctags.enabled"
+      },
+      {
+        "command": "qcfg.search.definitions",
+        "key": "cmd+d",
+        "when": "editorHasDefinitionProvider && editorTextFocus"
       },
       {
         "command": "qcfg.search.references",
