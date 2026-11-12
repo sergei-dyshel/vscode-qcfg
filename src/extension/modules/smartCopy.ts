@@ -3,21 +3,19 @@ import { check } from "@sergei-dyshel/typescript/error";
 import {
   Commands,
   getActiveTextEditor,
+  Modules,
   positionAsRange,
   rangeAsSelection,
   rangeExpandLinewise,
-  rangeFromPosition,
-  rangeIsLinewise,
 } from "@sergei-dyshel/vscode";
+import { listen } from "@sergei-dyshel/vscode/error-handling";
 import { When } from "@sergei-dyshel/vscode/when";
-import type { ExtensionContext, TextEditor, Range } from "vscode";
+import type { ExtensionContext, Range, TextEditor } from "vscode";
 import { commands, env, ThemeColor, workspace } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
-import { expandSelectionLinewise, replaceText } from "./editing";
-import { listen } from "@sergei-dyshel/vscode/error-handling";
-import { Modules } from "@sergei-dyshel/vscode";
-import { swapRanges, trimWhitespace } from "./textUtils";
+import { replaceText } from "./editing";
+import { swapRanges } from "./textUtils";
 
 let mark:
   | undefined
@@ -104,6 +102,12 @@ function invalidateMark() {
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: null })
 export class SmartCopyCommands {
+  /**
+   * Improvements:
+   *
+   * - If selection is empty, copy entire line.
+   * - Decorate copied text to be visually distinct.
+   */
   @Commands.GlobalCommand({
     title: "Smart copy",
     keybinding: { key: "cmd+c", when: When.editorTextFocus },
@@ -119,33 +123,10 @@ export class SmartCopyCommands {
       if (document.lineAt(selection.active.line).isEmptyOrWhitespace) {
         return;
       }
-      if (await isMarked(editor, rangeExpandLinewise(selection))) {
-        await commands.executeCommand("editor.action.smartSelect.expand");
-        return markAndCopySelection();
-      }
+
       return markAndCopy(editor, rangeExpandLinewise(selection));
     }
 
-    if (!(await isMarked(editor, selection))) {
-      return markAndCopySelection();
-    }
-
-    if (rangeIsLinewise(selection)) {
-      editor.selection = rangeAsSelection(
-        trimWhitespace(document, selection),
-        selection.isReversed,
-      );
-      return markAndCopySelection();
-    }
-
-    if (selection.isSingleLine) {
-      await commands.executeCommand("editor.action.smartSelect.expand");
-      return markAndCopySelection();
-    }
-    editor.selection = rangeAsSelection(
-      rangeExpandLinewise(selection),
-      selection.isReversed,
-    );
     return markAndCopySelection();
   }
 
@@ -162,21 +143,6 @@ export class SmartCopyCommands {
       return normalPaste();
     }
     const text = await env.clipboard.readText();
-    if (!text.endsWith("\n")) {
-      return pasteAndMark(editor, text);
-    }
-
-    // selection is linewise
-    const selection = editor.selection;
-    if (selection.isEmpty) {
-      editor.selection = rangeAsSelection(
-        rangeFromPosition(
-          selection.active.with(undefined /* line */, 0 /* character */),
-        ),
-      );
-    } else if (!rangeIsLinewise(selection)) {
-      expandSelectionLinewise();
-    }
     return pasteAndMark(editor, text);
   }
 
