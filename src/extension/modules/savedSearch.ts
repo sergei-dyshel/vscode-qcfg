@@ -13,7 +13,6 @@ import {
   rangeAsSelection,
   URI,
 } from "@sergei-dyshel/vscode";
-import { When } from "@sergei-dyshel/vscode/when";
 import type { Location, Uri } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
@@ -114,7 +113,7 @@ const lastLocations = new DisposableHolder<LiveLocationArray>();
 export class SavedSearchCommands {
   @Commands.GlobalCommand({
     title: "Show search last locations in panel",
-    keybinding: { key: "alt+g", when: When.editorTextFocus },
+    // keybinding: { key: "alt+g", when: When.editorTextFocus },
   })
   static async showLastLocationsInPanel() {
     if (!lastName) {
@@ -127,7 +126,7 @@ export class SavedSearchCommands {
 
   @Commands.GlobalCommand({
     title: "Show search last locations in quick pick",
-    keybinding: { key: "alt+shift+g", when: When.editorTextFocus },
+    // keybinding: { key: "alt+shift+g", when: When.editorTextFocus },
   })
   static async quickPickLastLocations() {
     if (!lastName) {
@@ -154,7 +153,7 @@ export class SavedSearchCommands {
 
   @Commands.GlobalCommand({
     title: "Rerun last search",
-    keybinding: { key: "cmd+g", when: When.editorTextFocus },
+    // keybinding: { key: "cmd+g", when: When.editorTextFocus },
   })
   static async rerunLastSearch() {
     const prevSearch = savedSearches[0];
@@ -169,7 +168,7 @@ export class SavedSearchCommands {
 
   @Commands.GlobalCommand({
     title: "Rerun one of previous searches",
-    keybinding: { key: "cmd+shift+g", when: When.editorTextFocus },
+    // keybinding: { key: "cmd+shift+g", when: When.editorTextFocus },
   })
   static async rerunPreviousSearch() {
     const currLoc = getCurrentLocation();

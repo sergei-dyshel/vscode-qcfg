@@ -557,6 +557,52 @@ const spec = {
       }),
     },
   }),
+  copyFileLocation: Config.section({
+    title: "Copy File Location",
+    properties: {
+      relativePathBase: Config.property({
+        schema: zod
+          .enum(["workspaceFolder", "firstWorkspaceFolder"])
+          .default("firstWorkspaceFolder"),
+        description: "Folder that a copied relative path starts from.",
+        enumDescriptions: [
+          "Workspace folder of the file, with the folder name prepended in a multi-root workspace",
+          "First workspace folder. " +
+            "Use it to copy locations for an AI agent, which resolves paths " +
+            "relative to its workspace root, usually the first workspace folder.",
+        ],
+      }),
+      prependFirstFolderName: Config.property({
+        schema: Config.boolean(true),
+        description:
+          "When relative paths start from the workspace folder of the file " +
+          "in a multi-root workspace, " +
+          "prepend the folder name for the first workspace folder too.",
+      }),
+      alwaysRelative: Config.property({
+        schema: Config.boolean(false),
+        description:
+          "When relative paths start from the first workspace folder, " +
+          "copy a file outside of it with a path relative to it. " +
+          "When off, such a file is copied with its absolute path.",
+      }),
+      tildify: Config.property({
+        schema: Config.boolean(false),
+        description:
+          "Replace the home directory with ~ in a copied absolute path.",
+      }),
+      prefix: Config.property({
+        schema: Config.string(""),
+        description: "String prepended to every copied path.",
+      }),
+      prependDotSlash: Config.property({
+        schema: Config.boolean(false),
+        description:
+          "Prepend ./ to a relative path that starts with neither .. " +
+          "nor a workspace folder name.",
+      }),
+    },
+  }),
 };
 
 export type ConfigSpec = typeof spec;

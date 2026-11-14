@@ -7,6 +7,7 @@ import "./modules/callHierarchy";
 import "./modules/codeActions";
 import "./modules/colorTheme";
 import "./modules/configRules";
+import "./modules/copyFileLocation";
 import "./modules/ctags";
 import "./modules/development";
 import "./modules/diagnostics";

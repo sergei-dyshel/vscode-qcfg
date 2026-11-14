@@ -308,6 +308,16 @@
           "when": "false"
         }
       ],
+      "editor/lineNumber/context": [
+        {
+          "command": "qcfg.copyFileLocation.absolute",
+          "group": "copyFileLocation@1"
+        },
+        {
+          "command": "qcfg.copyFileLocation.relative",
+          "group": "copyFileLocation@0"
+        }
+      ],
       "explorer/context": [
         {
           "command": "qcfg.explorer.format"
@@ -454,6 +464,16 @@
         "category": "qcfg",
         "command": "qcfg.colors.select",
         "title": "Select workspace color theme"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.copyFileLocation.absolute",
+        "title": "Copy absolute file location"
+      },
+      {
+        "category": "qcfg",
+        "command": "qcfg.copyFileLocation.relative",
+        "title": "Copy relative file location"
       },
       {
         "category": "qcfg",
@@ -2246,11 +2266,6 @@
         "key": "cmd+,"
       },
       {
-        "command": "qcfg.quickPickLastLocations",
-        "key": "alt+shift+g",
-        "when": "editorTextFocus"
-      },
-      {
         "command": "qcfg.renameReferences",
         "key": "cmd+f2",
         "when": "editorTextFocus"
@@ -2258,16 +2273,6 @@
       {
         "command": "qcfg.renameReferences.withConfirmation",
         "key": "cmd+shift+f2",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "qcfg.rerunLastSearch",
-        "key": "cmd+g",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "qcfg.rerunPreviousSearch",
-        "key": "cmd+shift+g",
         "when": "editorTextFocus"
       },
       {
@@ -2317,11 +2322,6 @@
       {
         "command": "qcfg.selectReferences",
         "key": "alt+f2",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "qcfg.showLastLocationsInPanel",
-        "key": "alt+g",
         "when": "editorTextFocus"
       },
       {
@@ -3446,6 +3446,57 @@
             "default": false,
             "order": 1,
             "description": "Cache scanned tasks until any Just file changes"
+          }
+        }
+      },
+      {
+        "id": "copyFileLocation",
+        "title": "Copy File Location",
+        "order": 17,
+        "properties": {
+          "qcfg.copyFileLocation.relativePathBase": {
+            "type": "string",
+            "enum": [
+              "workspaceFolder",
+              "firstWorkspaceFolder"
+            ],
+            "default": "firstWorkspaceFolder",
+            "order": 0,
+            "description": "Folder that a copied relative path starts from.",
+            "enumDescriptions": [
+              "Workspace folder of the file, with the folder name prepended in a multi-root workspace",
+              "First workspace folder. Use it to copy locations for an AI agent, which resolves paths relative to its workspace root, usually the first workspace folder."
+            ]
+          },
+          "qcfg.copyFileLocation.prependFirstFolderName": {
+            "type": "boolean",
+            "default": true,
+            "order": 1,
+            "description": "When relative paths start from the workspace folder of the file in a multi-root workspace, prepend the folder name for the first workspace folder too."
+          },
+          "qcfg.copyFileLocation.alwaysRelative": {
+            "type": "boolean",
+            "default": false,
+            "order": 2,
+            "description": "When relative paths start from the first workspace folder, copy a file outside of it with a path relative to it. When off, such a file is copied with its absolute path."
+          },
+          "qcfg.copyFileLocation.tildify": {
+            "type": "boolean",
+            "default": false,
+            "order": 3,
+            "description": "Replace the home directory with ~ in a copied absolute path."
+          },
+          "qcfg.copyFileLocation.prefix": {
+            "type": "string",
+            "default": "",
+            "order": 4,
+            "description": "String prepended to every copied path."
+          },
+          "qcfg.copyFileLocation.prependDotSlash": {
+            "type": "boolean",
+            "default": false,
+            "order": 5,
+            "description": "Prepend ./ to a relative path that starts with neither .. nor a workspace folder name."
           }
         }
       }
