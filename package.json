@@ -24,7 +24,8 @@
     "tabInputMultiDiff",
     "textSearchComplete2",
     "textSearchProvider",
-    "textSearchProvider2"
+    "textSearchProvider2",
+    "treeViewReveal"
   ],
   "categories": [
     "Other"
