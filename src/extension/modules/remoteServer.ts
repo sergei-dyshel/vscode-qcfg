@@ -5,12 +5,14 @@ import {
   type IdentifyResult,
   type RemoteHandler,
 } from "@sergei-dyshel/node/vscode-remote";
+import { match, P } from "@sergei-dyshel/typescript/pattern";
 import {
   BuiltinCommand,
   Commands,
   ExtensionContext,
   getWindowTitle,
   getWorkspaceRoot,
+  lineRange,
   Modules,
   positionAsRange,
   rangeAsSelection,
@@ -39,14 +41,17 @@ const remoteHandler: RemoteHandler = {
   },
 
   async openFile(input) {
-    const selection =
-      input.line === undefined
-        ? undefined
-        : rangeAsSelection(
-            positionAsRange(
-              new Position(input.line - 1, (input.column ?? 1) - 1),
-            ),
-          );
+    const range = match(input)
+      .with({ line: P.number }, (position) =>
+        positionAsRange(
+          new Position(position.line - 1, (position.column ?? 1) - 1),
+        ),
+      )
+      .with({ startLine: P.number }, (range) =>
+        lineRange(range.startLine - 1, range.endLine),
+      )
+      .otherwise(() => undefined);
+    const selection = range === undefined ? undefined : rangeAsSelection(range);
     await focusWindow.run();
     await window
       .showTextDocument(Uri.file(input.path), { selection })
