@@ -137,7 +137,11 @@ class MiseTaskProvider implements TaskProvider {
       return;
 
     // "tasks ls" shows local task names in full monorepo format i.e. `//packages/<repo>:<task>`
-    if (name.startsWith("//")) name = split(name, ":", 1)[1];
+    if (name.startsWith("//")) {
+      const task = split(name, ":", 1 /* maxSplit */).at(1);
+      if (task === undefined) return;
+      name = task;
+    }
 
     const cmd = [...getMiseCmd(), "tasks", "run", name];
 
