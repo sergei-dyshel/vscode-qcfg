@@ -3,7 +3,7 @@ import {
   dumpPerfHistograms,
   resetPerfHistograms,
   startPerfObserver,
-} from "../../library/performance";
+} from "@sergei-dyshel/node/performance";
 import { baseCommandsMetadata } from "../common";
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "perf" })

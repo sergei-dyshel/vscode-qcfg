@@ -10,7 +10,7 @@ import type {
   Range as TreeSitterRange,
 } from "web-tree-sitter";
 import { Language, Parser, Node as SyntaxNode } from "web-tree-sitter";
-import { perfTimerify } from "./performance";
+import { perfTimerify } from "@sergei-dyshel/node/performance";
 
 const logger = RootLogger.get();
 

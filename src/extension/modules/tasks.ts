@@ -6,7 +6,10 @@ import { dirname } from "node:path";
 import type { Task, WorkspaceFolder } from "vscode";
 import { commands, TaskGroup, tasks as vstasks, workspace } from "vscode";
 import { Configuration, configuration } from "../../library/configuration";
-import { perfTimerify, perfTimerifyMethod } from "../../library/performance";
+import {
+  perfTimerify,
+  perfTimerifyMethod,
+} from "@sergei-dyshel/node/performance";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
 import { getValidWorkspaceFolders } from "../utils/workspace";

@@ -30,7 +30,7 @@ import type {
 } from "vscode";
 import { ProcessExecution, Task, tasks, window, workspace } from "vscode";
 import { configuration } from "../../library/configuration";
-import { perfTimerifyMethod } from "../../library/performance";
+import { perfTimerifyMethod } from "@sergei-dyshel/node/performance";
 import type { SubprocessOptions } from "./subprocess";
 import { runSubprocessAndWait } from "./subprocess";
 
