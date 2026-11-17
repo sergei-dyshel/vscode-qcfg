@@ -3497,6 +3497,12 @@
             "default": false,
             "order": 5,
             "description": "Prepend ./ to a relative path that starts with neither .. nor a workspace folder name."
+          },
+          "qcfg.copyFileLocation.copySelectedIdentifier": {
+            "type": "boolean",
+            "default": true,
+            "order": 6,
+            "description": "Copy a selection that covers part of a single line as an identifier in backticks, followed by the file location in parentheses. Applies only to commands run from a keybinding or the Command Palette."
           }
         }
       }

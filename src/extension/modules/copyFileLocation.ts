@@ -1,11 +1,15 @@
 /**
  * @file Commands that copy the file location with the selected lines.
+ *
+ *   A selection within a single line is taken for an identifier and copied in
+ *   front of the location.
  */
 
 import { isSubPath, relPath, tildify } from "@sergei-dyshel/node/path";
 import { check } from "@sergei-dyshel/typescript/error";
 import {
   Commands,
+  getActiveTextEditor,
   getLineRangeContext,
   Message,
   type LineContext,
@@ -52,9 +56,25 @@ async function copyFileLocation(
   const { uri, startLine, endLine } = getLineRangeContext(context);
   const lines =
     startLine === endLine ? `${startLine}` : `${startLine}-${endLine}`;
+  const location = `${config.prefix.get()}${formatPath(uri)}:${lines}`;
+  // a click in the line number context menu asks for lines, not selected text
+  const identifier = context ? undefined : selectedIdentifier();
   await env.clipboard.writeText(
-    `${config.prefix.get()}${formatPath(uri)}:${lines}`,
+    identifier === undefined ? location : `\`${identifier}\` (at ${location})`,
   );
+}
+
+/**
+ * Get the text selected within a single line of the active editor, if the
+ * settings ask to copy it and it does not cover the whole line.
+ */
+function selectedIdentifier() {
+  if (!config.copySelectedIdentifier.get()) return undefined;
+  const { document, selection } = getActiveTextEditor();
+  if (!selection.isSingleLine) return undefined;
+  const text = document.getText(selection).trim();
+  const lineText = document.lineAt(selection.start.line).text.trim();
+  return text === "" || text === lineText ? undefined : text;
 }
 
 /**

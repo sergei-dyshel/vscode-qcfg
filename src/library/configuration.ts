@@ -601,6 +601,15 @@ const spec = {
           "Prepend ./ to a relative path that starts with neither .. " +
           "nor a workspace folder name.",
       }),
+      copySelectedIdentifier: Config.property({
+        schema: Config.boolean(true),
+        description:
+          "Copy a selection that covers part of a single line " +
+          "as an identifier in backticks, " +
+          "followed by the file location in parentheses. " +
+          "Applies only to commands run from a keybinding " +
+          "or the Command Palette.",
+      }),
     },
   }),
 };
