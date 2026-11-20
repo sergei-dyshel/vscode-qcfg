@@ -130,15 +130,17 @@ class DocumentContext {
 
   applyChanges(changes: readonly vscode.TextDocumentContentChangeEvent[]) {
     assertNotNull(this.tree);
+    // Each change is relative to the text left by the previous one, while
+    // `this.document` already has all of them applied. So the new end must come
+    // from the change itself: `positionAt` would be shifted by the later changes.
     for (const change of changes) {
-      const newOffset = change.rangeOffset + change.text.length;
       const delta: SyntaxTreeEdit = {
         startIndex: change.rangeOffset,
         oldEndIndex: change.rangeOffset + change.rangeLength,
-        newEndIndex: newOffset,
+        newEndIndex: change.rangeOffset + change.text.length,
         startPosition: asPoint(change.range.start),
         oldEndPosition: asPoint(change.range.end),
-        newEndPosition: asPoint(this.document.positionAt(newOffset)),
+        newEndPosition: endPoint(change.range.start, change.text),
       };
       this.tree.edit(delta);
     }
@@ -186,6 +188,23 @@ const trees = new DefaultMap<TextDocument, DocumentContext>(
 
 function asPoint(pos: Position): TreeSitter.Point {
   return { row: pos.line, column: pos.character };
+}
+
+/**
+ * Point at the end of `text` inserted at `start`. Counts only `\n` as a row
+ * break, like tree-sitter; inserted text uses the document's EOL, so with CRLF
+ * the `\r` is the last column of the line, as in VS Code positions.
+ */
+function endPoint(start: Position, text: string): TreeSitter.Point {
+  let row = start.line;
+  let lineStart = -1;
+  for (let i = text.indexOf("\n"); i !== -1; i = text.indexOf("\n", i + 1)) {
+    row++;
+    lineStart = i + 1;
+  }
+  return lineStart === -1
+    ? { row, column: start.character + text.length }
+    : { row, column: text.length - lineStart };
 }
 
 function checkDocumentSupported(document: TextDocument) {
