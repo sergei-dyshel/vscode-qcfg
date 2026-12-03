@@ -4,6 +4,8 @@ import {
   configureLogging as configureVscodeLogging,
   defineCommonLoggingCommands,
 } from "@sergei-dyshel/vscode";
+import type { Point } from "@sergei-dyshel/vscode/tree-sitter";
+import { Node } from "@sergei-dyshel/vscode/tree-sitter";
 import type {
   TextDocument,
   TextDocumentContentChangeEvent,
@@ -11,7 +13,6 @@ import type {
 } from "vscode";
 import { Location, Position, Range, Selection, Uri, workspace } from "vscode";
 import { configuration } from "../library/configuration";
-import type { SyntaxNode, TreeSitter } from "../library/treeSitter";
 import { baseSharedCommandsMetadata } from "./common";
 
 export const logger = RootLogger.get();
@@ -76,15 +77,14 @@ function stringifyVscode(x: object): string | undefined {
   }
   if ("row" in x && "column" in x) {
     // treeSitter.Point
-    const point = x as TreeSitter.Point;
+    const point = x as Point;
     return `(${point.row},${point.column})`;
   }
-  if ("type" in x && "startPosition" in x && "endPosition" in x) {
-    // treeSitter.SyntaxNode
-    const node = x as SyntaxNode;
-    const start = node.startPosition;
-    const end = node.endPosition;
-    return `<${node.type} [${start.row}:${start.column}..${end.row}:${end.column}]>`;
+  // IMPROVE: this will load tree-sitter NAPI module, try to avoid this
+  if (x instanceof Node) {
+    const start = x.startPosition();
+    const end = x.endPosition();
+    return `<${x.kind()} [${start.row}:${start.column}..${end.row}:${end.column}]>`;
   }
   return undefined;
 }

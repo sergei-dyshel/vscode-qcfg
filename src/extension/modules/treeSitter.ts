@@ -17,13 +17,20 @@ import type {
   ExtensionContext,
   Selection,
   StatusBarItem,
+  TextDocument,
   TextDocumentChangeEvent,
   TextEditor,
   TextEditorSelectionChangeEvent,
 } from "vscode";
 import { Range, window, workspace } from "vscode";
-import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
-import { TreeSitter } from "../../library/treeSitter";
+import type { Node, Tree } from "@sergei-dyshel/vscode/tree-sitter";
+import {
+  lastNamedChild,
+  namedChildren,
+  nextNamedSibling,
+  previousNamedSibling,
+  sameNode,
+} from "@sergei-dyshel/vscode/tree-sitter";
 import { baseCommandsMetadata } from "../common";
 import { RangeDecorator } from "../utils/decoration";
 import { setStatusBarErrorBackground } from "../utils/statusBar";
@@ -50,22 +57,23 @@ const parentDecorator = lazyValue(() =>
 
 class SelectedNodes {
   constructor(
-    public start: SyntaxNode,
-    public end: SyntaxNode,
+    readonly document: TextDocument,
+    public start: Node,
+    public end: Node,
     public isReversed = false,
   ) {
-    assert(TreeSitter.sameNode(start.parent, end.parent));
-    assert(start.parent !== null);
+    assert(sameNode(start.parent(), end.parent()));
+    assert(start.parent() !== null);
   }
 
-  static directed(anchor: SyntaxNode, active: SyntaxNode) {
-    if (anchor.startIndex > active.startIndex)
-      return new SelectedNodes(active, anchor, true /* isReversed */);
-    return new SelectedNodes(anchor, active);
+  static directed(document: TextDocument, anchor: Node, active: Node) {
+    if (anchor.startByte() > active.startByte())
+      return new SelectedNodes(document, active, anchor, true /* isReversed */);
+    return new SelectedNodes(document, anchor, active);
   }
 
-  get parent(): SyntaxNode {
-    return this.start.parent!;
+  get parent(): Node {
+    return this.start.parent()!;
   }
 
   reverse() {
@@ -81,7 +89,10 @@ class SelectedNodes {
   }
 
   get range(): Range {
-    return new Range(nodeStart(this.start), nodeStart(this.end));
+    return new Range(
+      nodeStart(this.start, this.document),
+      nodeEnd(this.end, this.document),
+    );
   }
 
   get selection(): Selection {
@@ -89,7 +100,7 @@ class SelectedNodes {
   }
 
   get isSingle() {
-    return TreeSitter.sameNode(this.start, this.end);
+    return sameNode(this.start, this.end);
   }
 
   get single() {
@@ -100,7 +111,10 @@ class SelectedNodes {
 
 interface Context {
   editor: TextEditor;
-  tree: SyntaxTree;
+  tree: Tree;
+
+  /** Version of the document that the tree was parsed from. */
+  version: number;
   selectedNodes: SelectedNodes;
   /** History of expanding to parent node */
   history: SelectedNodes[];
@@ -115,48 +129,50 @@ function updateSelection() {
 }
 
 export function findContainingNode(
-  root: SyntaxNode,
+  root: Node,
   range: Range,
+  document: TextDocument,
   strict = false,
-): SyntaxNode | undefined {
-  if (nodeRange(root).isEqual(range)) {
+): Node | undefined {
+  if (nodeRange(root, document).isEqual(range)) {
     if (strict) return undefined;
     return root;
   }
-  for (let i = 0; i < root.childCount; ++i) {
+  for (let i = 0; i < root.childCount(); ++i) {
     const child = root.child(i)!;
-    const foundInChild = findContainingNode(child, range, strict);
+    const foundInChild = findContainingNode(child, range, document, strict);
     if (foundInChild) return foundInChild;
   }
-  if (nodeRange(root).contains(range)) return root;
+  if (nodeRange(root, document).contains(range)) return root;
   return undefined;
 }
 
 function inferSelectedNodes(
-  root: SyntaxNode,
+  root: Node,
   selection: Selection,
+  document: TextDocument,
 ): SelectedNodes | undefined {
-  let parent = findContainingNode(root, selection, true /* strict */);
+  let parent = findContainingNode(root, selection, document, true /* strict */);
   if (!parent) return;
-  if (parent.childCount === 0) {
-    if (parent.parent) parent = parent.parent;
+  if (parent.childCount() === 0) {
+    const grandParent = parent.parent();
+    if (grandParent) parent = grandParent;
     else return;
   }
 
-  let firstItem: SyntaxNode | undefined;
-  let lastItem: SyntaxNode | undefined;
-  for (let i = 0; i < parent.namedChildCount; ++i) {
-    const child = parent.namedChild(i)!;
-    if (!firstItem && selection.start.isBeforeOrEqual(nodeEnd(child)))
+  let firstItem: Node | undefined;
+  let lastItem: Node | undefined;
+  for (const child of namedChildren(parent)) {
+    if (!firstItem && selection.start.isBeforeOrEqual(nodeEnd(child, document)))
       firstItem = child;
-    if (selection.end.isAfterOrEqual(nodeStart(child))) {
+    if (selection.end.isAfterOrEqual(nodeStart(child, document))) {
       lastItem = child;
-    } else if (selection.end.isBefore(nodeStart(child))) {
+    } else if (selection.end.isBefore(nodeStart(child, document))) {
       break;
     }
   }
   if (!firstItem || !lastItem) return;
-  return new SelectedNodes(firstItem, lastItem, selection.isReversed);
+  return new SelectedNodes(document, firstItem, lastItem, selection.isReversed);
 }
 
 function parseDirection(direction: string): {
@@ -177,29 +193,26 @@ function parseDirection(direction: string): {
   }
 }
 
-function adjacentSibling(node: SyntaxNode, reversed: boolean) {
-  const adj = reversed ? node.previousNamedSibling : node.nextNamedSibling;
+function adjacentSibling(node: Node, reversed: boolean) {
+  const adj = reversed ? previousNamedSibling(node) : nextNamedSibling(node);
   return adj ?? node;
 }
 
-function terminalSibling(node: SyntaxNode, reversed: boolean) {
-  // faster would be to go to parent and this loop also covers the case where
-  // there is no parent
-  let adj = adjacentSibling(node, reversed);
-  while (adj !== node) {
-    node = adj;
-    adj = adjacentSibling(node, reversed);
-  }
-  return adj;
+function terminalSibling(node: Node, reversed: boolean) {
+  const parent = node.parent();
+  if (!parent) return node;
+  const terminal = reversed ? parent.namedChild(0) : lastNamedChild(parent);
+  // the node itself when it is the terminal one, as in `adjacentSibling`
+  return terminal && !sameNode(terminal, node) ? terminal : node;
 }
 
-function getSibling(node: SyntaxNode, reversed: boolean, terminal: boolean) {
+function getSibling(node: Node, reversed: boolean, terminal: boolean) {
   return terminal
     ? terminalSibling(node, reversed)
     : adjacentSibling(node, reversed);
 }
 
-const LIST_PARENT_TYPES = new Set([
+const LIST_PARENT_KINDS = new Set([
   "statement_block",
   "arguments",
   "formal_paremeters",
@@ -218,12 +231,8 @@ const LIST_PARENT_TYPES = new Set([
   "source_file",
 ]);
 
-function isListParent(node: SyntaxNode) {
-  return LIST_PARENT_TYPES.has(node.type);
-}
-
-function isListItem(node: SyntaxNode) {
-  return !node.parent || isListParent(node.parent);
+function isListParent(node: Node) {
+  return LIST_PARENT_KINDS.has(node.kind());
 }
 
 export async function enterMode() {
@@ -239,11 +248,17 @@ export async function enterMode() {
 
   const { document, selection } = editor;
   const tree = SyntaxTrees.get(document);
-  const selectedNodes = inferSelectedNodes(tree.rootNode, selection);
+  const selectedNodes = inferSelectedNodes(
+    tree.rootNode(),
+    selection,
+    document,
+  );
   assertNotNull(selectedNodes, "Could not infer tree nodes from selection");
   context = {
     editor,
     tree,
+    // the tree that `SyntaxTrees.get` returns is parsed from the document
+    version: document.version,
     selectedNodes,
     history: [],
   };
@@ -258,10 +273,10 @@ function updateDecorations() {
   assertNotNull(context);
   const { editor, selectedNodes } = context;
   const parent = selectedNodes.parent;
-  parentDecorator().decorate(editor, [nodeRange(parent)]);
+  parentDecorator().decorate(editor, [nodeRange(parent, editor.document)]);
   siblingDecorator().decorate(
     editor,
-    parent.namedChildren.map((child) => nodeRange(child!)),
+    namedChildren(parent).map((child) => nodeRange(child, editor.document)),
   );
 }
 
@@ -272,9 +287,15 @@ function validateContext(
   assert(editor.selections.length === 1);
   const { document, selection } = editor;
   assertNotNull(someContext);
-  assertNotNull(someContext.editor === editor);
-  assertNotNull(someContext.tree.version === document.version);
-  assertNotNull(selection.isEqual(someContext.selectedNodes.range));
+  assert(someContext.editor === editor, "Tree mode is in another editor");
+  assert(
+    someContext.version === document.version,
+    "Document changed in tree mode",
+  );
+  assert(
+    selection.isEqual(someContext.selectedNodes.range),
+    "Selection changed in tree mode",
+  );
 }
 
 export async function onSelectionChanged(
@@ -304,8 +325,10 @@ function selectNodesAndDecorate(selection: SelectedNodes) {
   updateDecorations();
 }
 
-function selectNodeAndDecorate(node: SyntaxNode) {
-  selectNodesAndDecorate(new SelectedNodes(node, node));
+function selectNodeAndDecorate(node: Node) {
+  selectNodesAndDecorate(
+    new SelectedNodes(context!.editor.document, node, node),
+  );
 }
 
 let status: StatusBarItem | undefined;
@@ -356,7 +379,7 @@ export class TreeModeCommands {
   static selectParent() {
     validateContext(context);
     check(
-      context.selectedNodes.parent !== context.tree.rootNode,
+      !sameNode(context.selectedNodes.parent, context.tree.rootNode()),
       "Can not select root node",
     );
     context.history.push(context.selectedNodes);
@@ -377,7 +400,7 @@ export class TreeModeCommands {
     }
     const node = context.selectedNodes.single;
     checkNotNull(node, "Multiple nodes selected");
-    const firstChild = node.firstNamedChild;
+    const firstChild = node.namedChild(0);
     checkNotNull(firstChild, "Selected node has no children");
     selectNodeAndDecorate(firstChild);
   }
@@ -389,11 +412,14 @@ export class TreeModeCommands {
   })
   static selectParentListItem() {
     validateContext(context);
-    let node: SyntaxNode | null = context.selectedNodes.parent;
-    while (node && !isListItem(node)) {
-      node = node.parent;
+    let node = context.selectedNodes.parent;
+    let parent = node.parent();
+    while (parent && !isListParent(parent)) {
+      node = parent;
+      parent = node.parent();
     }
-    checkNotNull(node, "Could not find parent list item");
+    // the root has no parent to decorate, so tree mode cannot select it
+    check(parent !== null, "Could not find parent list item");
     context.history.push(context.selectedNodes);
     selectNodeAndDecorate(node);
   }
@@ -449,7 +475,11 @@ export class TreeModeCommands {
     const sibling = adjacentSibling(active, reversed);
     check(sibling !== active, "Can not move in this direction");
     await exitMode();
-    await swapRanges(editor, nodeRange(sibling), selectedNodes.range);
+    await swapRanges(
+      editor,
+      nodeRange(sibling, editor.document),
+      selectedNodes.range,
+    );
     await enterMode();
   }
 
@@ -475,6 +505,7 @@ export class TreeModeCommands {
       "Can not extend in this direction",
     );
     context.selectedNodes = SelectedNodes.directed(
+      selectedNodes.document,
       selectedNodes.anchor,
       newActive,
     );

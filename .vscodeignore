@@ -1,9 +1,8 @@
 # exclude all
 **/*
 
-!dist
+!dist/extension
 !package.json
 !plistOld.language-configuration.json
 !syntaxes
 !LICENSE
-!tree-sitter/*.wasm

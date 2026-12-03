@@ -122,7 +122,7 @@ One way to select it is to use "Go to location" by pressing `Cmd+Shift+G`.
 
 ### Build
 
-The extension uses some binary packages (e.g. `tree-sitter`). In order to keep up with pace at which VScode updates to newer Electron version I need to maintain my own forks of them and sometimes do tricks in order to install them.
+The extension parses source code with the [tree-sitter language pack](https://github.com/xberg-io/tree-sitter-language-pack), a native addon built on Node-API. Node-API is stable across Node versions, so the same binaries load in VSCode whatever its Electron version. The build copies the binaries for macOS and Linux next to the extension bundle. On Linux with glibc, they need glibc 2.34 or newer. The pack downloads a language the first time the extension uses it, into a per-user cache (`~/Library/Caches/tree-sitter-language-pack` on macOS, `~/.cache/tree-sitter-language-pack` on Linux), and the extension waits for the download.
 
 #### Installing from tarballs
 

@@ -1,7 +1,5 @@
 import { str } from "@sergei-dyshel/typescript";
-import { join } from "node:path";
 import { env, type ExtensionContext as VscodeExtensionContext } from "vscode";
-import { TreeSitter } from "../library/treeSitter";
 import { setExtensionContext } from "./utils/extensionContext";
 
 import { installSourceMapSupport } from "@sergei-dyshel/node/callsites";
@@ -25,11 +23,6 @@ export async function activate(context: VscodeExtensionContext) {
   await setupLogging();
   logger.info("Extension activating");
   await ProposedApi.detectStandard();
-
-  await TreeSitter.init(
-    join(context.extensionPath, "tree-sitter"),
-    join(context.extensionPath, "tree-sitter"),
-  );
 
   await Modules.activateAll(context);
   Commands.register();

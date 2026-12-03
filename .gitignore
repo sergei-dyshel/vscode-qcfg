@@ -3,5 +3,4 @@ node_modules
 .vscode-test/
 *.vsix
 dist
-tree-sitter/tree-sitter.wasm*
 package.json.bak

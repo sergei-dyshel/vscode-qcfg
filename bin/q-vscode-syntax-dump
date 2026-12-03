@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-dir=$(dirname $(readlink -f $0))
-exec code-node --no-deprecation $dir/../dist/syntaxDump.js "$@"

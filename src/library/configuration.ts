@@ -612,6 +612,66 @@ const spec = {
       }),
     },
   }),
+  treeSitter: Config.section({
+    title: "Tree-sitter",
+    properties: {
+      languages: Config.property({
+        schema: zod.record(zod.string(), zod.string()).default({
+          c: "c",
+          cpp: "cpp",
+          csharp: "csharp",
+          css: "css",
+          diff: "diff",
+          go: "go",
+          ini: "ini",
+          java: "java",
+          javascript: "javascript",
+          javascriptreact: "javascript",
+          json: "json",
+          jsonc: "json",
+          lua: "lua",
+          makefile: "make",
+          markdown: "markdown",
+          powershell: "powershell",
+          python: "python",
+          regex: "regex",
+          rust: "rust",
+          shellscript: "bash",
+          ssh_config: "ssh_config",
+          typescript: "typescript",
+          typescriptreact: "tsx",
+          vim: "vim",
+          yaml: "yaml",
+        }),
+        description:
+          "Tree-sitter language for each VSCode language ID " +
+          "whose documents have syntax trees, " +
+          "as named in the tree-sitter language pack. " +
+          "An entry in the settings adds a language ID " +
+          "or replaces its language.",
+      }),
+      maxIncrementalChanges: Config.property({
+        schema: zod.number().int().positive().default(50),
+        description:
+          "Number of changes to a document since its last parse " +
+          "above which the next parse starts from scratch " +
+          "rather than from the previous syntax tree.",
+      }),
+      parseTimeoutMillis: Config.property({
+        schema: zod.number().int().positive().default(5000),
+        description:
+          "Time in milliseconds after which parsing a document fails.",
+      }),
+      updateDelayMillis: Config.property({
+        schema: zod.number().int().nonnegative().default(1000),
+        description:
+          "Time in milliseconds after which the syntax tree " +
+          "of the active editor's document is updated, " +
+          "counted from the last change of the document " +
+          "or from the editor becoming active.",
+      }),
+    },
+  }),
 };
 
 export type ConfigSpec = typeof spec;

@@ -1,8 +1,10 @@
 import { stringify } from "@sergei-dyshel/typescript";
 import { assert } from "@sergei-dyshel/typescript/error";
 import { ellipsize } from "@sergei-dyshel/typescript/string";
-import { Commands, rangeAsSelection } from "@sergei-dyshel/vscode";
+import { Commands, Modules, rangeAsSelection } from "@sergei-dyshel/vscode";
 import { listen } from "@sergei-dyshel/vscode/error-handling";
+import type { Node, Tree } from "@sergei-dyshel/vscode/tree-sitter";
+import { lastNamedChild } from "@sergei-dyshel/vscode/tree-sitter";
 import type {
   ExtensionContext,
   Range,
@@ -11,15 +13,37 @@ import type {
   TreeItemLabel,
 } from "vscode";
 import { window } from "vscode";
-import type { SyntaxNode, SyntaxNodeType } from "../../library/treeSitter";
+import { configuration } from "../../library/configuration";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "@sergei-dyshel/vscode";
 import type { SyntaxTreeUpdatedEvent } from "./syntaxTree";
 import { nodeRange, onSyntaxTreeUpdated, SyntaxTrees } from "./syntaxTree";
 import type { TreeNode, TreeProvider } from "./treeView";
 import { QcfgTreeView, StaticTreeNode } from "./treeView";
 
 const ELLIPSIZE_LEN = 20;
+
+/** Kinds of the nodes that {@link buildNodeName} recognizes. */
+type KnownNodeKind =
+  | "identifier"
+  | "declaration"
+  | "function_definition"
+  | "decorated_definition"
+  | "class_definition"
+  | "preproc_include"
+  | "system_lib_string"
+  | "string_literal"
+  | "scoped_identifier"
+  | "namespace_identifier"
+  | "function_declarator"
+  | "number_literal"
+  | "type_qualifier"
+  | "primitive_type"
+  | "type_identifier"
+  | "template_type"
+  | "scoped_type_identifier"
+  | "type_descriptor"
+  | "object" // typescript
+  | "storage_class_specifier";
 
 const treeProvider: TreeProvider = {
   getTrees() {
@@ -30,10 +54,11 @@ const treeProvider: TreeProvider = {
     }
     const document = editor.document;
     const tree = SyntaxTrees.get(document);
-    if (currentRoot?.syntaxNode !== tree.rootNode) {
+    // `rootNode()` returns a new object on every call, the tree does not
+    if (currentRoot?.tree !== tree) {
       if (rootCache.has(document)) currentRoot = rootCache.get(document)!;
       else {
-        currentRoot = new SyntaxTreeViewNode(tree.rootNode, document);
+        currentRoot = new SyntaxTreeViewNode(tree.rootNode(), document, tree);
         rootCache.set(document, currentRoot);
       }
     }
@@ -55,7 +80,7 @@ const treeProvider: TreeProvider = {
     const editor = window.activeTextEditor;
     if (!editor) return;
     editor.selections = nodes.map((node) =>
-      rangeAsSelection(nodeRange(node.syntaxNode)),
+      rangeAsSelection(nodeRange(node.syntaxNode, node.document)),
     );
     editor.revealRange(editor.selection);
   },
@@ -65,83 +90,77 @@ const treeProvider: TreeProvider = {
 };
 
 let currentRoot: SyntaxTreeViewNode | undefined;
-const rootCache = new Map<TextDocument, SyntaxTreeViewNode>();
+const rootCache = new WeakMap<TextDocument, SyntaxTreeViewNode>();
 
 function buildNodeLabel(
-  node: SyntaxNode,
+  node: Node,
   document: TextDocument,
 ): TreeItemLabel | string {
   const name = buildNodeName(node, document);
-  if (!name) return node.type;
-  return { label: `${name} (${node.type})`, highlights: [[0, name.length]] };
+  if (!name) return node.kind();
+  return { label: `${name} (${node.kind()})`, highlights: [[0, name.length]] };
 }
 
-function buildNodeName(
-  node: SyntaxNode,
-  document: TextDocument,
-): string | undefined {
+function buildNodeName(node: Node, document: TextDocument): string | undefined {
   const lang = document.languageId;
+  const kind = node.kind() as KnownNodeKind;
+  const first = node.namedChild(0);
+  const firstKind = first?.kind() as KnownNodeKind | undefined;
+  const text = () => document.getText(nodeRange(node, document));
   if (lang === "python") {
+    const last = lastNamedChild(node);
     if (
-      (node.type as SyntaxNodeType) === "decorated_definition" &&
-      node.lastNamedChild &&
-      (node.lastNamedChild.type as SyntaxNodeType) === "function_definition"
+      kind === "decorated_definition" &&
+      last &&
+      (last.kind() as KnownNodeKind) === "function_definition"
     )
-      return buildNodeName(node.lastNamedChild, document);
+      return buildNodeName(last, document);
     if (
-      ((node.type as SyntaxNodeType) === "function_definition" ||
-        (node.type as SyntaxNodeType) === "class_definition") &&
-      node.firstNamedChild &&
-      (node.firstNamedChild.type as SyntaxNodeType) === "identifier"
+      (kind === "function_definition" || kind === "class_definition") &&
+      first &&
+      firstKind === "identifier"
     ) {
-      return node.firstNamedChild.text;
+      return document.getText(nodeRange(first, document));
     }
   }
   if (lang === "c" || lang === "cpp") {
-    switch (node.type as SyntaxNodeType) {
+    switch (kind) {
       case "system_lib_string":
-        return node.text;
+        return text();
       case "preproc_include":
-        if (node.firstNamedChild)
-          return buildNodeName(node.firstNamedChild, document);
+        if (first) return buildNodeName(first, document);
         break;
       case "function_definition":
       case "declaration":
+        if (first && firstKind === "function_declarator")
+          return buildNodeName(first, document);
         if (
-          node.firstNamedChild &&
-          (node.firstNamedChild.type as SyntaxNodeType) ===
+          node.namedChildCount() >= 2 &&
+          (node.namedChild(1)!.kind() as KnownNodeKind) ===
             "function_declarator"
-        )
-          return buildNodeName(node.firstNamedChild, document);
-        if (
-          (node.namedChildCount >= 2 &&
-            (node.namedChild(1)!.type as SyntaxNodeType)) ===
-          "function_declarator"
         )
           return buildNodeName(node.namedChild(1)!, document);
         if (
-          (node.namedChildCount >= 3 &&
-            (node.namedChild(2)!.type as SyntaxNodeType)) ===
-          "function_declarator"
+          node.namedChildCount() >= 3 &&
+          (node.namedChild(2)!.kind() as KnownNodeKind) ===
+            "function_declarator"
         )
           return buildNodeName(node.namedChild(2)!, document);
         break;
       case "function_declarator":
         if (
-          node.firstNamedChild &&
-          ((node.firstNamedChild.type as SyntaxNodeType) ===
-            "scoped_identifier" ||
-            (node.firstNamedChild.type as SyntaxNodeType) === "identifier")
+          first &&
+          (firstKind === "scoped_identifier" || firstKind === "identifier")
         )
-          return buildNodeName(node.firstNamedChild, document);
+          return buildNodeName(first, document);
         break;
       default:
         return undefined;
     }
   }
-  switch (node.type as SyntaxNodeType) {
+  switch (kind) {
     case "string_literal":
-      return ellipsize(node.text, ELLIPSIZE_LEN);
+      return ellipsize(text(), ELLIPSIZE_LEN);
     case "identifier":
     case "namespace_identifier":
     case "number_literal":
@@ -150,11 +169,11 @@ function buildNodeName(
     case "primitive_type":
     case "type_descriptor":
     case "storage_class_specifier":
-      return node.text;
+      return text();
     case "scoped_identifier":
     case "template_type":
     case "scoped_type_identifier":
-      return ellipsize(node.text, ELLIPSIZE_LEN);
+      return ellipsize(text(), ELLIPSIZE_LEN);
     default:
       return undefined;
   }
@@ -162,12 +181,14 @@ function buildNodeName(
 
 class SyntaxTreeViewNode extends StaticTreeNode {
   constructor(
-    public syntaxNode: SyntaxNode,
-    private readonly document: TextDocument,
+    public syntaxNode: Node,
+    readonly document: TextDocument,
+    /** Tree of the node, by which the view tells that the tree changed. */
+    readonly tree: Tree,
   ) {
     super(buildNodeLabel(syntaxNode, document));
-    assert(syntaxNode.isNamed);
-    if (syntaxNode.namedChildCount > 0) this.setCollapsed();
+    assert(syntaxNode.isNamed());
+    if (syntaxNode.namedChildCount() > 0) this.setCollapsed();
     this.treeItem.id = this.calcId();
   }
 
@@ -175,20 +196,25 @@ class SyntaxTreeViewNode extends StaticTreeNode {
     const editor = window.activeTextEditor;
     if (!editor) return "";
     const document = editor.document;
-    const range = nodeRange(this.syntaxNode);
+    const range = nodeRange(this.syntaxNode, this.document);
     const obj = {
       document: stringify(document),
-      type: this.syntaxNode.type,
+      kind: this.syntaxNode.kind(),
       range: stringify(range),
     };
     return stringify(obj);
   }
 
   override get children(): SyntaxTreeViewNode[] {
-    if (this.syntaxNode.namedChildCount > 0 && super.children.length === 0) {
-      for (let i = 0; i < this.syntaxNode.namedChildCount; ++i)
+    const count = this.syntaxNode.namedChildCount();
+    if (count > 0 && super.children.length === 0) {
+      for (let i = 0; i < count; ++i)
         this.addChild(
-          new SyntaxTreeViewNode(this.syntaxNode.namedChild(i)!, this.document),
+          new SyntaxTreeViewNode(
+            this.syntaxNode.namedChild(i)!,
+            this.document,
+            this.tree,
+          ),
         );
     }
     return super.children as SyntaxTreeViewNode[];
@@ -212,8 +238,8 @@ async function selectAndRememberNode(node: SyntaxTreeViewNode, focus = false) {
 async function onSelectionChanged(event: TextEditorSelectionChangeEvent) {
   if (
     !QcfgTreeView.isCurrentProvider(treeProvider) ||
-    !SyntaxTrees.isDocumentSupported(event.textEditor.document) ||
-    !QcfgTreeView.isVisible()
+    !QcfgTreeView.isVisible() ||
+    !SyntaxTrees.isDocumentSupported(event.textEditor.document)
   )
     return;
   const roots = await treeProvider.getTrees();
@@ -227,7 +253,7 @@ function findContainingNode(
   node: SyntaxTreeViewNode,
   selection: Range,
 ): SyntaxTreeViewNode | undefined {
-  if (!nodeRange(node.syntaxNode).contains(selection)) return;
+  if (!nodeRange(node.syntaxNode, node.document).contains(selection)) return;
   for (const child of node.children) {
     const descendant = findContainingNode(child, selection);
     if (descendant) return descendant;
@@ -255,6 +281,8 @@ function activate(context: ExtensionContext) {
     listen(window.onDidChangeActiveTextEditor, onTextEditorChanged),
     listen(window.onDidChangeTextEditorSelection, onSelectionChanged),
     listen(onSyntaxTreeUpdated, onTreeUpdated),
+    // the setting decides whether the document of the editor has a tree
+    configuration.treeSitter.languages.onDidChange(onTextEditorChanged),
   );
 }
 

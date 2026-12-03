@@ -1,6 +1,8 @@
 import { str } from "@sergei-dyshel/typescript";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import {
+  DisposableHolder,
+  Modules,
   positionAsRange,
   positionToString,
   rangeStrictlyContains,
@@ -8,35 +10,35 @@ import {
 import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import type { ExtensionContext, Position, Range, TextDocument } from "vscode";
 import { languages, SelectionRange } from "vscode";
-import type { SyntaxNode, SyntaxTree } from "../../library/treeSitter";
-import { TreeSitter } from "../../library/treeSitter";
+import type { Node, Tree } from "@sergei-dyshel/vscode/tree-sitter";
+import { configuration } from "../../library/configuration";
 import { logger } from "../logging";
-import { Modules } from "@sergei-dyshel/vscode";
 import { nodeRange, SyntaxTrees } from "./syntaxTree";
 import { trimInner } from "./textUtils";
 import { findContainingNode } from "./treeSitter";
 
 function computeSelectionRange(
   document: TextDocument,
-  tree: SyntaxTree,
+  tree: Tree,
   position: Position,
 ): SelectionRange {
-  let node: SyntaxNode | undefined | null = findContainingNode(
-    tree.rootNode,
+  let node: Node | undefined | null = findContainingNode(
+    tree.rootNode(),
     positionAsRange(position),
+    document,
   );
   assertNotNull(node);
   const ranges: Range[] = [];
   ranges.push(positionAsRange(position));
   while (node) {
-    const inner = trimInner(document, nodeRange(node));
+    const inner = trimInner(document, nodeRange(node, document));
     if (
-      rangeStrictlyContains(nodeRange(node), inner) &&
+      rangeStrictlyContains(nodeRange(node, document), inner) &&
       rangeStrictlyContains(inner, ranges.at(-1)!)
     )
       ranges.push(inner);
-    ranges.push(nodeRange(node));
-    node = node.parent;
+    ranges.push(nodeRange(node, document));
+    node = node.parent();
   }
 
   logger.trace(
@@ -58,10 +60,25 @@ function provideSelectionRanges(document: TextDocument, positions: Position[]) {
 }
 
 function activate(extContext: ExtensionContext) {
+  const provider = new DisposableHolder();
   extContext.subscriptions.push(
-    languages.registerSelectionRangeProvider(TreeSitter.supportedLanguages(), {
-      provideSelectionRanges: reportErrorsAndRethrow(provideSelectionRanges),
-    }),
+    provider,
+    // the provider covers the language IDs of the setting at each change
+    configuration.treeSitter.languages.onDidChange(
+      () => {
+        provider.set(
+          languages.registerSelectionRangeProvider(
+            SyntaxTrees.supportedLanguageIds(),
+            {
+              provideSelectionRanges: reportErrorsAndRethrow(
+                provideSelectionRanges,
+              ),
+            },
+          ),
+        );
+      },
+      { initial: true },
+    ),
   );
 }
 

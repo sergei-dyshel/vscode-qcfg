@@ -1,15 +1,7 @@
 [tasks.build]
 description = 'build'
-depends = ['generate-module-imports', 'update-package-json', 'copy-tree-sitter-wasm']
-run = [
-    'qcfg-build build --vscode-ext src/extension/extension.ts',
-    'qcfg-build build src/tools/syntaxDump.ts'
-]
-
-[tasks.copy-tree-sitter-wasm]
-quiet = true
-wait_for = "//packages/qcfg-js-node:build-prerequisites"
-run = 'cp -u $(qcfg-resolve-package web-tree-sitter)/tree-sitter.wasm* ./tree-sitter/'
+depends = ['generate-module-imports', 'update-package-json']
+run = 'qcfg-build build --vscode-ext src/extension/extension.ts'
 
 [tasks.generate-module-imports]
 quiet = true
