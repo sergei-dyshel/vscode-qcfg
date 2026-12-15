@@ -156,12 +156,12 @@ export class GitCommands {
               const title = expandTemplate(
                 remoteUrl.replace(regexp, linkCfg.title),
                 subs,
-                true /* throwWhenNotExist */,
+                { throwWhenNotExist: true },
               );
               const url = expandTemplate(
                 remoteUrl.replace(regexp, linkCfg.url),
                 subs,
-                true /* throwWhenNotExist */,
+                { throwWhenNotExist: true },
               );
               const tag = linkCfg.title;
               links.push({ title, url, tag });
