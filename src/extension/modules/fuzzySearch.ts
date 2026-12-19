@@ -34,7 +34,7 @@ export class FuzzySearchCommands {
       if (!line_) {
         continue;
       }
-      const line = `${(i + 1).toString()}: ${line_.trim()}`;
+      const line = `${String(i + 1)}: ${line_.trim()}`;
       if (line.length <= 60) {
         quickPickEntries.push(new Item(line, i + 1));
         continue;
@@ -42,7 +42,7 @@ export class FuzzySearchCommands {
       quickPickEntries.push(
         new Item(line.slice(0, 58) + "…", i + 1),
         new Item(
-          `${(i + 1).toString()}: …${line_
+          `${String(i + 1)}: …${line_
             .trim()
             .slice(Math.max(0, line.length - 60 + 1))}`,
           i + 1,
@@ -119,13 +119,12 @@ export class FuzzySearchCommands {
     const startingSelection = editor.selection;
     pick.onDidHide(
       reportErrorsAndRethrow(() => {
-        if (pick.selectedItems.length === 0) {
-          editor.revealRange(
-            new vscode.Range(startingSelection.start, startingSelection.end),
-            vscode.TextEditorRevealType.InCenter,
-          );
-          editor.selection = startingSelection;
-        }
+        if (pick.selectedItems.length > 0) return;
+        editor.revealRange(
+          new vscode.Range(startingSelection.start, startingSelection.end),
+          vscode.TextEditorRevealType.InCenter,
+        );
+        editor.selection = startingSelection;
       }),
     );
     pick.show();

@@ -88,16 +88,14 @@ abstract class LanguageClientWrapper {
 
   get isClientRunning() {
     const extension = this.extension;
-    if (!extension) return false;
-    if (!extension.isActive) return false;
+    if (!extension?.isActive) return false;
     const exports = extension.exports;
     return exports.isRunning();
   }
 
   get client(): client.LanguageClient | undefined {
     const extension = this.extension;
-    if (!extension) return undefined;
-    if (!extension.isActive) return undefined;
+    if (!extension?.isActive) return undefined;
     const exports = extension.exports;
     if (!exports.isRunning()) return undefined;
     return exports.languageClient();
@@ -221,12 +219,12 @@ class CclsWrapper extends LanguageClientWrapper {
 
   // eslint-disable-next-line class-methods-use-this
   override async runRefreshCmd() {
-    return commands.executeCommand("ccls.reload").then(() => {});
+    await commands.executeCommand("ccls.reload");
   }
 
   // eslint-disable-next-line class-methods-use-this
   override async runRestartCmd() {
-    return commands.executeCommand("ccls.restart").then(() => {});
+    await commands.executeCommand("ccls.restart");
   }
 
   async searchAssignments(uri: Uri, position: Position) {
@@ -251,16 +249,17 @@ class ClangdWrapper extends LanguageClientWrapper {
   protected override async runRefreshCmd() {
     const cmd = clangdConfig.restartCommand.get();
     if (cmd && cmd.length > 0) {
-      return executeSubprocess(cmd, {
+      await executeSubprocess(cmd, {
         cwd: currentWorkspaceFolder()?.uri.fsPath,
-      }).then(() => {});
+      });
+      return;
     }
     return this.runRestartCmd();
   }
 
   // eslint-disable-next-line class-methods-use-this
   protected override async runRestartCmd() {
-    return commands.executeCommand("clangd.restart").then(() => {});
+    await commands.executeCommand("clangd.restart");
   }
 
   // eslint-disable-next-line class-methods-use-this
@@ -463,10 +462,8 @@ export class LangClientCommands {
   }
 
   @Commands.GlobalCommand({ title: "Rebuild index for language clients" })
-  static rebuildIndex() {
-    return mapAsync(ALL_CLIENTS, async (wrapper) =>
-      wrapper.rebuildIndex(),
-    ).then(() => {});
+  static async rebuildIndex() {
+    await mapAsync(ALL_CLIENTS, async (wrapper) => wrapper.rebuildIndex());
   }
 
   @Commands.GlobalCommand({
@@ -477,7 +474,7 @@ export class LangClientCommands {
       window.visibleTextEditors.map((editor) => [editor.document, editor]),
     );
     await mapAsync(
-      [...visibleDocuments.entries()],
+      visibleDocuments.entries().toArray(),
       async ([document, editor]) => {
         await touchDocument(editor);
         await document.save();

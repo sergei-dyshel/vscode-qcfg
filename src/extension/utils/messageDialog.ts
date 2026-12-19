@@ -50,10 +50,9 @@ export namespace MessageDialog {
   export async function showModal(
     severity: Severity,
     message: Message,
-    items?: string[],
+    items: string[] = [],
     onCancel?: string,
   ): Promise<string | undefined | void> {
-    items ??= [];
     const messageItems = items.map((title) => ({
       title,
       isCloseAffordance: title === onCancel,

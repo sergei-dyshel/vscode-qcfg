@@ -1,6 +1,6 @@
 import { removeFirst } from "@sergei-dyshel/typescript/array";
 import { assert, assertNotNull } from "@sergei-dyshel/typescript/error";
-import { Commands } from "@sergei-dyshel/vscode";
+import { Commands, Modules } from "@sergei-dyshel/vscode";
 import {
   listen,
   reportErrorsAndRethrow,
@@ -26,7 +26,6 @@ import {
 } from "vscode";
 import { baseCommandsMetadata } from "../common";
 import { logger } from "../logging";
-import { Modules } from "@sergei-dyshel/vscode";
 
 const VIEW_ID = "qcfgTreeView";
 
@@ -122,6 +121,7 @@ export namespace QcfgTreeView {
     expand?: boolean | number;
   }
 
+  // eslint-disable-next-line unicorn/prefer-options-parameter
   export async function revealTree(node?: TreeNode, options?: RevealOptions) {
     if (!node) {
       assertNotNull(currentProvider);

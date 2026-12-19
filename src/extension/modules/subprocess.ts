@@ -105,11 +105,10 @@ export class Subprocess {
     this.promise = new Promise<ExecResult>((resolve, reject) => {
       this.waitingContext = { resolve, reject };
     });
-    if (this.options?.statusBarMessage) {
-      this.status = vscode.window.createStatusBarItem();
-      this.status.text = "$(tool) " + this.options.statusBarMessage;
-      this.status.show();
-    }
+    if (!this.options?.statusBarMessage) return;
+    this.status = vscode.window.createStatusBarItem();
+    this.status.text = "$(tool) " + this.options.statusBarMessage;
+    this.status.show();
   }
 
   async wait(): Promise<ExecResult> {

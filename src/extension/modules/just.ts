@@ -73,8 +73,7 @@ class JustTaskProvider implements TaskProvider {
 
   @perfTimerifyMethod
   async provideTasks(_token?: CancellationToken) {
-    if (!workspace.workspaceFolders) return;
-    if (!config.enable.get()) return;
+    if (!workspace.workspaceFolders || !config.enable.get()) return;
     const tasksByFolder = await mapAsync(
       workspace.workspaceFolders,
       async (folder) => this.getFolderTasks(folder),
@@ -126,10 +125,11 @@ class JustTaskProvider implements TaskProvider {
     folder: WorkspaceFolder,
   ): Task | undefined {
     // only running parameter-less recipes or recipes with single star parameter
-    if (recipe.parameters.length > 0) {
-      if (recipe.parameters.length > 1) return;
-      if (recipe.parameters[0].kind !== "star") return;
-    }
+    if (
+      recipe.parameters.length > 0 &&
+      (recipe.parameters.length > 1 || recipe.parameters[0].kind !== "star")
+    )
+      return;
 
     if (recipe.name.startsWith("_")) return;
 
@@ -174,13 +174,12 @@ function clearCacheIfNeeded(paths: ReadonlyArray<string | Uri>) {
   for (const path of paths) {
     const fsPath = typeof path === "string" ? path : path.fsPath;
     const base = basename(fsPath);
-    if (justfileNames.includes(base) || extname(base) === ".just") {
-      logger.info(
-        `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
-      );
-      justTaskProvider.clearCache();
-      reportAsyncErrors(justTaskProvider.provideTasks());
-    }
+    if (!justfileNames.includes(base) && extname(base) !== ".just") continue;
+    logger.info(
+      `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
+    );
+    justTaskProvider.clearCache();
+    reportAsyncErrors(justTaskProvider.provideTasks());
   }
 }
 

@@ -68,7 +68,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
 
   const paths = docPaths.join(" ");
   const cmd = command.includes("{}")
-    ? command.replaceAll("{}", paths)
+    ? command.replaceAll("{}", () => paths)
     : `${command} ${paths}`;
   logger.debug(`Running ${cmd}`);
   try {
@@ -90,11 +90,10 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   } finally {
     setStatusBar();
   }
-  if (configuration.langClient.remote.get()) {
-    logger.debug("Waiting before sending didSave to clients");
-    await setTimeout(500);
-    for (const doc of docs.documents) sendDidSaveToLangClients(doc);
-  }
+  if (!configuration.langClient.remote.get()) return;
+  logger.debug("Waiting before sending didSave to clients");
+  await setTimeout(500);
+  for (const doc of docs.documents) sendDidSaveToLangClients(doc);
 }
 
 function activate(context: ExtensionContext) {

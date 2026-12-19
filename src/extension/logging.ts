@@ -62,12 +62,14 @@ function stringifyVscode(x: object): string | undefined {
   }
   if (x instanceof Selection) {
     const sel = x;
+    // eslint-disable-next-line unicorn/no-useless-recursion -- recurses once, into a position
     if (sel.anchor.isEqual(sel.active)) return stringifyVscode(sel.anchor);
     if (sel.anchor.isBefore(sel.active))
       return str`${sel.anchor}->${sel.active}`;
     return str`${sel.active}<-${sel.anchor}`;
   }
   if (x instanceof Range) {
+    // eslint-disable-next-line unicorn/no-useless-recursion -- recurses once, into a position
     if (x.start.isEqual(x.end)) return stringifyVscode(x.start);
     return str`[${x.start}..${x.end}]`;
   }

@@ -126,17 +126,16 @@ async function nodesFromLocations(
 
   // push tree per workspace folder in the same order as ws folders
   for (const folder of workspace.workspaceFolders!) {
-    if (wsFolderToFiles.has(folder.name)) {
-      const nodes = TreeBuilder.buildDirHierarchy(
-        wsFolderToFiles.get(folder.name),
-        folder.uri,
-        options,
-      );
-      sortNodes(nodes);
-      const folderNode = new DirNode(folder.uri, folder.name, options);
-      folderNode.addChildren(nodes);
-      allNodes.push(folderNode);
-    }
+    if (!wsFolderToFiles.has(folder.name)) continue;
+    const nodes = TreeBuilder.buildDirHierarchy(
+      wsFolderToFiles.get(folder.name),
+      folder.uri,
+      options,
+    );
+    sortNodes(nodes);
+    const folderNode = new DirNode(folder.uri, folder.name, options);
+    folderNode.addChildren(nodes);
+    allNodes.push(folderNode);
   }
   return allNodes;
 }
@@ -207,7 +206,8 @@ namespace TreeBuilder {
   }
 
   function compress(forest: Forest) {
-    for (const entry of forest) {
+    // eslint-disable-next-line unicorn/no-useless-spread -- the loop replaces entries of the forest it iterates over
+    for (const entry of [...forest]) {
       const [comp, tree] = entry;
       if (!(tree instanceof Map)) continue;
       compress(tree);
@@ -329,6 +329,7 @@ const locationTreeProvider: TreeProvider = {
     return "locations";
   },
   removeNode(node_: TreeNode) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- the view passes back the nodes this provider created
     const node = node_ as StaticTreeNode;
     if (node.isRoot) {
       assert(removeFirst(currentTrees!, node));
@@ -338,6 +339,7 @@ const locationTreeProvider: TreeProvider = {
     node.remove();
   },
   onDidChangeSelection(nodes_: readonly TreeNode[]) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- the view passes back the nodes this provider created
     const nodes = nodes_ as StaticTreeNode[];
     if (nodes.length !== 1) return;
     const node = nodes[0];

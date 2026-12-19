@@ -85,11 +85,11 @@ export async function findProperReferences(
     executeDeclarationProvider(uri, position),
     executeImplementationProvider(uri, position),
   ]);
-  const removeRefs = [...defs, ...decls, ...impls];
+  const refsToRemove = [...defs, ...decls, ...impls];
   return refs.filter(
     (loc) =>
       undefined ===
-      arrayFirstOf(removeRefs, (loc1) => locationEquals(loc, loc1)),
+      arrayFirstOf(refsToRemove, (loc1) => locationEquals(loc, loc1)),
   );
 }
 

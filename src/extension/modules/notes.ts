@@ -14,17 +14,16 @@ import { getVisibleEditor } from "./windowUtils";
 const config = configuration.newNote;
 
 async function onEditorChanged(editor: TextEditor | undefined) {
-  if (!editor) return;
-
-  if (!configuration.general.autoMarkdownPreview.get()) return;
-
-  if (editor.document.languageId !== "markdown") return;
-
-  // only act if changed editor in first column
-  if (editor.viewColumn !== ViewColumn.One) return;
-
-  // either second column not present or there is already some webview there
-  if (!getVisibleEditor(ViewColumn.Two)) return;
+  if (
+    !editor ||
+    !configuration.general.autoMarkdownPreview.get() ||
+    editor.document.languageId !== "markdown" ||
+    // only act if changed editor in first column
+    editor.viewColumn !== ViewColumn.One ||
+    // either second column not present or there is already some webview there
+    !getVisibleEditor(ViewColumn.Two)
+  )
+    return;
 
   await commands.executeCommand("markdown.showPreviewToSide");
   await window.showTextDocument(editor.document, editor.viewColumn);

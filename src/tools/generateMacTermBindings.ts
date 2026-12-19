@@ -1,21 +1,30 @@
-/* eslint-disable unicorn/escape-case */
-/* eslint-disable unicorn/no-hex-escape */
-
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 
 export function generateMacTermBindings() {
+  // each key names the control sequence it sends
   const mapping = {
-    "cmd+a": "\x01",
-    "cmd+e": "\x05",
-    "cmd+c": "\x03",
-    "cmd+w": "\x17",
-    "cmd+r": "\x12",
-    "cmd+n": "\x0e",
-    "cmd+p": "\x10",
-    "cmd+u": "\x15",
-    "cmd+shift+k": "\x0b",
-    "alt+b": "\x1bb",
-    "alt+f": "\x1bf",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+a": "\u{1}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+e": "\u{5}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+c": "\u{3}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+w": "\u{17}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+r": "\u{12}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+n": "\u{E}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+p": "\u{10}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+u": "\u{15}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "cmd+shift+k": "\u{B}",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "alt+b": "\u{1B}b",
+    // eslint-disable-next-line unicorn/no-magic-escape-sequences
+    "alt+f": "\u{1B}f",
   };
 
   const keybindings: ExtensionPackageJson.KeyBinding[] = [];

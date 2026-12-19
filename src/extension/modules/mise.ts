@@ -186,13 +186,12 @@ function clearCacheIfNeeded(paths: ReadonlyArray<string | Uri>) {
   for (const path of paths) {
     const fsPath = typeof path === "string" ? path : path.fsPath;
     const base = basename(fsPath);
-    if (base.startsWith("mise.")) {
-      logger.info(
-        `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
-      );
-      miseTaskProvider.clearCache();
-      reportAsyncErrors(miseTaskProvider.provideTasks());
-    }
+    if (!base.startsWith("mise.")) continue;
+    logger.info(
+      `File added/deleted/renamed/changed, rescanning tasks: ${fsPath}`,
+    );
+    miseTaskProvider.clearCache();
+    reportAsyncErrors(miseTaskProvider.provideTasks());
   }
 }
 

@@ -22,29 +22,6 @@ import { QcfgTreeView, StaticTreeNode } from "./treeView";
 
 const ELLIPSIZE_LEN = 20;
 
-/** Kinds of the nodes that {@link buildNodeName} recognizes. */
-type KnownNodeKind =
-  | "identifier"
-  | "declaration"
-  | "function_definition"
-  | "decorated_definition"
-  | "class_definition"
-  | "preproc_include"
-  | "system_lib_string"
-  | "string_literal"
-  | "scoped_identifier"
-  | "namespace_identifier"
-  | "function_declarator"
-  | "number_literal"
-  | "type_qualifier"
-  | "primitive_type"
-  | "type_identifier"
-  | "template_type"
-  | "scoped_type_identifier"
-  | "type_descriptor"
-  | "object" // typescript
-  | "storage_class_specifier";
-
 const treeProvider: TreeProvider = {
   getTrees() {
     const editor = window.activeTextEditor;
@@ -76,6 +53,7 @@ const treeProvider: TreeProvider = {
     return "syntax";
   },
   onDidChangeSelection(nodes_: readonly TreeNode[]) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- the view passes back the nodes this provider created
     const nodes = nodes_ as SyntaxTreeViewNode[];
     const editor = window.activeTextEditor;
     if (!editor) return;
@@ -101,7 +79,30 @@ function buildNodeLabel(
   return { label: `${name} (${node.kind()})`, highlights: [[0, name.length]] };
 }
 
+/* eslint-disable unicorn/no-useless-recursion -- recursion descends only a few levels of the syntax tree */
 function buildNodeName(node: Node, document: TextDocument): string | undefined {
+  /** Kinds of the nodes that {@link buildNodeName} recognizes. */
+  type KnownNodeKind =
+    | "identifier"
+    | "declaration"
+    | "function_definition"
+    | "decorated_definition"
+    | "class_definition"
+    | "preproc_include"
+    | "system_lib_string"
+    | "string_literal"
+    | "scoped_identifier"
+    | "namespace_identifier"
+    | "function_declarator"
+    | "number_literal"
+    | "type_qualifier"
+    | "primitive_type"
+    | "type_identifier"
+    | "template_type"
+    | "scoped_type_identifier"
+    | "type_descriptor"
+    | "object" // typescript
+    | "storage_class_specifier";
   const lang = document.languageId;
   const kind = node.kind() as KnownNodeKind;
   const first = node.namedChild(0);
@@ -116,14 +117,13 @@ function buildNodeName(node: Node, document: TextDocument): string | undefined {
     )
       return buildNodeName(last, document);
     if (
-      (kind === "function_definition" || kind === "class_definition") &&
       first &&
-      firstKind === "identifier"
+      firstKind === "identifier" &&
+      (kind === "function_definition" || kind === "class_definition")
     ) {
       return document.getText(nodeRange(first, document));
     }
-  }
-  if (lang === "c" || lang === "cpp") {
+  } else if (lang === "c" || lang === "cpp") {
     switch (kind) {
       case "system_lib_string":
         return text();
@@ -178,6 +178,7 @@ function buildNodeName(node: Node, document: TextDocument): string | undefined {
       return undefined;
   }
 }
+/* eslint-enable unicorn/no-useless-recursion */
 
 class SyntaxTreeViewNode extends StaticTreeNode {
   constructor(
@@ -217,6 +218,7 @@ class SyntaxTreeViewNode extends StaticTreeNode {
           ),
         );
     }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- only this getter adds children
     return super.children as SyntaxTreeViewNode[];
   }
 }
@@ -244,6 +246,7 @@ async function onSelectionChanged(event: TextEditorSelectionChangeEvent) {
     return;
   const roots = await treeProvider.getTrees();
   if (!roots || roots.length === 0) return;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- this provider creates every root
   const root = roots[0] as SyntaxTreeViewNode;
   const node = findContainingNode(root, event.textEditor.selection);
   if (node) await selectAndRememberNode(node);

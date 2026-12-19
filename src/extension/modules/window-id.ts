@@ -5,6 +5,7 @@
 
 import { VSCODE_WINDOW_ID_ENV } from "@sergei-dyshel/node";
 import { Modules, type ExtensionContext } from "@sergei-dyshel/vscode";
+// eslint-disable-next-line unicorn/no-non-function-verb-prefix -- an interop command, named after the action it runs
 import { setWindowId } from "../../interop";
 import { logger } from "../logging";
 

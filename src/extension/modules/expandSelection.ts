@@ -42,8 +42,7 @@ export class ExpandSelectionCommands {
     keybinding: { key: "cmd+alt+shift+j", when: When.editorTextFocus },
   })
   static async shrinkSelectionFaster() {
-    const editor = getActiveTextEditor();
-    const { document, selection } = editor;
+    const { document, selection } = getActiveTextEditor();
     await smartSelectShrink();
     const selection1 = selection;
     if (

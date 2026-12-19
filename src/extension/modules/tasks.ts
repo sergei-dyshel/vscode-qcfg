@@ -126,13 +126,12 @@ async function checkCondition(
     }
   }
 
-  if (when.fileMatches) {
-    assertCondition(context.fileName, `No current file`);
-    assertCondition(
-      fileMatch(context.fileName, when.fileMatches, { matchBase: true }),
-      `Current file ${context.fileName} doesn't match ${when.fileMatches} pattern`,
-    );
-  }
+  if (!when.fileMatches) return;
+  assertCondition(context.fileName, `No current file`);
+  assertCondition(
+    fileMatch(context.fileName, when.fileMatches, { matchBase: true }),
+    `Current file ${context.fileName} doesn't match ${when.fileMatches} pattern`,
+  );
 }
 
 function handleValidationError(
@@ -325,10 +324,10 @@ async function runDefaultBuildTask() {
   for (const task of qcfgTasks) if (task.label === "build") return task.run();
   const allTasks = await vstasks.fetchTasks();
   for (const task of allTasks)
-    if (task.group === TaskGroup.Build)
-      return commands
-        .executeCommand("workbench.action.tasks.build")
-        .then(() => {});
+    if (task.group === TaskGroup.Build) {
+      await commands.executeCommand("workbench.action.tasks.build");
+      return;
+    }
 }
 
 async function runLastBuildTask() {

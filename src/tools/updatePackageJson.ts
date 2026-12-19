@@ -32,7 +32,7 @@ function main() {
     }
     if (json.contributes?.menus) {
       for (const [menu, items] of Object.entries(json.contributes.menus)) {
-        if (!(menu in menus)) menus[menu] = [];
+        if (!Object.hasOwn(menus, menu)) menus[menu] = [];
         menus[menu].push(...items);
       }
     }

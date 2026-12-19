@@ -55,7 +55,7 @@ async function copyFileLocation(
 ) {
   const { uri, startLine, endLine } = getLineRangeContext(context);
   const lines =
-    startLine === endLine ? `${startLine}` : `${startLine}-${endLine}`;
+    startLine === endLine ? String(startLine) : `${startLine}-${endLine}`;
   const location = `${config.prefix.get()}${formatPath(uri)}:${lines}`;
   // a click in the line number context menu asks for lines, not selected text
   const identifier = context ? undefined : selectedIdentifier();

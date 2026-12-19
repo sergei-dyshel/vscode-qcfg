@@ -3,13 +3,19 @@ import { assert } from "@sergei-dyshel/typescript/error";
 import { reportErrorsAndRethrow } from "@sergei-dyshel/vscode/error-handling";
 import { tmpdir } from "node:os";
 import type {
-  Disposable,
   ExtensionContext,
   FileChangeEvent,
   FileStat,
   FileSystemProvider,
 } from "vscode";
-import { EventEmitter, FileType, Uri, window, workspace } from "vscode";
+import {
+  Disposable,
+  EventEmitter,
+  FileType,
+  Uri,
+  window,
+  workspace,
+} from "vscode";
 import { Modules } from "@sergei-dyshel/vscode";
 import { runSubprocessAndWait } from "./subprocess";
 
@@ -22,7 +28,11 @@ const TEMP_DIRECTORY_OPTIONS = { base: tmpdir() };
 const TEMP_FILE_NAME = "file";
 
 export async function openRemoteFileViaSsh(hostPath: string) {
-  const [host, path] = hostPath.split(":");
+  /**
+   * BUG: A path that contains a colon loses the part after it. Split at the
+   * first colon only, e.g. with `indexOf`.
+   */
+  const [host, path] = hostPath.split(":", 2);
   const uri = encodeUri(host, path);
   await window.showTextDocument(uri);
 }
@@ -65,11 +75,9 @@ const sshFsProvider: FileSystemProvider = {
     _options: { recursive: boolean; excludes: string[] },
   ): Disposable {
     watchedFiles.push(new WatchedFile(uri));
-    return {
-      dispose() {
-        throw new Error("unimplemented");
-      },
-    };
+    return new Disposable(() => {
+      throw new Error("unimplemented");
+    });
   },
 
   async stat(uri: Uri): Promise<FileStat> {

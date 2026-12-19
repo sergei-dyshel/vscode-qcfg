@@ -139,13 +139,13 @@ const history = new DefaultMap<TextDocument, DocumentHistory>(
 
 function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   const document = event.document;
-  const changes = event.contentChanges;
   if (
     document.fileName.startsWith("extension-output") ||
     document.uri.scheme === "output" || // output channel
     document.languageId === "log"
   )
     return;
+  const changes = event.contentChanges;
   if (changes.length === 0 || changes.length > 1) return;
   const docHistory = history.get(document);
   docHistory.processTextChange(changes[0]);
@@ -154,8 +154,11 @@ function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
 
 function onDidChangeTextEditorSelection(event: TextEditorSelectionChangeEvent) {
   const document = event.textEditor.document;
-  if (document.fileName.startsWith("extension-output")) return;
-  if (!history.has(document)) return;
+  if (
+    document.fileName.startsWith("extension-output") ||
+    !history.has(document)
+  )
+    return;
   const docHistory = history.get(document);
   const historySelection = docHistory.currentSelection();
   if (

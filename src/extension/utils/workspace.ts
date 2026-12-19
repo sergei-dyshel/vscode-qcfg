@@ -36,8 +36,7 @@ export function getWorkspaceRoot(): string | undefined {
  * Works for local filesystem only
  */
 export async function workspaceResolveSymlink(uri: Uri) {
-  if (uri.scheme !== "file") return uri;
-  if (!(await uriExists(uri))) return uri;
+  if (uri.scheme !== "file" || !(await uriExists(uri))) return uri;
   let path = uri.fsPath;
   path = await realpath(path);
 

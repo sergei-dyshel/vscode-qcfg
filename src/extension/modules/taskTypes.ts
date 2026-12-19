@@ -175,8 +175,8 @@ export abstract class BaseTask {
 
   protected prefixTags(): string {
     let res = "";
-    res += this.isFromWorkspace() ? "$(home)" : "     ";
-    res += "      ";
+    res += this.isFromWorkspace() ? "$(home)" : " ".repeat(5);
+    res += " ".repeat(6);
     return res;
   }
 
@@ -197,7 +197,7 @@ export abstract class BaseTask {
       item.label += `    [${this.folderText}]`;
     }
     const tags = this.suffixTags();
-    if (tags.length > 0) item.label += "      " + tags.join("  ");
+    if (tags.length > 0) item.label += " ".repeat(6) + tags.join("  ");
     return item;
   }
 
@@ -352,7 +352,7 @@ export class TerminalTask extends BaseQcfgTask {
           ? TaskRevealKind.Never
           : TaskRevealKind.Always,
       panel:
-        flags.includes(Cfg.Flag.DEDICATED_PANEL) || newWindow
+        newWindow || flags.includes(Cfg.Flag.DEDICATED_PANEL)
           ? TaskPanelKind.Dedicated
           : TaskPanelKind.Shared,
       clear: flags.includes(Cfg.Flag.CLEAR) || flags.includes(Cfg.Flag.BUILD),
@@ -396,7 +396,7 @@ export class TerminalTask extends BaseQcfgTask {
       );
     }
     let action = success ? params.onSuccess : params.onFailure;
-    if (action === Cfg.EndAction.AUTO || action === undefined) {
+    if (action === undefined || action === Cfg.EndAction.AUTO) {
       if (success) {
         action = Cfg.EndAction.HIDE;
       } else {
@@ -457,9 +457,7 @@ export class TerminalMultiTask extends BaseQcfgTask {
   }
 
   async run() {
-    await mapAsyncSequential(this.folderTasks, async (task) => task.run()).then(
-      () => {},
-    );
+    await mapAsyncSequential(this.folderTasks, async (task) => task.run());
     if (this.params.flags?.includes(Cfg.Flag.REINDEX)) {
       void LangClientCommands.refresh();
     }
@@ -488,18 +486,17 @@ export class ProcessTask extends BaseQcfgTask {
     else if (workspace.workspaceFolders)
       this.cwd = workspace.workspaceFolders[0].uri.fsPath;
     else this.cwd = process.cwd();
-    if (params.parseOutput) {
-      switch (params.parseOutput.format) {
-        case Cfg.LocationFormat.VIMGREP:
-          this.parseFormat = ParseLocationFormat.VIMGREP;
-          break;
-        case Cfg.LocationFormat.GTAGS:
-          this.parseFormat = ParseLocationFormat.GTAGS;
-          break;
-      }
-      if (params.parseOutput.tag)
-        this.parseTag = new RegExp(context.substitute(params.parseOutput.tag));
+    if (!params.parseOutput) return;
+    switch (params.parseOutput.format) {
+      case Cfg.LocationFormat.VIMGREP:
+        this.parseFormat = ParseLocationFormat.VIMGREP;
+        break;
+      case Cfg.LocationFormat.GTAGS:
+        this.parseFormat = ParseLocationFormat.GTAGS;
+        break;
     }
+    if (params.parseOutput.tag)
+      this.parseTag = new RegExp(context.substitute(params.parseOutput.tag));
   }
 
   async getLocations(): Promise<Location[]> {

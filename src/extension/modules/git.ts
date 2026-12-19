@@ -141,7 +141,7 @@ export class GitCommands {
       shortHash: info.shortHash,
       branch: info.branch?.upstream?.name ?? info.branch?.name,
       file: info.file,
-      line: info.line.toString(),
+      line: String(info.line),
     };
     const remoteUrl = remote.url;
     logger.debug(`Matching remote URL ${remoteUrl} against configuration`);
@@ -154,11 +154,13 @@ export class GitCommands {
           for (const linkCfg of cfgEntry.links) {
             try {
               const title = expandTemplate(
+                // eslint-disable-next-line unicorn/no-unsafe-string-replacement -- link templates refer to capture groups, such as $<pkg>
                 remoteUrl.replace(regexp, linkCfg.title),
                 subs,
                 { throwWhenNotExist: true },
               );
               const url = expandTemplate(
+                // eslint-disable-next-line unicorn/no-unsafe-string-replacement -- link templates refer to capture groups, such as $<pkg>
                 remoteUrl.replace(regexp, linkCfg.url),
                 subs,
                 { throwWhenNotExist: true },
@@ -171,6 +173,7 @@ export class GitCommands {
               );
             }
           }
+          // eslint-disable-next-line unicorn/no-break-in-nested-loop
           break;
         }
       } catch (err: unknown) {

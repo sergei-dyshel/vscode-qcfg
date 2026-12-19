@@ -34,6 +34,7 @@ import {
   Hover,
   languages,
   Location,
+  MarkdownString,
   Position,
   SymbolInformation,
   SymbolKind,
@@ -169,7 +170,7 @@ namespace WorkspaceGtags {
     logger.debug(`New query: "${query}"`);
     currentQeury = query;
     regexp = new RegExp(buildFuzzyPattern(query), "i");
-    if (query.startsWith(searchedQuery) && !limitReached) {
+    if (!limitReached && query.startsWith(searchedQuery)) {
       currentItems = searchResults.filter((item) => regexp.test(item.label));
       logger.debug(
         `Reused results from previous query "${searchedQuery}", filtered ${currentItems.length} out of ${searchResults.length} items`,
@@ -241,10 +242,9 @@ namespace WorkspaceGtags {
     }
     const item = parse(line);
     searchResults.push(item);
-    if (currentQeury === searchedQuery || regexp.test(item.label)) {
-      currentItems.push(item);
-      updateItems();
-    }
+    if (currentQeury !== searchedQuery && !regexp.test(item.label)) return;
+    currentItems.push(item);
+    updateItems();
   }
 
   function parse(line: string): Item {
@@ -295,11 +295,11 @@ function tag2Symbol(tag: TagInfo, gtagsDir: string): SymbolInformation {
 
 const gtagsGlobalSymbolsProvider: WorkspaceSymbolProvider = {
   async provideWorkspaceSymbols(query: string, token: CancellationToken) {
-    const editor = getActiveTextEditor();
     if (!config.workspaceSymbols.get()) {
       return;
     }
 
+    const editor = getActiveTextEditor();
     const gtagsDir = await findGtagsDir(editor.document.fileName);
     assertNotNull(gtagsDir);
     const tags = await searchGtags(
@@ -398,10 +398,9 @@ class GtagsHoverProvider implements HoverProvider {
     const tag = document.getText(range);
     const tags = await searchGtags("hover", tag, tag, gtagsDir, token);
     if (tags.length === 0 || tags.length > 1) return;
-    return new Hover({
-      language: document.languageId,
-      value: tags[0].text,
-    });
+    return new Hover(
+      new MarkdownString().appendCodeblock(tags[0].text, document.languageId),
+    );
   }
 }
 
@@ -455,18 +454,17 @@ export class GtagsCommands {
 }
 
 function activate(context: ExtensionContext) {
+  if (!config.enabled.get()) return;
   const queue = new PromiseQueue("gtags");
-  if (config.enabled.get()) {
+  reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
+  setInterval(() => {
     reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
-    setInterval(() => {
-      reportAsyncErrors(queue.add(updateDB, GTAGS_CHECK));
-    }, 30_000);
-    context.subscriptions.push(
-      saveAll.onEvent(queue.queued(onSaveAll, "save all")),
-      languages.registerWorkspaceSymbolProvider(gtagsGlobalSymbolsProvider),
-      languages.registerHoverProvider("*", new GtagsHoverProvider()),
-    );
-  }
+  }, 30_000);
+  context.subscriptions.push(
+    saveAll.onEvent(queue.queued(onSaveAll, "save all")),
+    languages.registerWorkspaceSymbolProvider(gtagsGlobalSymbolsProvider),
+    languages.registerHoverProvider("*", new GtagsHoverProvider()),
+  );
 }
 
 Modules.register(activate);

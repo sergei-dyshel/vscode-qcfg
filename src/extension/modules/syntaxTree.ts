@@ -194,8 +194,6 @@ class DocumentContext {
    * Queue the changes of the event for the next update, scheduling it if asked.
    */
   onDocumentUpdated(event: TextDocumentChangeEvent, scheduleUpdate = false) {
-    const changes = event.contentChanges;
-    const version = event.document.version;
     /**
      * There is no tree before the first parse, or after an update whose
      * incremental and full parses both failed, and the next update parses from
@@ -205,6 +203,8 @@ class DocumentContext {
      * requested or its editor becomes active.
      */
     if (!this.tree || this.version === undefined) return;
+    const changes = event.contentChanges;
+    const version = event.document.version;
     if (changes.length === 0) {
       // an event without changes, e.g. for a new dirty state, keeps the version
       if (version !== this.queuedVersion) {

@@ -93,7 +93,7 @@ class History {
   constructor(private readonly viewColumn: ViewColumn) {
     const editor = getVisibleEditor(viewColumn);
     assertNotNull(editor);
-    this.logger = new InstanceLogger(viewColumn.toString(), {
+    this.logger = new InstanceLogger(String(viewColumn), {
       parent: logger,
     });
   }
@@ -166,8 +166,7 @@ const histories = new DefaultMap<ViewColumn, History>(
 
 function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   const editor = window.activeTextEditor;
-  if (!editor) return;
-  if (editor.document !== event.document) return;
+  if (editor?.document !== event.document) return;
   const column = editor.viewColumn;
   if (!column) return;
   const history = histories.get(column);

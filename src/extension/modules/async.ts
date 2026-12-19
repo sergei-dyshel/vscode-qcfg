@@ -3,11 +3,10 @@ import { Iterator } from "@sergei-dyshel/typescript";
 import { zipArrays } from "@sergei-dyshel/typescript/array";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
-import { Commands } from "@sergei-dyshel/vscode";
+import { Commands, Modules } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext } from "vscode";
 import { baseCommandsMetadata } from "../common";
-import { Modules } from "@sergei-dyshel/vscode";
 
 type Callback = () => Promise<void>;
 type Resolve = () => void;
@@ -44,6 +43,7 @@ export class PromiseQueue {
     this.logger.trace(`starting "${entry.name}`);
     this.busy = true;
     try {
+      // eslint-disable-next-line unicorn/prefer-await, unicorn/prefer-then-catch -- runNext stays synchronous, and errors of the first handler must not reach the second
       entry.cb().then(
         () => {
           this.busy = false;
@@ -130,7 +130,7 @@ export async function setMapAsync<K, V>(
   set: Set<K>,
   func: (k: K) => Thenable<V>,
 ): Promise<Map<K, V>> {
-  const keys = [...set.values()];
+  const keys = set.values().toArray();
   const values = await mapAsync(keys, func);
   return new Map<K, V>(Iterator.zip(keys, values));
 }
@@ -229,11 +229,14 @@ export function asyncRetry<T extends AsyncFunction>(
   func: T,
   maxRetries: number,
 ) {
-  return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> =>
-    func(...args).catch((err: unknown) => {
-      if (maxRetries === 0) return err;
+  return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> => {
+    try {
+      return await func(...args);
+    } catch (err: unknown) {
+      if (maxRetries === 0) throw err;
       return asyncRetry(func, maxRetries - 1)(...args);
-    });
+    }
+  };
 }
 
 let sequentialAsyncByDefault = false;

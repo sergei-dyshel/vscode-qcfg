@@ -114,10 +114,10 @@ export class SmartCopyCommands {
   })
   static async smartCopy() {
     const editor = getActiveTextEditor();
-    const document = editor.document;
 
     if (editor.selections.length > 1) return normalCopy();
 
+    const document = editor.document;
     const selection = editor.selection;
     if (selection.isEmpty) {
       if (document.lineAt(selection.active.line).isEmptyOrWhitespace) {

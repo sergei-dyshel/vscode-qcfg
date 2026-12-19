@@ -163,9 +163,9 @@ export class TaskRun {
 
   static activate(context: ExtensionContext) {
     context.subscriptions.push(
-      listen(tasks.onDidEndTaskProcess, TaskRun.onDidEndTaskProcess),
-      listen(tasks.onDidStartTaskProcess, TaskRun.onDidStartTaskProcess),
-      listen(tasks.onDidEndTask, TaskRun.onDidEndTask),
+      listen(tasks.onDidEndTaskProcess, this.onDidEndTaskProcess),
+      listen(tasks.onDidStartTaskProcess, this.onDidStartTaskProcess),
+      listen(tasks.onDidEndTask, this.onDidEndTask),
     );
   }
 

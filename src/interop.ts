@@ -50,6 +50,7 @@ export class InteropCommand<
  */
 export const focusWindow = new InteropCommand("qcfg.window.focus");
 
+// eslint-disable-next-line unicorn/no-non-function-verb-prefix -- an interop command, named after the action it runs
 export const setWindowId = new InteropCommand<[windowId: number], void>(
   "qcfg.window.setId",
 );

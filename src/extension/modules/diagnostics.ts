@@ -26,7 +26,7 @@ const config = configuration.fileDiagnostics;
 let status!: StatusBarItem;
 const cache = new Dictionary<
   Uri,
-  { errors: number; warnings: number } | "hidden"
+  "hidden" | { errors: number; warnings: number }
 >();
 
 function onConfigChanged() {

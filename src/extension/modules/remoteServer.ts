@@ -53,9 +53,7 @@ const remoteHandler: RemoteHandler = {
       .otherwise(() => undefined);
     const selection = range === undefined ? undefined : rangeAsSelection(range);
     await focusWindow.run();
-    await window
-      .showTextDocument(Uri.file(input.path), { selection })
-      .then(() => {});
+    await window.showTextDocument(Uri.file(input.path), { selection });
   },
 
   async openSsh(path) {

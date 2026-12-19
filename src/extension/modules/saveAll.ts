@@ -1,6 +1,5 @@
 import * as vscode from "vscode";
 import { Uri } from "vscode";
-import { assertNotNull } from "@sergei-dyshel/typescript/error";
 import { logger } from "../logging";
 import * as fileUtils from "./fileUtils";
 import { Modules } from "@sergei-dyshel/vscode";
@@ -47,11 +46,9 @@ function onDidSaveTextDocument(document: vscode.TextDocument) {
     `onDidSaveTextDocument: ${vscode.workspace.asRelativePath(realUri, true)}`,
   );
 
-  if (savedFiles.has(wsFolder)) {
-    const docs = savedFiles.get(wsFolder);
-    assertNotNull(docs);
-    docs.push(document);
-  } else savedFiles.set(wsFolder, [document]);
+  const docs = savedFiles.get(wsFolder);
+  if (docs) docs.push(document);
+  else savedFiles.set(wsFolder, [document]);
   setTimeout(emit, GRACE_PERIOD_MS);
 }
 

@@ -39,7 +39,7 @@ export abstract class LiveLocation extends Location implements DisposableLike {
   }
 
   static async fromLocation(location: Location) {
-    return LiveLocation.fromDocument(
+    return this.fromDocument(
       await workspace.openTextDocument(location.uri),
       location.range,
     );
@@ -123,7 +123,7 @@ export class LivePosition extends LiveLocation {
   }
 
   static fromActiveEditor(): LivePosition {
-    return LivePosition.fromEditor(getActiveTextEditor());
+    return this.fromEditor(getActiveTextEditor());
   }
 
   adjust(
@@ -255,9 +255,9 @@ function adjustOffsetAfterChange(
   mergeOnReplace = false,
 ): number | undefined {
   const changeStart = change.rangeOffset;
+  if (changeStart > offset) return offset;
   const changeEnd = change.rangeOffset + change.rangeLength;
   const delta = change.text.length - change.rangeLength;
-  if (changeStart > offset) return offset;
   if (changeStart === offset) {
     if (changeEnd === offset) {
       // text inserted exactly at offset, check align option
@@ -282,8 +282,8 @@ const allLocations = new DefaultMap<string, LiveLocation[]>(() => []);
 
 function onDidChangeTextDocument(event: TextDocumentChangeEvent) {
   const document = event.document;
-  const changes = event.contentChanges;
   if (document.fileName.startsWith("extension-output")) return;
+  const changes = event.contentChanges;
   // TODO: exit if no changes for current document
   // make sure changes are sorted in descending order by offset
   for (const [x, y] of pairIter(changes)) {

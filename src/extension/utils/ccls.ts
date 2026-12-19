@@ -139,6 +139,7 @@ export class CclsCallHierarchyProvider
     item: CallHierarchyItem,
     _token: CancellationToken,
   ): Promise<CallHierarchyIncomingCall[]> {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- VSCode passes back the items this provider created
     const node = (item as CclsCallHierarchyItem).node;
     const nodeWithChildren = await this.getChildren(node, false);
     const groupedChildren = arrayGroup(
@@ -163,6 +164,7 @@ export class CclsCallHierarchyProvider
     item: CallHierarchyItem,
     _token: CancellationToken,
   ): Promise<CallHierarchyOutgoingCall[]> {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- VSCode passes back the items this provider created
     const node = (item as CclsCallHierarchyItem).node;
     const result = await this.getChildren(node, true);
     return result.children.map(
@@ -226,11 +228,11 @@ type CclsTypeHierarchyParams = {
   levels?: number;
   qualified?: boolean;
 } & (
+  | TextDocumentPositionParams
   | {
       id: unknown;
       kind: number;
     }
-  | TextDocumentPositionParams
 );
 
 const CclsTypeHierarchyRequestType = new client.RequestType<

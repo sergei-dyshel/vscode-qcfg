@@ -65,9 +65,9 @@ function ruleMatches(cond: Cfg.Condition, documentOrUri: TextDocument | Uri) {
   );
 
   if (cond.glob && !fileMatch(path, cond.glob)) return false;
-  return !(
-    cond.language &&
-    !(documentOrUri instanceof Uri) &&
-    cond.language !== documentOrUri.languageId
+  return (
+    !cond.language ||
+    documentOrUri instanceof Uri ||
+    cond.language === documentOrUri.languageId
   );
 }

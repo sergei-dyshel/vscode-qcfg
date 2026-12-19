@@ -91,16 +91,16 @@ async function backupPersistentState(scope: PersistentScope) {
     numberCompare(stat1.ctime, stat2.ctime),
   );
 
+  if (filesStat.length <= BACKUP_COPIES_TO_KEEP) return;
+
   // delete old backups
-  if (filesStat.length > BACKUP_COPIES_TO_KEEP) {
-    const filesToDelete = filesStat
-      .slice(0, filesStat.length - BACKUP_COPIES_TO_KEEP)
-      .map(([filePath, _]) => filePath);
-    await mapAsync(filesToDelete, async (filePath) =>
-      workspace.fs.delete(Uri.file(join(backupDir, filePath))),
-    );
-    logger.debug(str`Deleted old backups ${filesToDelete}`);
-  }
+  const filesToDelete = filesStat
+    .slice(0, filesStat.length - BACKUP_COPIES_TO_KEEP)
+    .map(([filePath, _]) => filePath);
+  await mapAsync(filesToDelete, async (filePath) =>
+    workspace.fs.delete(Uri.file(join(backupDir, filePath))),
+  );
+  logger.debug(str`Deleted old backups ${filesToDelete}`);
 }
 
 async function restorePersistentState(scope: PersistentScope) {

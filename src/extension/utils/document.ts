@@ -32,14 +32,12 @@ export function resolveLocationLinks(
 export function documentRangePreview(
   document: TextDocument,
   range: Range,
-  prefixLen?: number,
-  suffixLen?: number,
+  prefixLen = 8,
+  suffixLen = 1000, // some big value
 ): [preview: string, start: number, end: number] {
-  prefixLen ??= 8;
   range = document.validateRange(range);
   let start = range.start;
   let end = range.end;
-  suffixLen ??= 1000; // some big value
   start = start.with(
     undefined /* line */,
     Math.max(start.character - prefixLen, 0),

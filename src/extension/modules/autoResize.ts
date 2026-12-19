@@ -25,11 +25,10 @@ async function updateEnabled(enabled?: boolean) {
 }
 
 async function doAutoResize() {
-  if (featureEnabled && window.tabGroups.all.length === 2) {
-    await evenEditorWidths();
-    for (let i = 0; i < config.steps.get(); i++)
-      await commands.executeCommand("workbench.action.increaseViewWidth");
-  }
+  if (!featureEnabled || window.tabGroups.all.length !== 2) return;
+  await evenEditorWidths();
+  for (let i = 0; i < config.steps.get(); i++)
+    await commands.executeCommand("workbench.action.increaseViewWidth");
 }
 
 async function onDidChangeActiveTextEditor(editor?: TextEditor) {
@@ -38,11 +37,10 @@ async function onDidChangeActiveTextEditor(editor?: TextEditor) {
   // - click on another file/symbol in explorer
   // - view column X (last one used) is activated again
   // - we don't want to resize in this case
-  if (editor?.viewColumn) {
-    const oldPrev = prevActiveViewColumn;
-    prevActiveViewColumn = editor.viewColumn;
-    if (editor.viewColumn !== oldPrev) return doAutoResize();
-  }
+  if (!editor?.viewColumn) return;
+  const oldPrev = prevActiveViewColumn;
+  prevActiveViewColumn = editor.viewColumn;
+  if (editor.viewColumn !== oldPrev) return doAutoResize();
 }
 
 @Commands.Global({ ...baseCommandsMetadata, nameInfix: "autoResize" })

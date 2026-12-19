@@ -47,7 +47,6 @@ export function expandSelectionLinewise() {
   const selection = editor.selection;
   const document = editor.document;
 
-  if (editor.selections.length > 1) return;
   if (rangeIsLinewise(selection))
     selectRange(editor, trimWhitespace(document, selection));
   else selectRange(editor, rangeExpandLinewise(selection));
@@ -112,8 +111,6 @@ export async function replaceText(
   }
   return newRange;
 }
-
-type LineNumberConf = "on" | "off" | "interval" | "relative";
 
 function getBlockStart(
   document: TextDocument,
@@ -307,6 +304,7 @@ export class EditingGlobalCommands {
 
   @Commands.GlobalCommand({ title: "Toggle relative line numbers" })
   static async toggleRelativeLineNumbers() {
+    type LineNumberConf = "on" | "off" | "interval" | "relative";
     const SECTION = "editor.lineNumbers";
     const conf = workspace.getConfiguration();
     const info = conf.inspect<string>(SECTION)!;

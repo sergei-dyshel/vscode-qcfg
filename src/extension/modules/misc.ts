@@ -44,8 +44,8 @@ function openOrCreateTerminal(name: string, cwd: string) {
 async function autoOpenRealPath(editor: TextEditor | undefined) {
   if (!editor) return;
   const uri = editor.document.uri;
-  if (uri.scheme !== "file") return;
   if (
+    uri.scheme !== "file" ||
     window.tabGroups.activeTabGroup.activeTab?.input instanceof TabInputTextDiff
   )
     return;
@@ -135,38 +135,37 @@ export class MiscCommands {
       cmds,
     );
     const cmd = await qp.select();
-    if (cmd) {
-      logger.info(`Running command ${cmd.id}`);
-      try {
-        const result = await commands.executeCommand(cmd.id);
-        if (result) {
-          void Message.select(
-            "info",
-            "Command returned non-null result. Where to dump it?",
-            [
-              "Console",
-              () => {
-                console.log(`Result of command "${cmd.id}"`, result);
-                return BuiltinCommand.openDeveloperTools();
-              },
-            ],
-            ["Editor (auto)", () => dumpToTextEditor(result)],
-            [
-              "Editor (inspect)",
-              () =>
-                dumpToTextEditor(result, {
-                  serialize: "inspect",
-                }),
-            ],
-            [
-              "Editor (JSON)",
-              () => dumpToTextEditor(result, { serialize: "json" }),
-            ],
-          );
-        }
-      } finally {
-        logger.info(`Finished command ${cmd.id}`);
+    if (!cmd) return;
+    logger.info(`Running command ${cmd.id}`);
+    try {
+      const result = await commands.executeCommand(cmd.id);
+      if (result) {
+        void Message.select(
+          "info",
+          "Command returned non-null result. Where to dump it?",
+          [
+            "Console",
+            () => {
+              console.log(`Result of command "${cmd.id}"`, result);
+              return BuiltinCommand.openDeveloperTools();
+            },
+          ],
+          ["Editor (auto)", () => dumpToTextEditor(result)],
+          [
+            "Editor (inspect)",
+            () =>
+              dumpToTextEditor(result, {
+                serialize: "inspect",
+              }),
+          ],
+          [
+            "Editor (JSON)",
+            () => dumpToTextEditor(result, { serialize: "json" }),
+          ],
+        );
       }
+    } finally {
+      logger.info(`Finished command ${cmd.id}`);
     }
   }
 

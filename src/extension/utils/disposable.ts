@@ -69,9 +69,8 @@ export class ConditionalResource implements DisposableLike {
   }
 
   private disposeResource() {
-    if (this.resource) {
-      this.resource.dispose();
-      this.logger.debug("disposed");
-    }
+    if (!this.resource) return;
+    this.resource.dispose();
+    this.logger.debug("disposed");
   }
 }

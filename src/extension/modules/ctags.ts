@@ -91,12 +91,12 @@ async function getTags(
   token?: CancellationToken,
 ): Promise<TagInfo[]> {
   const langConfig = languageConfigs[document.languageId];
-  const log = new InstanceLogger(document.fileName, {
-    parent: logger,
-  });
   if (!langConfig) return [];
   const docRoot = getDocumentRoot(document.fileName);
   if (!docRoot) return [];
+  const log = new InstanceLogger(document.fileName, {
+    parent: logger,
+  });
   const { workspaceFolder, relativePath } = docRoot;
   const lang = langConfig.ctagsLang ?? document.languageId;
   const kindsArg = langConfig.kinds
@@ -199,8 +199,7 @@ export class CtagsCommands {
     keybinding: "alt+d",
   })
   static async GtagsCtagsDefinition() {
-    const ctx = getCursorWordContext()!;
-    const { word, editor, location } = ctx;
+    const { word, editor, location } = getCursorWordContext()!;
     return saveAndPeekSearch(
       `ctags/gtags for ${word}`,
       async () => {
