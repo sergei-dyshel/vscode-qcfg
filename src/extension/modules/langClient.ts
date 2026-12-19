@@ -217,12 +217,10 @@ class CclsWrapper extends LanguageClientWrapper {
     super("ccls", "ccls-project.ccls-qcfg");
   }
 
-  // eslint-disable-next-line class-methods-use-this
   override async runRefreshCmd() {
     await commands.executeCommand("ccls.reload");
   }
 
-  // eslint-disable-next-line class-methods-use-this
   override async runRestartCmd() {
     await commands.executeCommand("ccls.restart");
   }
@@ -231,7 +229,6 @@ class CclsWrapper extends LanguageClientWrapper {
     return this.getReferences(uri, position, { role: Ccls.RefRole.ASSIGNMENT });
   }
 
-  // eslint-disable-next-line class-methods-use-this
   protected override getClearCacheCmd() {
     return cclsConfig.clearCacheCommand.get() ?? ["rm", "-rf", ".ccls-cache"];
   }
@@ -257,12 +254,10 @@ class ClangdWrapper extends LanguageClientWrapper {
     return this.runRestartCmd();
   }
 
-  // eslint-disable-next-line class-methods-use-this
   protected override async runRestartCmd() {
     await commands.executeCommand("clangd.restart");
   }
 
-  // eslint-disable-next-line class-methods-use-this
   protected override getClearCacheCmd() {
     // no -rf - we want command to fail if directory not present
     return (

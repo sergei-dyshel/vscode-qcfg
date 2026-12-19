@@ -1,4 +1,3 @@
-/* eslint-disable class-methods-use-this */
 /**
  * @file Integration with mise tasks (https://mise.jdx.dev/tasks/).
  */

@@ -373,7 +373,6 @@ export async function getGtagsDefinitionsInWorkspace() {
 class GtagsHoverProvider implements HoverProvider {
   provideHover = reportErrorsAndRethrow(this.provideHoverImpl.bind(this));
 
-  // eslint-disable-next-line class-methods-use-this
   private async provideHoverImpl(
     document: TextDocument,
     position: Position,

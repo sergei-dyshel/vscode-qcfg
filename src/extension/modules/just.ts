@@ -1,4 +1,3 @@
-/* eslint-disable class-methods-use-this */
 /**
  * @file Integration with just ([casey/just](https://github.com/casey/just))
  *   command runner..
