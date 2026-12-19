@@ -255,9 +255,7 @@ export class VscodeTask extends BaseTask {
 export abstract class BaseQcfgTask extends BaseTask {
   constructor(
     protected readonly params:
-      | Cfg.TerminalTaskParams
-      | Cfg.ProcessTaskParams
-      | Cfg.SearchTaskParams,
+      Cfg.TerminalTaskParams | Cfg.ProcessTaskParams | Cfg.SearchTaskParams,
     protected readonly info: FetchInfo,
   ) {
     super();

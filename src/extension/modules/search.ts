@@ -113,8 +113,8 @@ export async function searchInFiles(
 }
 
 let lastSearchInFilesArgs:
-  | [query: TextSearchQuery, options: FindTextInFilesOptions2]
-  | undefined = undefined;
+  [query: TextSearchQuery, options: FindTextInFilesOptions2] | undefined =
+  undefined;
 
 function globPatternToString(pattern: GlobPattern) {
   if (typeof pattern === "string") return pattern;
