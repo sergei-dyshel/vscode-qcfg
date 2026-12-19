@@ -21,14 +21,6 @@ export default defineConfig({
   },
   rules: {
     // ──────────────────────────────────────────────────────────
-    // sonarjs
-    // ──────────────────────────────────────────────────────────
-
-    "sonarjs/cognitive-complexity": off,
-    // sometimes assigning to variable and returning it is convenient for debugging
-    "sonarjs/prefer-immediate-return": off,
-
-    // ──────────────────────────────────────────────────────────
     // unicorn
     // ──────────────────────────────────────────────────────────
 
