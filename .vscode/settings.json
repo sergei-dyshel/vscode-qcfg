@@ -27,7 +27,8 @@
       "url": "vscode://schemas/vscode-extensions"
     }
   ],
-  "typescript.tsdk": "node_modules/typescript/lib",
+  "js/ts.experimental.useTsgo": true,
+  "js/ts.tsdk.path": "node_modules/@typescript/native",
   "qcfg.tasks": {
     "Reload all windows": "vscode-cli reload --all"
   },

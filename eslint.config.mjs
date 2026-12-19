@@ -53,14 +53,14 @@ export default defineConfig({
     // unicorn
     // ──────────────────────────────────────────────────────────
 
-    // do not require sorted character classes
-    "unicorn/better-regex": [warn, { sortCharacterClasses: false }],
     "unicorn/catch-error-name": [
       warn,
       {
         name: "err",
       },
     ],
+    "unicorn/consistent-boolean-name": off,
+    "unicorn/consistent-class-member-order": off,
     // REFACTOR: rename all files to kebab-case and reenable this rule
     "unicorn/filename-case": [
       off,
@@ -72,17 +72,25 @@ export default defineConfig({
       warn,
       {
         styles: {
-          "node:path": { named: true, namespace: true },
+          // the rule strips the `node:` prefix before looking up a module
+          path: { named: true, namespace: true },
         },
       },
     ],
+    "unicorn/max-nested-calls": off,
+    // too aggressive
+    "unicorn/name-replacements": off,
     "unicorn/no-array-callback-reference": off,
     // will refactor this one day
     "unicorn/no-array-reduce": off,
+    "unicorn/no-asterisk-prefix-in-documentation-comments": off,
     "unicorn/no-await-expression-member": off,
     // we do use `null` with meaning different from `undefined`
     "unicorn/no-immediate-mutation": off,
     "unicorn/no-null": off,
+    "unicorn/no-top-level-assignment-in-function": off,
+    // flags `workspace.workspaceFolders ?? []` in loop headers
+    "unicorn/no-unreadable-for-of-expression": off,
     // triggers on `return undefined;`
     "unicorn/no-useless-undefined": off,
     // do not enforce having group seprators
@@ -92,15 +100,16 @@ export default defineConfig({
       { onlyIfContainsSeparator: true },
     ],
     // allow importing symbol, using it and reexporting it
-    "unicorn/prefer-export-from": [warn, { ignoreUsedVariables: true }],
+    "unicorn/prefer-export-from": [warn, { checkUsedVariables: false }],
     // rule doesn't take vscode EventEmitter into accout
     "unicorn/prefer-event-target": off,
     // still using CommonJS for modules
     "unicorn/prefer-module": off,
     // sometimes using \\ is shorter
     "unicorn/prefer-string-raw": off,
-    // too aggressive
-    "unicorn/prevent-abbreviations": off,
+    // TODO: consider re-enabling, it reports many more cases since unicorn 81
+    "unicorn/prefer-ternary": off,
+    "unicorn/single-line-block-comment-style": off,
     "unicorn/switch-case-braces": off,
   },
 });
