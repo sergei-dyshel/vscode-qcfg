@@ -12,13 +12,13 @@ async function execCommandOnDocuments(command: string, uris: Uri[]) {
     try {
       await window.showTextDocument(uri);
     } catch (err: unknown) {
-      logger.error(`Could not open "${uri}": ${err}`);
+      logger.error(`Could not open "${uri}": ${String(err)}`);
       continue;
     }
     try {
       await commands.executeCommand(command);
     } catch (err: unknown) {
-      logger.error(`Could not format "${uri}": ${err}`);
+      logger.error(`Could not format "${uri}": ${String(err)}`);
     }
   }
 }

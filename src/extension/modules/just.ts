@@ -113,7 +113,7 @@ class JustTaskProvider implements TaskProvider {
       );
     } catch (err) {
       void window.showErrorMessage(
-        `Failed to get Just tasks in ${folder.name}: ${err}`,
+        `Failed to get Just tasks in ${folder.name}: ${String(err)}`,
       );
       return [];
     }

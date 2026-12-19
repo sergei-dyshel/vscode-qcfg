@@ -88,7 +88,7 @@ async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   try {
     await subprocess.executeSubprocess(cmd, { cwd: gtagsDir });
   } catch (err: unknown) {
-    moduleLogger.error(`gtags update failed: ${err}`);
+    moduleLogger.error(`gtags update failed: ${String(err)}`);
   }
 }
 

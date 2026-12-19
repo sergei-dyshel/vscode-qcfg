@@ -72,8 +72,7 @@ export async function retrieveDocumentSymbols(
 export function isDocumentSymbol(
   symbol: SymbolInformation | DocumentSymbol,
 ): symbol is DocumentSymbol {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (symbol as any).children !== undefined;
+  return "children" in symbol;
 }
 
 /**

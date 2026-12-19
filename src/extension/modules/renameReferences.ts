@@ -41,7 +41,7 @@ async function renameReferences(needsConfirmation: boolean) {
       const doc = await workspace.openTextDocument(location.uri);
       word = doc.getText(location.range);
     } catch (err) {
-      logger.error(`Failed to open document ${location.uri}: ${err}`);
+      logger.error(`Failed to open document ${location.uri}: ${String(err)}`);
       continue;
     }
     let invalid = false;

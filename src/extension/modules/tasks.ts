@@ -76,7 +76,6 @@ interface TaskRunOptions {
 // Private
 //
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function assertCondition(cond: any, msg: string): asserts cond {
   if (!cond) throw new ConditionError(msg);
 }

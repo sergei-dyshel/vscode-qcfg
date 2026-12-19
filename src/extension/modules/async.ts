@@ -2,7 +2,6 @@ import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { Iterator } from "@sergei-dyshel/typescript";
 import { zipArrays } from "@sergei-dyshel/typescript/array";
 import { assertNotNull } from "@sergei-dyshel/typescript/error";
-import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import { Commands, Modules } from "@sergei-dyshel/vscode";
 import { When } from "@sergei-dyshel/vscode/when";
 import type { ExtensionContext } from "vscode";
@@ -225,11 +224,11 @@ export async function concatArraysAsync<T>(
 /**
  * Create retrying version of async function
  */
-export function asyncRetry<T extends AsyncFunction>(
-  func: T,
+export function asyncRetry<A extends unknown[], R>(
+  func: (...args: A) => Promise<R>,
   maxRetries: number,
 ) {
-  return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> => {
+  return async (...args: A): Promise<R> => {
     try {
       return await func(...args);
     } catch (err: unknown) {

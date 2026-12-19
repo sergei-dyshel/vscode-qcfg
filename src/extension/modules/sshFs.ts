@@ -87,15 +87,25 @@ const sshFsProvider: FileSystemProvider = {
       host,
       `/usr/bin/stat  --printf "%F\\n%W\\n%Y\\n%s" ${path}`,
     ]);
+    /**
+     * BUG: Parsing the output of stat fails in several ways:
+     *
+     * - The output is split on the two characters `\n`, while stat prints real
+     *   newlines, so every attribute ends up in the first element.
+     * - The type of a symbolic link is spelled "symbolik link", so it maps to no
+     *   type.
+     * - The modification time is read from the birth time, `attrs[1]` instead of
+     *   `attrs[2]`.
+     * - The times and the size are strings cast to numbers, and the times are in
+     *   seconds while VSCode expects milliseconds.
+     */
     const attrs = result.stdout.split(String.raw`\n`);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const type: FileType = (
       {
         "regular file": FileType.File,
         directory: FileType.Directory,
         "symbolik link": FileType.SymbolicLink,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } as any
+      } as Record<string, FileType>
     )[attrs[0]];
     const ctime = attrs[1] === "?" ? 0 : (attrs[1] as unknown as number);
     const mtime = attrs[2] === "?" ? 0 : (attrs[1] as unknown as number);

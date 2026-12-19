@@ -107,7 +107,7 @@ class MiseTaskProvider implements TaskProvider {
         ),
       );
     } catch (err) {
-      let errMsg = `Failed to get mise tasks in ${folder.name}: ${err}`;
+      let errMsg = `Failed to get mise tasks in ${folder.name}: ${String(err)}`;
       if (isErrnoException(err) && err.code === "ENOENT") {
         errMsg = "Could not run mise, check command configuration.";
       }

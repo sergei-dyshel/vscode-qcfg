@@ -169,7 +169,7 @@ export class GitCommands {
               links.push({ title, url, tag });
             } catch (err: unknown) {
               logger.debug(
-                `Error processing config Git web link config entry link ${linkCfg.title}: ${err}`,
+                `Error processing config Git web link config entry link ${linkCfg.title}: ${String(err)}`,
               );
             }
           }
@@ -178,7 +178,7 @@ export class GitCommands {
         }
       } catch (err: unknown) {
         logger.debug(
-          `Error processing config Git web link config entry: ${err}`,
+          `Error processing config Git web link config entry: ${String(err)}`,
         );
       }
     }

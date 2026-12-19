@@ -2,7 +2,6 @@ import { InstanceLogger, ModuleLogger } from "@sergei-dyshel/node/logging";
 import { liftOptional } from "@sergei-dyshel/typescript";
 import { assert, assertNotNull, check } from "@sergei-dyshel/typescript/error";
 import { DefaultMap } from "@sergei-dyshel/typescript/map";
-import type { AsyncFunction } from "@sergei-dyshel/typescript/types";
 import {
   Commands,
   getActiveTextEditor,
@@ -71,11 +70,10 @@ export async function updateHistory<T>(
 /**
  * Wrap async function with exception handler (both sync and async)
  */
-export function wrapWithHistoryUpdate<T extends AsyncFunction>(
-  func: T,
-): (...funcArgs: Parameters<T>) => Promise<Awaited<ReturnType<T>>> {
-  return async (...args: Parameters<T>): Promise<Awaited<ReturnType<T>>> =>
-    updateHistory(func(...args));
+export function wrapWithHistoryUpdate<A extends unknown[], R>(
+  func: (...args: A) => Promise<R>,
+): (...funcArgs: A) => Promise<R> {
+  return async (...args: A): Promise<R> => updateHistory(func(...args));
 }
 
 // Private
