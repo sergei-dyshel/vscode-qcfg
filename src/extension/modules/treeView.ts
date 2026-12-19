@@ -121,7 +121,6 @@ export namespace QcfgTreeView {
     expand?: boolean | number;
   }
 
-  // eslint-disable-next-line unicorn/prefer-options-parameter
   export async function revealTree(node?: TreeNode, options?: RevealOptions) {
     if (!node) {
       assertNotNull(currentProvider);

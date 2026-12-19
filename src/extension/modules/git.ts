@@ -173,7 +173,6 @@ export class GitCommands {
               );
             }
           }
-          // eslint-disable-next-line unicorn/no-break-in-nested-loop
           break;
         }
       } catch (err: unknown) {

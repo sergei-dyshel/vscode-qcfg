@@ -42,7 +42,7 @@ export class PromiseQueue {
     this.logger.trace(`starting "${entry.name}`);
     this.busy = true;
     try {
-      // eslint-disable-next-line unicorn/prefer-await, unicorn/prefer-then-catch -- runNext stays synchronous, and errors of the first handler must not reach the second
+      // eslint-disable-next-line unicorn/prefer-then-catch -- errors of the first handler must not reach the second
       entry.cb().then(
         () => {
           this.busy = false;
