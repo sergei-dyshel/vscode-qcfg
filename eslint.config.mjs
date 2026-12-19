@@ -21,21 +21,6 @@ export default defineConfig({
   },
   rules: {
     // ──────────────────────────────────────────────────────────
-    // @typescript-eslint
-    // ──────────────────────────────────────────────────────────
-
-    // TODO: consider removing this rule, like inherited config does
-    "@typescript-eslint/array-type": [warn, { default: "array-simple" }],
-    // TODO: consider removing this rule, like inherited config does
-    "@typescript-eslint/no-explicit-any": [warn, { ignoreRestArgs: true }],
-    // no-explicit-any is enough
-    // TODO: consider adding these to main config
-    "@typescript-eslint/no-unsafe-member-access": off,
-    "@typescript-eslint/no-unsafe-return": off,
-    // TODO: consider fixing and removing
-    "@typescript-eslint/restrict-template-expressions": off,
-
-    // ──────────────────────────────────────────────────────────
     // sonarjs
     // ──────────────────────────────────────────────────────────
 
