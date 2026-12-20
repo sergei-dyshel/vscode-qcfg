@@ -27,6 +27,7 @@ For monorepo-wide instructions, see the root [AGENTS.md](../../AGENTS.md). Also 
 - **Proposed APIs**: this extension uses many VSCode proposed APIs — see `enabledApiProposals` in `package.json`. Run the `dts` task after adding new proposals.
 - **Interop**: `src/interop.ts` is exported via `package.json` `exports` for cross-extension communication.
 - **Map an array through an async callback with `mapAsync` from `./async`, not the shared one from `@sergei-dyshel/typescript/array`.** It runs the callbacks one at a time while the `Make mapAsync SEQUENTIAL` debug command is on. Use `mapAsyncParallel` where they must always run in parallel.
+- **A `qcfg.tasks` command is expanded as a JS template literal, so a tool the task runs takes its placeholders without a dollar sign, e.g. `{out}`.** A `${name}` that is not a task variable fails the task with `Could not expand template`, and neither `$${name}` nor `\${name}` escapes it. The one spelling that yields a literal `${name}` is `${'$'}{name}`, inside a single-quoted argument so that the shell does not expand the result next.
 
 ## Config-gated features
 
