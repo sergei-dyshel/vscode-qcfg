@@ -50,6 +50,9 @@ interface DecodedToken {
   modifiers: string[];
 }
 
+/**
+ * Decode the semantic token at the index, relative to the previous token.
+ */
 function decodeToken(
   document: TextDocument,
   tokens: SemanticTokens,

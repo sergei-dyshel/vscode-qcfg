@@ -160,6 +160,9 @@ async function openLastSearchInFilesInView() {
   });
 }
 
+/**
+ * Search the workspace folder for to-do items of the keywords the user picks.
+ */
 async function searchTodos() {
   const folder = currentWorkspaceFolder();
   assertNotNull(folder);

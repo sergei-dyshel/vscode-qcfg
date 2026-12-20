@@ -119,6 +119,9 @@ class JustTaskProvider implements TaskProvider {
     }
   }
 
+  /**
+   * Convert a public recipe that needs no arguments into a task in the folder.
+   */
   recipeToTask(
     recipe: zod.infer<typeof recipeSchema>,
     folder: WorkspaceFolder,

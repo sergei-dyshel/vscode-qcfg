@@ -100,6 +100,9 @@ export class CclsCallHierarchyProvider
   extends BaseLangClientProvider
   implements CallHierarchyProvider
 {
+  /**
+   * Query ccls for the call hierarchy item at the position, if it is running.
+   */
   private async prepareCallHierarchyImpl(
     document: TextDocument,
     position: Position,

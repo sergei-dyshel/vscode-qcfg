@@ -235,6 +235,9 @@ function isListParent(node: Node) {
   return LIST_PARENT_KINDS.has(node.kind());
 }
 
+/**
+ * Enter tree mode on the nodes inferred from the active editor's selection.
+ */
 export async function enterMode() {
   if (context) {
     return;

@@ -90,6 +90,9 @@ export class TaskRun {
     this.desc = new TaskDescriptor(task);
   }
 
+  /**
+   * Start the task, resolving a conflict with a running one per the policy.
+   */
   async start(conflictPolicy?: TaskConfilictPolicy): Promise<void> {
     const previous = allRuns.getValue(this.desc);
     if (previous) {

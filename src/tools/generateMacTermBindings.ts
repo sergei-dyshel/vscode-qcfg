@@ -1,5 +1,8 @@
 import type { ExtensionPackageJson } from "@sergei-dyshel/vscode";
 
+/**
+ * Generate the Mac keybindings that send control sequences to the terminal.
+ */
 export function generateMacTermBindings() {
   // each key names the control sequence it sends
   const mapping = {

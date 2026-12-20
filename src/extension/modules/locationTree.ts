@@ -68,6 +68,9 @@ interface LocationTreeOptions {
   setId?: boolean;
 }
 
+/**
+ * Build the location trees, nested by workspace folder, directory and file.
+ */
 async function nodesFromLocations(
   locations: readonly Location[],
   options: LocationTreeOptions,

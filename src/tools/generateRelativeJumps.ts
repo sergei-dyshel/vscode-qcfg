@@ -5,6 +5,9 @@ import { EditingGlobalCommands } from "../extension/modules/editing";
 const START_LINE = 5;
 const END_LINE = START_LINE * 10;
 
+/**
+ * Generate the keybindings that jump a given number of lines down or up.
+ */
 export function generateRelativeJumps() {
   const commandName = Commands.getCommandMetadata(
     EditingGlobalCommands.gotoLineRelative,

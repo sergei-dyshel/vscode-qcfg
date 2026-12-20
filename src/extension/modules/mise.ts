@@ -116,6 +116,9 @@ class MiseTaskProvider implements TaskProvider {
     }
   }
 
+  /**
+   * Convert a mise task into a task in the folder, unless it is hidden there.
+   */
   miseTaskToVsTask(
     miseTask: zod.infer<typeof taskSchema>,
     folder: WorkspaceFolder,

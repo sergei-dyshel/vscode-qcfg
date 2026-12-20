@@ -55,6 +55,9 @@ async function getRemoteInfo(git: SimpleGit, name: string) {
   return { name, url: config.value! };
 }
 
+/**
+ * Collect the Git {@link Info} for the editor's file at the cursor line.
+ */
 async function getInfo(editor: TextEditor) {
   const document = editor.document;
   const line = editor.selection.active.line + 1;

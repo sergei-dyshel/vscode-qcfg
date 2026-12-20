@@ -39,6 +39,9 @@ function stringifyTextEditor(editor: TextEditor) {
   return `<${relpath}>`;
 }
 
+/**
+ * Stringify a VSCode-specific object, or return `undefined` if it is not one.
+ */
 function stringifyVscode(x: object): string | undefined {
   if (x instanceof Uri) {
     if (x.scheme === "file") return workspace.asRelativePath(x);

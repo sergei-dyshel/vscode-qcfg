@@ -2,6 +2,9 @@ import { Commands, getActiveTextEditor } from "@sergei-dyshel/vscode";
 import { commands, Selection, TextEditorRevealType, window } from "vscode";
 import { baseCommandsMetadata } from "../common";
 
+/**
+ * Focus the editor beside, optionally syncing the current position to it.
+ */
 async function focusEditorBeside(syncPosition: boolean) {
   const tabGroups = window.tabGroups;
   switch (tabGroups.all.length) {

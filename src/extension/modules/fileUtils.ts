@@ -99,6 +99,9 @@ export async function quickPickLocations(locations: readonly Location[]) {
   await qp.select();
 }
 
+/**
+ * Open the file at the given line and column, or at the tag within that line.
+ */
 export async function openTagLocation(
   filePath: string,
   options: { line?: number; column?: number; tag?: string },

@@ -79,6 +79,9 @@ function buildNodeLabel(
   return { label: `${name} (${node.kind()})`, highlights: [[0, name.length]] };
 }
 
+/**
+ * Build the name of a syntax node for its label from its identifier or text.
+ */
 /* eslint-disable unicorn/no-useless-recursion -- recursion descends only a few levels of the syntax tree */
 function buildNodeName(node: Node, document: TextDocument): string | undefined {
   /** Kinds of the nodes that {@link buildNodeName} recognizes. */

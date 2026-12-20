@@ -278,6 +278,9 @@ export const clangdWrapper = new ClangdWrapper();
 
 const ALL_CLIENTS = [cclsWrapper, clangdWrapper];
 
+/**
+ * Compare the locations of one kind that the two clients return at the cursor.
+ */
 async function compareOnType(
   name: string,
   getter: (

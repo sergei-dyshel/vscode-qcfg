@@ -36,6 +36,9 @@ export async function resolveLocations(locations: Location[]) {
   });
 }
 
+/**
+ * Run the search, save it with its locations and peek them.
+ */
 export async function saveAndPeekSearch(
   name: string,
   func: () => Promise<Location[]>,

@@ -14,6 +14,9 @@ import { dedupeLocations, resolveLocations } from "./savedSearch";
 import { executeReferenceProvider } from "./search";
 import { revealSelection } from "./textUtils";
 
+/**
+ * Rename all references of the current symbol to a name the user enters.
+ */
 async function renameReferences(needsConfirmation: boolean) {
   const editor = getActiveTextEditor();
   const position = editor.selection.active;

@@ -80,6 +80,9 @@ function assertCondition(cond: any, msg: string): asserts cond {
   if (!cond) throw new ConditionError(msg);
 }
 
+/**
+ * Check the task's `when` clause against the context and throw if it fails.
+ */
 async function checkCondition(
   params: Cfg.BaseTaskParams,
   context: TaskContext,
@@ -273,6 +276,9 @@ interface FetchOptions {
   showHidden?: boolean;
 }
 
+/**
+ * Fetch the configured qcfg tasks valid in the current context or in a folder.
+ */
 async function fetchQcfgTasks(options?: FetchOptions): Promise<BaseQcfgTask[]> {
   const currentContext = new TaskContext();
   const curFolder = currentWorkspaceFolder();
@@ -375,6 +381,9 @@ async function showTasks() {
   await anyTask.run();
 }
 
+/**
+ * Create the task for the current context, the given folder or all folders.
+ */
 async function createTask(
   fetchedParams: FetchedParams,
   options?: TaskRunOptions,

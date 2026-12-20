@@ -17,6 +17,9 @@ import { nodeRange, SyntaxTrees } from "./syntaxTree";
 import { trimInner } from "./textUtils";
 import { findContainingNode } from "./treeSitter";
 
+/**
+ * Compute the position's selection range from the syntax nodes enclosing it.
+ */
 function computeSelectionRange(
   document: TextDocument,
   tree: Tree,

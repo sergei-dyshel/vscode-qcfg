@@ -43,6 +43,9 @@ function editorChanged(_?: TextEditor) {
   updateStatus();
 }
 
+/**
+ * Count the document's errors and warnings per the file diagnostics settings.
+ */
 function countDiags(document: TextDocument) {
   const scope = {
     uri: document.uri,

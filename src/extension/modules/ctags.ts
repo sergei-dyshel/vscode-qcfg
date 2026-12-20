@@ -86,6 +86,9 @@ interface TagInfo {
 
 const logger = new ModuleLogger({ name: "ctags" });
 
+/**
+ * Run ctags on the document's file and return the parsed tags.
+ */
 async function getTags(
   document: TextDocument,
   token?: CancellationToken,

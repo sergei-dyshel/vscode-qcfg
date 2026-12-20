@@ -164,6 +164,10 @@ export abstract class BaseTask {
   /** One or multiple folders to run task in */
   folderText?: string;
 
+  /**
+   * Run the task to its end, as its kind does: in a terminal, a process or a
+   * search, in one folder or several.
+   */
   abstract run(): Promise<void>;
   abstract isBuild(): boolean;
 
@@ -361,7 +365,7 @@ export class TerminalTask extends BaseQcfgTask {
     if (flags.includes(Cfg.Flag.BUILD)) this.task.group = TaskGroup.Build;
   }
 
-  async run() {
+  override async run() {
     this.taskRun = new TaskRun(this.task);
     const conflictPolicy = this.params.flags?.includes(Cfg.Flag.AUTO_RESTART)
       ? TaskConfilictPolicy.CANCEL_PREVIOUS

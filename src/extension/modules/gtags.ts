@@ -195,6 +195,9 @@ namespace WorkspaceGtags {
 
   interface Item extends QuickPickItem, TagInfo {}
 
+  /**
+   * Start a `global` search for the query, filling the quick pick as it runs.
+   */
   function startSearch(query: string) {
     searchedQuery = query;
     searchResults = [];

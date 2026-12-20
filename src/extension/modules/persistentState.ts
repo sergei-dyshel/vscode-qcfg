@@ -66,6 +66,9 @@ function getBackupDir(scope: PersistentScope) {
   return join(storagePath, DIR_NAME);
 }
 
+/**
+ * Back up the scope's persistent state to a JSON file and delete old backups.
+ */
 async function backupPersistentState(scope: PersistentScope) {
   const backupDir = getBackupDir(scope);
   await mkdir(backupDir, { recursive: true });

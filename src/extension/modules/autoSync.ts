@@ -52,6 +52,10 @@ export class AutoSyncCommands {
     setStatusBar();
   }
 }
+
+/**
+ * Sync the documents saved in a folder by running the configured command.
+ */
 async function onSaveAll(docs: saveAll.DocumentsInFolder) {
   if (state === State.OFF) return;
 
