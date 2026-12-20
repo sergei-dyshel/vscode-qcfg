@@ -118,7 +118,7 @@ function getBlockStart(
   up: boolean,
 ): number {
   const iter = up
-    ? Iterator.range(line - 1, 0, -1)
+    ? Iterator.range(line - 1, -1 /* end */, -1 /* step */)
     : Iterator.range(line + 1, document.lineCount, 1);
   const isBlank = (i: number) => document.lineAt(i).isEmptyOrWhitespace;
   for (const i of iter) {
