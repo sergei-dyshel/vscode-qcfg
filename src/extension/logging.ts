@@ -40,13 +40,9 @@ function stringifyTextEditor(editor: TextEditor) {
 }
 
 /**
- * Stringify a VSCode-specific object, or return `undefined` if it is not one.
+ * Stringify a text document or editor by its fields, or return `undefined`.
  */
-function stringifyVscode(x: object): string | undefined {
-  if (x instanceof Uri) {
-    if (x.scheme === "file") return workspace.asRelativePath(x);
-    return x.toString(true /* skip encoding */);
-  }
+function stringifyTextDocumentOrEditor(x: object): string | undefined {
   if ("fileName" in x && "uri" in x) {
     // TextDocument
     const doc = x as TextDocument;
@@ -57,6 +53,35 @@ function stringifyVscode(x: object): string | undefined {
     // TextEditor
     return stringifyTextEditor(x as TextEditor);
   }
+  return undefined;
+}
+
+/**
+ * Stringify a content change or a point by its fields, or return `undefined`.
+ */
+function stringifyChangeEventOrPoint(x: object): string | undefined {
+  if ("range" in x && "rangeOffset" in x && "rangeLength" in x && "text" in x) {
+    const event = x as TextDocumentContentChangeEvent;
+    return str`${event.range},${event.rangeOffset},${event.rangeLength}:${JSON.stringify(event.text)}`;
+  }
+  if ("row" in x && "column" in x) {
+    // treeSitter.Point
+    const point = x as Point;
+    return `(${point.row},${point.column})`;
+  }
+  return undefined;
+}
+
+/**
+ * Stringify a VSCode-specific object, or return `undefined` if it is not one.
+ */
+function stringifyVscode(x: object): string | undefined {
+  if (x instanceof Uri) {
+    if (x.scheme === "file") return workspace.asRelativePath(x);
+    return x.toString(true /* skip encoding */);
+  }
+  const documentOrEditor = stringifyTextDocumentOrEditor(x);
+  if (documentOrEditor !== undefined) return documentOrEditor;
   if (x instanceof Location) {
     return str`<${x.uri}${x.range}>`;
   }
@@ -76,15 +101,8 @@ function stringifyVscode(x: object): string | undefined {
     if (x.start.isEqual(x.end)) return stringifyVscode(x.start);
     return str`[${x.start}..${x.end}]`;
   }
-  if ("range" in x && "rangeOffset" in x && "rangeLength" in x && "text" in x) {
-    const event = x as TextDocumentContentChangeEvent;
-    return str`${event.range},${event.rangeOffset},${event.rangeLength}:${JSON.stringify(event.text)}`;
-  }
-  if ("row" in x && "column" in x) {
-    // treeSitter.Point
-    const point = x as Point;
-    return `(${point.row},${point.column})`;
-  }
+  const changeEventOrPoint = stringifyChangeEventOrPoint(x);
+  if (changeEventOrPoint !== undefined) return changeEventOrPoint;
   // IMPROVE: this will load tree-sitter NAPI module, try to avoid this
   if (x instanceof Node) {
     const start = x.startPosition();

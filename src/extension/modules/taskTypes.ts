@@ -382,17 +382,23 @@ export class TerminalTask extends BaseQcfgTask {
       if (err instanceof TaskCancelledError) return;
       throw err;
     }
+    await this.onTaskEnd(this.taskRun);
+  }
 
+  /**
+   * Apply the end action and the flags that depend on how the task ended.
+   */
+  private async onTaskEnd(taskRun: TaskRun) {
     const params = this.params;
     const exitCodes = params.exitCodes ?? [0];
-    const success = exitCodes.includes(this.taskRun.exitCode!);
-    const term = this.taskRun.terminal;
+    const success = exitCodes.includes(taskRun.exitCode!);
+    const term = taskRun.terminal;
     if (success && params.flags?.includes(Cfg.Flag.REINDEX)) {
       void LangClientCommands.refresh();
     }
     if (!success && params.flags?.includes(Cfg.Flag.NOTIFY_ON_FAILURE)) {
       void showOsNotification.run(
-        `Task "${this.task.name}" failed with code ${this.taskRun.exitCode}`,
+        `Task "${this.task.name}" failed with code ${taskRun.exitCode}`,
         {
           timeoutSec: 0,
           unfocusedOnly: true,

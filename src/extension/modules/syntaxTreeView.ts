@@ -79,33 +79,34 @@ function buildNodeLabel(
   return { label: `${name} (${node.kind()})`, highlights: [[0, name.length]] };
 }
 
+/** Kinds of the nodes that {@link buildNodeName} recognizes. */
+type KnownNodeKind =
+  | "identifier"
+  | "declaration"
+  | "function_definition"
+  | "decorated_definition"
+  | "class_definition"
+  | "preproc_include"
+  | "system_lib_string"
+  | "string_literal"
+  | "scoped_identifier"
+  | "namespace_identifier"
+  | "function_declarator"
+  | "number_literal"
+  | "type_qualifier"
+  | "primitive_type"
+  | "type_identifier"
+  | "template_type"
+  | "scoped_type_identifier"
+  | "type_descriptor"
+  | "object" // typescript
+  | "storage_class_specifier";
+
 /**
  * Build the name of a syntax node for its label from its identifier or text.
  */
 /* eslint-disable unicorn/no-useless-recursion -- recursion descends only a few levels of the syntax tree */
 function buildNodeName(node: Node, document: TextDocument): string | undefined {
-  /** Kinds of the nodes that {@link buildNodeName} recognizes. */
-  type KnownNodeKind =
-    | "identifier"
-    | "declaration"
-    | "function_definition"
-    | "decorated_definition"
-    | "class_definition"
-    | "preproc_include"
-    | "system_lib_string"
-    | "string_literal"
-    | "scoped_identifier"
-    | "namespace_identifier"
-    | "function_declarator"
-    | "number_literal"
-    | "type_qualifier"
-    | "primitive_type"
-    | "type_identifier"
-    | "template_type"
-    | "scoped_type_identifier"
-    | "type_descriptor"
-    | "object" // typescript
-    | "storage_class_specifier";
   const lang = document.languageId;
   const kind = node.kind() as KnownNodeKind;
   const first = node.namedChild(0);
@@ -127,40 +128,62 @@ function buildNodeName(node: Node, document: TextDocument): string | undefined {
       return document.getText(nodeRange(first, document));
     }
   } else if (lang === "c" || lang === "cpp") {
-    switch (kind) {
-      case "system_lib_string":
-        return text();
-      case "preproc_include":
-        if (first) return buildNodeName(first, document);
-        break;
-      case "function_definition":
-      case "declaration":
-        if (first && firstKind === "function_declarator")
-          return buildNodeName(first, document);
-        if (
-          node.namedChildCount() >= 2 &&
-          (node.namedChild(1)!.kind() as KnownNodeKind) ===
-            "function_declarator"
-        )
-          return buildNodeName(node.namedChild(1)!, document);
-        if (
-          node.namedChildCount() >= 3 &&
-          (node.namedChild(2)!.kind() as KnownNodeKind) ===
-            "function_declarator"
-        )
-          return buildNodeName(node.namedChild(2)!, document);
-        break;
-      case "function_declarator":
-        if (
-          first &&
-          (firstKind === "scoped_identifier" || firstKind === "identifier")
-        )
-          return buildNodeName(first, document);
-        break;
-      default:
-        return undefined;
-    }
+    return buildCNodeName(node, document, kind, first, firstKind, text);
   }
+  return buildGenericNodeName(kind, text);
+}
+/* eslint-enable unicorn/no-useless-recursion */
+
+/**
+ * Build the name of a C or C++ node from the child that names it, or its text.
+ */
+function buildCNodeName(
+  node: Node,
+  document: TextDocument,
+  kind: KnownNodeKind,
+  first: Node | null,
+  firstKind: KnownNodeKind | undefined,
+  text: () => string,
+): string | undefined {
+  switch (kind) {
+    case "system_lib_string":
+      return text();
+    case "preproc_include":
+      if (first) return buildNodeName(first, document);
+      break;
+    case "function_definition":
+    case "declaration":
+      for (let i = 0; i < Math.min(node.namedChildCount(), 3); ++i) {
+        const child = node.namedChild(i)!;
+        if ((child.kind() as KnownNodeKind) === "function_declarator")
+          return buildNodeName(child, document);
+      }
+      break;
+    case "function_declarator":
+      if (
+        first &&
+        (firstKind === "scoped_identifier" || firstKind === "identifier")
+      )
+        return buildNodeName(first, document);
+      break;
+    default:
+      /**
+       * BUG: a C or C++ node of a kind this switch leaves out, such as the
+       * `identifier` a `function_declarator` descends into, gets no name, as
+       * this skips the generic kinds; `break` here to fall through to them.
+       */
+      return undefined;
+  }
+  return buildGenericNodeName(kind, text);
+}
+
+/**
+ * Build the name of a node of a kind whose text is its name, in any language.
+ */
+function buildGenericNodeName(
+  kind: KnownNodeKind,
+  text: () => string,
+): string | undefined {
   switch (kind) {
     case "string_literal":
       return ellipsize(text(), ELLIPSIZE_LEN);
@@ -181,7 +204,6 @@ function buildNodeName(node: Node, document: TextDocument): string | undefined {
       return undefined;
   }
 }
-/* eslint-enable unicorn/no-useless-recursion */
 
 class SyntaxTreeViewNode extends StaticTreeNode {
   constructor(
