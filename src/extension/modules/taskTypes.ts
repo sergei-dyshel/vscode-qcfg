@@ -224,9 +224,11 @@ export class VscodeTask extends BaseTask {
   }
 
   async run() {
-    this.taskRun = new TaskRun(this.task);
-    await this.taskRun.start();
-    await this.taskRun.wait();
+    // a local, since another run of the task can replace the field meanwhile
+    const taskRun = new TaskRun(this.task);
+    this.taskRun = taskRun;
+    await taskRun.start();
+    await taskRun.wait();
   }
 
   isBuild() {
@@ -366,23 +368,25 @@ export class TerminalTask extends BaseQcfgTask {
   }
 
   override async run() {
-    this.taskRun = new TaskRun(this.task);
+    // a local, since another run of the task can replace the field meanwhile
+    const taskRun = new TaskRun(this.task);
+    this.taskRun = taskRun;
     const conflictPolicy = this.params.flags?.includes(Cfg.Flag.AUTO_RESTART)
       ? TaskConfilictPolicy.CANCEL_PREVIOUS
       : undefined;
-    await this.taskRun.start(conflictPolicy);
+    await taskRun.start(conflictPolicy);
     if (this.params.flags?.includes(Cfg.Flag.NEW_WINDOW)) {
-      await this.taskRun.waitForStart();
-      this.taskRun.terminal!.show();
+      await taskRun.waitForStart();
+      taskRun.terminal!.show();
       await BuiltinCommand.terminalMoveIntoNewWindow();
     }
     try {
-      await this.taskRun.wait();
+      await taskRun.wait();
     } catch (err: unknown) {
       if (err instanceof TaskCancelledError) return;
       throw err;
     }
-    await this.onTaskEnd(this.taskRun);
+    await this.onTaskEnd(taskRun);
   }
 
   /**
