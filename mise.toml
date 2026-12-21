@@ -10,7 +10,7 @@ run = './scripts/generate-module-imports.sh src/extension/modules src/extension/
 [tasks.update-package-json]
 wait_for = ["//packages/qcfg-js-node:build-prerequisites", 'generate-module-imports']
 run = [
-  "qcfg-build run --if-built --delete-if-fails --vscode-mock src/tools/updatePackageJson.ts",
+  "qcfg-build run --if-built --vscode-mock src/tools/updatePackageJson.ts",
   "prettier --write package.json",
 ]
 
