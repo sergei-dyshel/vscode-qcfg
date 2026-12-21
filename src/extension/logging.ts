@@ -34,7 +34,7 @@ function stringifyTextEditor(editor: TextEditor) {
   const doc = editor.document;
   const relpath = workspace.asRelativePath(doc.fileName);
   if (editor.viewColumn) {
-    return `<${relpath}(${editor.viewColumn})}>`;
+    return `<${relpath}(${editor.viewColumn})>`;
   }
   return `<${relpath}>`;
 }
