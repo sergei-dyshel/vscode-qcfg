@@ -43,13 +43,6 @@ export class InteropCommand<
   }
 }
 
-/**
- * Focus current window.
- *
- * Defined in vscode-qcfg-ui.
- */
-export const focusWindow = new InteropCommand("qcfg.window.focus");
-
 export const setWindowId = new InteropCommand<[windowId: number], void>(
   "qcfg.window.setId",
 );
